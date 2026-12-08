@@ -1,0 +1,8 @@
+bin/
+obj/
+.tools/
+.vs/
+*.user
+*.suo
+TestResults/
+publish/

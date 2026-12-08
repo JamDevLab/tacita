@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build
+        run: dotnet build Tacita.sln -c Release
+
+      - name: Test
+        run: dotnet test Tacita.sln -c Release --no-build
+
+      - name: Publish single file
+        run: >
+          dotnet publish src/Tacita.App/Tacita.App.csproj -c Release -r win-x64
+          --self-contained true -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tacita-win-x64
+          path: publish/Tacita.exe

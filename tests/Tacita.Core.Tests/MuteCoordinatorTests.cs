@@ -1,0 +1,299 @@
+using Tacita.Core;
+using Xunit;
+
+namespace Tacita.Core.Tests;
+
+public sealed class MuteCoordinatorTests
+{
+    private sealed record Harness(
+        MuteCoordinator Coordinator,
+        FakeFactory Factory,
+        FakeTarget Target,
+        NullLog Log,
+        ManualTime Clock) : IDisposable
+    {
+        public void Dispose() => Coordinator.Dispose();
+    }
+
+    private static Harness Create(bool muted = false, bool enforceMute = true)
+    {
+        var target = new FakeTarget { Muted = muted };
+        var factory = new FakeFactory { Target = target };
+        var log = new NullLog();
+        var clock = new ManualTime();
+        var coordinator = new MuteCoordinator(
+            factory,
+            log,
+            new MuteCoordinatorOptions
+            {
+                EnforceMute = enforceMute,
+                MinEnforceInterval = TimeSpan.FromMilliseconds(250),
+                UnmuteOnDispose = false,
+            },
+            clock);
+
+        return new Harness(coordinator, factory, target, log, clock);
+    }
+
+    [Fact]
+    public void Start_adopts_the_current_device_state()
+    {
+        using var h = Create(muted: true);
+
+        h.Coordinator.Start();
+
+        Assert.Equal(MicState.Muted, h.Coordinator.Snapshot.Actual);
+        Assert.Equal(MicState.Muted, h.Coordinator.Snapshot.Desired);
+        Assert.Equal(0, h.Target.Writes);
+    }
+
+    [Fact]
+    public void Toggle_mutes_and_unmutes_the_device()
+    {
+        using var h = Create();
+        h.Coordinator.Start();
+
+        h.Coordinator.Toggle();
+        Assert.True(h.Target.Muted);
+        Assert.Equal(MicState.Muted, h.Coordinator.Snapshot.Actual);
+
+        h.Coordinator.Toggle();
+        Assert.False(h.Target.Muted);
+        Assert.Equal(MicState.Unmuted, h.Coordinator.Snapshot.Actual);
+        Assert.Equal(2, h.Target.Writes);
+    }
+
+    [Fact]
+    public void External_unmute_is_reverted_while_enforcing()
+    {
+        using var h = Create();
+        h.Coordinator.Start();
+        h.Coordinator.Toggle();
+
+        h.Target.Muted = false;
+        h.Clock.Advance(TimeSpan.FromSeconds(1));
+        h.Coordinator.OnExternalChange();
+
+        Assert.True(h.Target.Muted);
+        Assert.Equal(2, h.Target.Writes);
+    }
+
+    [Fact]
+    public void External_unmute_is_ignored_when_enforcement_is_off()
+    {
+        using var h = Create(enforceMute: false);
+        h.Coordinator.Start();
+        h.Coordinator.Toggle();
+
+        h.Target.Muted = false;
+        h.Clock.Advance(TimeSpan.FromSeconds(1));
+        h.Coordinator.OnExternalChange();
+
+        Assert.False(h.Target.Muted);
+        Assert.Equal(1, h.Target.Writes);
+    }
+
+    [Fact]
+    public void Enforcement_is_throttled_to_the_configured_interval()
+    {
+        using var h = Create();
+        h.Coordinator.Start();
+        h.Coordinator.Toggle();
+
+        h.Target.Muted = false;
+        h.Coordinator.OnExternalChange();
+        Assert.False(h.Target.Muted);
+        Assert.Equal(1, h.Target.Writes);
+
+        h.Clock.Advance(TimeSpan.FromMilliseconds(300));
+        h.Coordinator.OnExternalChange();
+
+        Assert.True(h.Target.Muted);
+        Assert.Equal(2, h.Target.Writes);
+    }
+
+    [Fact]
+    public void An_external_mute_is_never_fought()
+    {
+        using var h = Create();
+        h.Coordinator.Start();
+
+        h.Target.Muted = true;
+        h.Clock.Advance(TimeSpan.FromSeconds(1));
+        h.Coordinator.OnExternalChange();
+
+        Assert.True(h.Target.Muted);
+        Assert.Equal(0, h.Target.Writes);
+        Assert.Equal(MicState.Muted, h.Coordinator.Snapshot.Actual);
+        Assert.Equal(MicState.Unmuted, h.Coordinator.Snapshot.Desired);
+    }
+
+    [Fact]
+    public void Write_failures_are_reported_and_do_not_throw()
+    {
+        using var h = Create();
+        h.Coordinator.Start();
+        h.Target.ThrowOnWrite = true;
+
+        var ex = Record.Exception(() => h.Coordinator.Toggle());
+
+        Assert.Null(ex);
+        Assert.True(h.Coordinator.Snapshot.HasError);
+        Assert.Equal(MicState.Unknown, h.Coordinator.Snapshot.Actual);
+    }
+
+    [Fact]
+    public void Read_failures_are_reported_and_do_not_throw()
+    {
+        var target = new FakeTarget { ThrowOnRead = true };
+        var factory = new FakeFactory { Target = target };
+        using var coordinator = new MuteCoordinator(factory, new NullLog(), new MuteCoordinatorOptions { UnmuteOnDispose = false });
+
+        var ex = Record.Exception(coordinator.Start);
+
+        Assert.Null(ex);
+        Assert.True(coordinator.Snapshot.HasError);
+        Assert.Equal(MicState.Unknown, coordinator.Snapshot.Actual);
+        Assert.Equal(MicState.Unknown, coordinator.Snapshot.Effective);
+    }
+
+    [Fact]
+    public void A_missing_device_is_reported()
+    {
+        var factory = new FakeFactory { Target = null };
+        using var coordinator = new MuteCoordinator(factory, new NullLog(), new MuteCoordinatorOptions { UnmuteOnDispose = false });
+
+        var ex = Record.Exception(() =>
+        {
+            coordinator.Start();
+            coordinator.Toggle();
+        });
+
+        Assert.Null(ex);
+        Assert.True(coordinator.Snapshot.HasError);
+        Assert.Contains("No capture device", coordinator.Snapshot.LastError);
+    }
+
+    [Fact]
+    public void A_new_default_device_stays_muted_when_the_user_wants_mute()
+    {
+        using var h = Create();
+        h.Coordinator.Start();
+        h.Coordinator.Toggle();
+
+        var replacement = new FakeTarget { Muted = false };
+        h.Factory.Target = replacement;
+        h.Coordinator.OnDeviceChanged();
+
+        Assert.True(replacement.Muted);
+        Assert.Equal(MicState.Muted, h.Coordinator.Snapshot.Actual);
+    }
+
+    [Fact]
+    public void A_new_default_device_is_adopted_when_the_user_wants_sound()
+    {
+        using var h = Create();
+        h.Coordinator.Start();
+
+        var replacement = new FakeTarget { Muted = true };
+        h.Factory.Target = replacement;
+        h.Coordinator.OnDeviceChanged();
+
+        Assert.True(replacement.Muted);
+        Assert.Equal(MicState.Muted, h.Coordinator.Snapshot.Actual);
+        Assert.Equal(MicState.Muted, h.Coordinator.Snapshot.Desired);
+    }
+
+    [Fact]
+    public void Dispose_opens_the_microphone()
+    {
+        var target = new FakeTarget();
+        var factory = new FakeFactory { Target = target };
+        var coordinator = new MuteCoordinator(factory, new NullLog(), new MuteCoordinatorOptions { UnmuteOnDispose = true });
+
+        coordinator.Start();
+        coordinator.Toggle();
+        Assert.True(target.Muted);
+
+        coordinator.Dispose();
+
+        Assert.False(target.Muted);
+    }
+
+    [Fact]
+    public void Changed_is_raised_for_start_and_toggle()
+    {
+        using var h = Create();
+        var snapshots = new List<MuteSnapshot>();
+        h.Coordinator.Changed += (_, snapshot) => snapshots.Add(snapshot);
+
+        h.Coordinator.Start();
+        h.Coordinator.Toggle();
+
+        Assert.Equal(2, snapshots.Count);
+        Assert.False(snapshots[0].IsMuted);
+        Assert.True(snapshots[1].IsMuted);
+    }
+
+    [Fact]
+    public void A_throwing_change_handler_does_not_break_control()
+    {
+        using var h = Create();
+        h.Coordinator.Changed += (_, _) => throw new InvalidOperationException("handler exploded");
+
+        var ex = Record.Exception(() =>
+        {
+            h.Coordinator.Start();
+            h.Coordinator.Toggle();
+        });
+
+        Assert.Null(ex);
+        Assert.True(h.Target.Muted);
+    }
+
+    [Fact]
+    public void SetMuted_is_idempotent()
+    {
+        using var h = Create();
+        h.Coordinator.Start();
+
+        h.Coordinator.SetMuted(true);
+        h.Coordinator.SetMuted(true);
+
+        Assert.Equal(1, h.Target.Writes);
+    }
+
+    [Fact]
+    public void A_failed_write_is_retried_on_the_next_notification()
+    {
+        using var h = Create();
+        h.Coordinator.Start();
+        h.Target.ThrowOnWrite = true;
+
+        h.Coordinator.Toggle();
+        Assert.True(h.Coordinator.Snapshot.HasError);
+
+        h.Target.ThrowOnWrite = false;
+        h.Clock.Advance(TimeSpan.FromSeconds(1));
+        h.Coordinator.OnExternalChange();
+
+        Assert.True(h.Target.Muted);
+        Assert.False(h.Coordinator.Snapshot.HasError);
+    }
+
+    [Fact]
+    public void StartMuted_mutes_on_start()
+    {
+        var target = new FakeTarget();
+        var factory = new FakeFactory { Target = target };
+        using var coordinator = new MuteCoordinator(
+            factory,
+            new NullLog(),
+            new MuteCoordinatorOptions { StartMuted = true, UnmuteOnDispose = false });
+
+        coordinator.Start();
+
+        Assert.True(target.Muted);
+        Assert.Equal(MicState.Muted, coordinator.Snapshot.Desired);
+    }
+}
