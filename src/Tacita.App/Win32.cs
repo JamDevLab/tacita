@@ -12,6 +12,11 @@ internal static class Win32
     public const uint ModWin = 0x0008;
     public const uint ModNoRepeat = 0x4000;
 
+    [DllImport("user32.dll")]
+    public static extern short GetAsyncKeyState(int virtualKey);
+
+    public static bool IsKeyDown(int virtualKey) => (GetAsyncKeyState(virtualKey) & 0x8000) != 0;
+
     [DllImport("user32.dll", SetLastError = true)]
     public static extern bool RegisterHotKey(IntPtr window, int id, uint modifiers, uint virtualKey);
 

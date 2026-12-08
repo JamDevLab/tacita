@@ -25,14 +25,18 @@ The audio backend cannot run on Linux, so these checks have to happen on a Windo
 | 12 | Enable *Start with Windows*, reboot | Tacita starts automatically |
 | 13 | Occupy `Ctrl+Alt+M` in another app, then start Tacita | Balloon tip explains the conflict, tray toggling still works |
 | 14 | Open `%APPDATA%\Tacita\tacita.log` | Start, hotkey, device and mute events are listed with timestamps |
+| 15 | Settings > click the hotkey box, press `NumpadAdd` | Field shows `NumpadAdd`, no restart needed, key works immediately |
+| 16 | Try to capture a lone `A` in the settings box | Rejected with an explanation, old hotkey stays |
+| 17 | Settings > enable sound, mute and unmute | Falling tone on mute, rising tone on unmute |
+| 18 | Settings > choose a hotkey that another app owns | Warning appears, the previous hotkey stays active |
 
 ## Failure cases
 
 | # | Action | Expected |
 | --- | --- | --- |
-| 15 | Disable the microphone in Windows Settings | Tray turns grey, log explains the read failure, no crash |
-| 16 | Disable and re-enable the device | Tacita reconnects without a restart |
-| 17 | Close Tacita while the log folder is read-only | No crash; the app keeps running |
+| 19 | Disable the microphone in Windows Settings | Tray turns grey, log explains the read failure, no crash |
+| 20 | Disable and re-enable the device | Tacita reconnects without a restart |
+| 21 | Close Tacita while the log folder is read-only | No crash; the app keeps running |
 
 ## What to report
 

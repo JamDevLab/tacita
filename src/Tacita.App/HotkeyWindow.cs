@@ -24,6 +24,9 @@ internal sealed class HotkeyWindow : NativeWindow, IDisposable
 
     public event EventHandler? Pressed;
 
+    /// <summary>The binding that is currently registered, or null.</summary>
+    public HotkeyBinding? RegisteredBinding { get; private set; }
+
     public bool TryRegister(HotkeyBinding binding)
     {
         if (_disposed)
@@ -39,6 +42,7 @@ internal sealed class HotkeyWindow : NativeWindow, IDisposable
         }
 
         _registered = true;
+        RegisteredBinding = binding;
         return true;
     }
 
@@ -51,6 +55,7 @@ internal sealed class HotkeyWindow : NativeWindow, IDisposable
 
         Win32.UnregisterHotKey(Handle, HotkeyId);
         _registered = false;
+        RegisteredBinding = null;
     }
 
     protected override void WndProc(ref Message message)

@@ -30,6 +30,11 @@ Tacita is built around three rules:
 ## Features
 
 * Global hotkey, default `Ctrl+Alt+M`, plus left click on the tray icon.
+* Settings dialog with live key capture: any modifier combination, or a single key for
+  F1-F24, the numpad and media keys (for example `NumpadAdd`). The new hotkey is active
+  immediately, no restart.
+* Optional sound feedback: a falling tone for mute, a rising tone for unmute. Generated at
+  runtime, no audio files.
 * Direct mute and unmute from the tray menu, with the state read back from the device.
 * Instantly reverts an external unmute while you want to be muted (optional, throttled).
   It never fights an app that mutes the microphone deliberately.
@@ -56,10 +61,15 @@ requires the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotn
 
 | Action | Result |
 | --- | --- |
-| `Ctrl+Alt+M` | Toggle mute |
+| `Ctrl+Alt+M` | Toggle mute (configurable) |
 | Left click tray icon | Toggle mute |
-| Right click tray icon | Menu: status, toggle, enforce mute, autostart, log, exit |
+| Right click tray icon | Menu: status, toggle, settings, enforce mute, autostart, log, exit |
 | Start `Tacita.exe` again | Toggle mute in the running instance |
+
+Open **Settings...** in the tray menu, click the hotkey box and press the new combination.
+Single keys are accepted for keys that cannot type text: F1-F24, the numpad, `Pause`,
+`ScrollLock` and the media/volume keys. A lone letter or digit is rejected on purpose,
+because registering it would swallow that key in every application.
 
 The tooltip shows the real state and the device name. When the state cannot be read,
 the icon turns grey and the log says why.
@@ -70,16 +80,21 @@ Settings are stored in `%APPDATA%\Tacita\settings.json`:
 
 ```json
 {
-  "hotkey": "Ctrl+Alt+M",
-  "enforceMute": true
+  "hotkey": "NumpadAdd",
+  "enforceMute": true,
+  "playSound": true
 }
 ```
 
-* `hotkey`: one or more modifiers (`Ctrl`, `Alt`, `Shift`, `Win`) plus a key (`A`-`Z`,
-  `0`-`9`, `F1`-`F24`, `Space`, `Tab`, `Insert`, `Home`, `End`, `PageUp`, `PageDown`,
-  `Pause`, `ScrollLock`, ...). Changes require a restart in v0.1.
+* `hotkey`: modifiers (`Ctrl`, `Alt`, `Shift`, `Win`) plus a key (`A`-`Z`, `0`-`9`,
+  `F1`-`F24`, `Space`, `Tab`, `Insert`, `Home`, `End`, `PageUp`, `PageDown`, `Pause`,
+  `ScrollLock`, ...), or a safe single key (`F1`-`F24`, `Numpad0`-`Numpad9`,
+  `NumpadAdd`, `NumpadSubtract`, `NumpadMultiply`, `NumpadDivide`, `NumpadDecimal`,
+  `Pause`, `ScrollLock`, `VolumeMute`, `VolumeUp`, `VolumeDown`, `MediaPlayPause`, ...).
+  The settings dialog writes this value, so editing the file by hand is optional.
 * `enforceMute`: re-apply mute when another app unmutes the microphone. The tray menu
   toggles the same value at runtime.
+* `playSound`: play the mute/unmute tone. Also toggled in the settings dialog.
 
 The log is written to `%APPDATA%\Tacita\tacita.log` and rotates at 512 KB. It records every
 state change, every failed write and every device switch.
@@ -112,7 +127,7 @@ dotnet publish src/Tacita.App/Tacita.App.csproj -c Release -r win-x64 \
 ## Tests
 
 The state machine and the hotkey parser are platform independent and covered by xUnit
-tests (38 tests). They run on Linux and Windows:
+tests (60 tests). They run on Linux and Windows:
 
 ```bash
 dotnet test Tacita.sln -c Release
@@ -121,7 +136,7 @@ dotnet test Tacita.sln -c Release
 Covered cases include: adopting the device state on start, toggling, external unmute
 reverted, external mute never fought, enforcement throttling, write and read failures,
 missing device, device switch while muted, unmute on dispose, throwing event handlers,
-and hotkey parsing.
+and hotkey parsing (modifiers, numpad names, standalone-key rules, round trips).
 
 ## Project layout
 

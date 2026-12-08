@@ -24,31 +24,87 @@ public readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey)
         ["meta"] = ModWin,
     };
 
-    private static readonly Dictionary<string, uint> NamedKeys = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly (string Name, uint VirtualKey)[] NamedKeyTable =
     {
-        ["backspace"] = 0x08,
-        ["tab"] = 0x09,
-        ["enter"] = 0x0D,
-        ["pause"] = 0x13,
-        ["escape"] = 0x1B,
-        ["space"] = 0x20,
-        ["pageup"] = 0x21,
-        ["pagedown"] = 0x22,
-        ["end"] = 0x23,
-        ["home"] = 0x24,
-        ["insert"] = 0x2D,
-        ["delete"] = 0x2E,
-        ["printscreen"] = 0x2C,
-        ["scrolllock"] = 0x91,
-        ["numlock"] = 0x90,
+        ("Backspace", 0x08),
+        ("Tab", 0x09),
+        ("Enter", 0x0D),
+        ("Pause", 0x13),
+        ("Escape", 0x1B),
+        ("Space", 0x20),
+        ("PageUp", 0x21),
+        ("PageDown", 0x22),
+        ("End", 0x23),
+        ("Home", 0x24),
+        ("PrintScreen", 0x2C),
+        ("Insert", 0x2D),
+        ("Delete", 0x2E),
+        ("NumLock", 0x90),
+        ("ScrollLock", 0x91),
+        ("Numpad0", 0x60),
+        ("Numpad1", 0x61),
+        ("Numpad2", 0x62),
+        ("Numpad3", 0x63),
+        ("Numpad4", 0x64),
+        ("Numpad5", 0x65),
+        ("Numpad6", 0x66),
+        ("Numpad7", 0x67),
+        ("Numpad8", 0x68),
+        ("Numpad9", 0x69),
+        ("NumpadMultiply", 0x6A),
+        ("NumpadAdd", 0x6B),
+        ("NumpadSubtract", 0x6D),
+        ("NumpadDecimal", 0x6E),
+        ("NumpadDivide", 0x6F),
+        ("VolumeMute", 0xAD),
+        ("VolumeDown", 0xAE),
+        ("VolumeUp", 0xAF),
+        ("MediaNext", 0xB0),
+        ("MediaPrevious", 0xB1),
+        ("MediaStop", 0xB2),
+        ("MediaPlayPause", 0xB3),
     };
+
+    private static readonly Dictionary<string, uint> NamedKeys =
+        NamedKeyTable.ToDictionary(entry => entry.Name, entry => entry.VirtualKey, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Default binding: Ctrl+Alt+M.</summary>
     public static HotkeyBinding Default => new(ModCtrl | ModAlt, 0x4D);
 
-    public bool IsValid => Modifiers != 0 && VirtualKey != 0;
+    public bool IsValid => VirtualKey != 0 && (Modifiers != 0 || IsSafeStandaloneKey(VirtualKey));
 
-    /// <summary>Parses a binding such as "Ctrl+Alt+M" or "Shift+F13".</summary>
+    /// <summary>
+    /// Keys that are safe without a modifier because they do not type text: F1-F24, the
+    /// numpad, Pause, ScrollLock and the media/volume keys. A lone "A" or "1" would be
+    /// swallowed for every application, so the parser rejects those.
+    /// </summary>
+    public static bool IsSafeStandaloneKey(uint virtualKey) =>
+        virtualKey is >= 0x70 and <= 0x87   // F1-F24
+        || virtualKey is >= 0x60 and <= 0x6F // Numpad0-9, operators
+        || virtualKey is 0x13 or 0x91        // Pause, ScrollLock
+        || virtualKey is >= 0xAD and <= 0xB3; // media and volume keys
+
+    /// <summary>Checks a binding that was captured directly from the keyboard.</summary>
+    public static bool Validate(HotkeyBinding binding, out string error)
+    {
+        if (binding.VirtualKey == 0)
+        {
+            error = "No key was chosen.";
+            return false;
+        }
+
+        if (binding.Modifiers == 0 && !IsSafeStandaloneKey(binding.VirtualKey))
+        {
+            error = $"'{KeyName(binding.VirtualKey)}' alone would be swallowed system-wide while typing. " +
+                    "Add a modifier, or use F1-F24, a numpad key or a media key.";
+            return false;
+        }
+
+        error = string.Empty;
+        return true;
+    }
+
+    /// <summary>Parses a binding such as "Ctrl+Alt+M", "Shift+F13" or "NumpadAdd".</summary>
     public static bool TryParse(string? text, out HotkeyBinding binding, out string error)
     {
         binding = default;
@@ -60,9 +116,9 @@ public readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey)
         }
 
         var parts = text.Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (parts.Length < 2)
+        if (parts.Length == 0)
         {
-            error = "A hotkey needs at least one modifier and one key, for example Ctrl+Alt+M.";
+            error = "Hotkey is empty.";
             return false;
         }
 
@@ -78,18 +134,18 @@ public readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey)
             modifiers |= modifier;
         }
 
-        if (modifiers == 0)
-        {
-            error = "At least one modifier (Ctrl, Alt, Shift or Win) is required.";
-            return false;
-        }
-
         if (!TryParseKey(parts[^1], out var virtualKey, out error))
         {
             return false;
         }
 
-        binding = new HotkeyBinding(modifiers, virtualKey);
+        var parsed = new HotkeyBinding(modifiers, virtualKey);
+        if (!Validate(parsed, out error))
+        {
+            return false;
+        }
+
+        binding = parsed;
         return true;
     }
 
@@ -177,11 +233,11 @@ public readonly record struct HotkeyBinding(uint Modifiers, uint VirtualKey)
             return $"F{virtualKey - 0x70 + 1}";
         }
 
-        foreach (var pair in NamedKeys)
+        foreach (var entry in NamedKeyTable)
         {
-            if (pair.Value == virtualKey)
+            if (entry.VirtualKey == virtualKey)
             {
-                return pair.Key;
+                return entry.Name;
             }
         }
 

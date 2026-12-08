@@ -22,6 +22,8 @@ internal sealed class TrayContext : ApplicationContext
     private readonly ToolStripMenuItem _enforceItem;
     private readonly ToolStripMenuItem _startupItem;
     private readonly HotkeyWindow _hotkey;
+    private readonly FeedbackTone _tones;
+    private MicState _lastAudibleState = MicState.Unknown;
     private bool _exiting;
 
     public TrayContext(FileLog log)
@@ -30,6 +32,7 @@ internal sealed class TrayContext : ApplicationContext
         _store = new SettingsStore(log);
         _settings = _store.Load();
         _ui = new UiDispatcher();
+        _tones = new FeedbackTone();
 
         _factory = new SoundEndpointTargetFactory(log);
         _coordinator = new MuteCoordinator(
@@ -45,6 +48,9 @@ internal sealed class TrayContext : ApplicationContext
 
         _toggleItem = new ToolStripMenuItem("Toggle mute");
         _toggleItem.Click += (_, _) => _coordinator.Toggle();
+
+        var settingsItem = new ToolStripMenuItem("Settings...");
+        settingsItem.Click += (_, _) => OpenSettings();
 
         _enforceItem = new ToolStripMenuItem("Enforce mute")
         {
@@ -68,6 +74,7 @@ internal sealed class TrayContext : ApplicationContext
         {
             _statusItem,
             _toggleItem,
+            settingsItem,
             new ToolStripSeparator(),
             _enforceItem,
             _startupItem,
@@ -87,7 +94,7 @@ internal sealed class TrayContext : ApplicationContext
 
         _hotkey = new HotkeyWindow();
         _hotkey.Pressed += (_, _) => _coordinator.Toggle();
-        RegisterHotkey();
+        RegisterHotkeyAtStartup();
 
         _coordinator.Start();
         ApplySnapshot(_coordinator.Snapshot);
@@ -135,6 +142,16 @@ internal sealed class TrayContext : ApplicationContext
             _tray.Dispose();
             _menu.Dispose();
             _ui.Dispose();
+
+            try
+            {
+                _tones.Dispose();
+            }
+            catch
+            {
+                // Sound is optional; never block shutdown on it.
+            }
+
             _log.Info("Tacita stopped.");
         }
 
@@ -150,7 +167,7 @@ internal sealed class TrayContext : ApplicationContext
         }
     }
 
-    private void RegisterHotkey()
+    private void RegisterHotkeyAtStartup()
     {
         if (!HotkeyBinding.TryParse(_settings.Hotkey, out var binding, out var error))
         {
@@ -160,16 +177,85 @@ internal sealed class TrayContext : ApplicationContext
             _store.Save(_settings);
         }
 
-        if (_hotkey.TryRegister(binding))
+        if (TryApplyHotkey(binding, out var failure))
         {
-            _toggleItem.ShortcutKeyDisplayString = binding.ToString();
             _log.Info($"Hotkey registered: {binding}.");
             return;
         }
 
         _toggleItem.ShortcutKeyDisplayString = "(unavailable)";
-        _log.Warn($"Hotkey {binding} could not be registered; it is probably used by another program.");
-        Notify("Tacita", $"The hotkey {binding} is already in use. Use the tray icon instead.", ToolTipIcon.Warning);
+        _log.Warn(failure);
+        Notify("Tacita", $"{failure} Open Settings to choose another one.", ToolTipIcon.Warning);
+    }
+
+    /// <summary>Registers a new hotkey and keeps the previous one on failure.</summary>
+    private bool TryApplyHotkey(HotkeyBinding binding, out string error)
+    {
+        var previous = _hotkey.RegisteredBinding;
+
+        if (_hotkey.TryRegister(binding))
+        {
+            _toggleItem.ShortcutKeyDisplayString = binding.ToString();
+            error = string.Empty;
+            return true;
+        }
+
+        if (previous is { } old)
+        {
+            _hotkey.TryRegister(old);
+        }
+
+        error = $"The hotkey {binding} is already used by another program.";
+        return false;
+    }
+
+    private void OpenSettings()
+    {
+        using var form = new SettingsForm(
+            _settings.Hotkey,
+            _settings.EnforceMute,
+            _settings.PlaySound,
+            Autostart.IsEnabled());
+
+        if (form.ShowDialog() != DialogResult.OK)
+        {
+            return;
+        }
+
+        _settings.EnforceMute = form.EnforceMute;
+        _coordinator.EnforceMute = form.EnforceMute;
+        _enforceItem.Checked = form.EnforceMute;
+        _settings.PlaySound = form.PlaySound;
+
+        if (form.Binding.ToString() != _settings.Hotkey)
+        {
+            if (TryApplyHotkey(form.Binding, out var error))
+            {
+                _settings.Hotkey = form.Binding.ToString();
+                _log.Info($"Hotkey changed to {form.Binding}.");
+            }
+            else
+            {
+                _log.Warn(error);
+                Notify("Hotkey not registered", $"{error} The previous hotkey stays active.", ToolTipIcon.Warning);
+            }
+        }
+
+        try
+        {
+            if (Autostart.IsEnabled() != form.StartWithWindows)
+            {
+                Autostart.Set(form.StartWithWindows);
+            }
+        }
+        catch (Exception ex)
+        {
+            _log.Error("Could not change the autostart entry.", ex);
+            Notify("Tacita", "Could not change the autostart entry. See the log.", ToolTipIcon.Error);
+        }
+
+        _startupItem.Checked = Autostart.IsEnabled();
+        _store.Save(_settings);
     }
 
     private void ApplySnapshot(MuteSnapshot snapshot)
@@ -192,6 +278,20 @@ internal sealed class TrayContext : ApplicationContext
         var status = $"Microphone {state}{device}";
         _statusItem.Text = snapshot.HasError ? $"{status} (error, see log)" : status;
         _tray.Text = Truncate($"Tacita: {status}", MaxTooltipLength);
+
+        if (_settings.PlaySound && snapshot.Effective != MicState.Unknown)
+        {
+            if (snapshot.Effective == MicState.Muted && _lastAudibleState != MicState.Muted)
+            {
+                _tones.PlayMuted();
+            }
+            else if (snapshot.Effective == MicState.Unmuted && _lastAudibleState == MicState.Muted)
+            {
+                _tones.PlayUnmuted();
+            }
+
+            _lastAudibleState = snapshot.Effective;
+        }
     }
 
     private void SetEnforcement(bool enabled)
