@@ -19,6 +19,8 @@ public sealed class MuteCoordinator : IDisposable
     private string? _lastError;
     private DateTimeOffset _lastWriteAt = DateTimeOffset.MinValue;
     private bool _enforceMute;
+    private bool _pushToTalkActive;
+    private MicState _pushToTalkRestore = MicState.Unmuted;
     private bool _disposed;
 
     public MuteCoordinator(
@@ -79,6 +81,8 @@ public sealed class MuteCoordinator : IDisposable
     {
         Execute(() =>
         {
+            // A deliberate click wins over a push-to-talk hold that is still in progress.
+            _pushToTalkActive = false;
             EnsureTarget();
             RefreshActual();
             _desired = _actual == MicState.Muted ? MicState.Unmuted : MicState.Muted;
@@ -92,6 +96,8 @@ public sealed class MuteCoordinator : IDisposable
     {
         Execute(() =>
         {
+            // A deliberate click wins over a push-to-talk hold that is still in progress.
+            _pushToTalkActive = false;
             var wanted = muted ? MicState.Muted : MicState.Unmuted;
             if (_desired == wanted && _actual == wanted)
             {
@@ -101,6 +107,60 @@ public sealed class MuteCoordinator : IDisposable
             EnsureTarget();
             RefreshActual();
             _desired = wanted;
+            ApplyDesired(force: true);
+            return BuildSnapshot();
+        });
+    }
+
+    /// <summary>
+    /// Push-to-talk key pressed: opens the microphone and remembers the previous intent,
+    /// so a key that was held while manually unmuted does not mute on release.
+    /// </summary>
+    public void BeginPushToTalk()
+    {
+        Execute(() =>
+        {
+            if (_pushToTalkActive)
+            {
+                return null;
+            }
+
+            _pushToTalkActive = true;
+            _pushToTalkRestore = _desired;
+            _desired = MicState.Unmuted;
+
+            // The user is explicitly holding the key, so opening the mic is intended
+            // even if another app muted it. Unsolicited unmutes are still never fought.
+            EnsureTarget();
+            RefreshActual();
+            ApplyDesired(force: true);
+            return BuildSnapshot();
+        });
+    }
+
+    /// <summary>
+    /// Push-to-talk key released: returns to the state that was active before the key was
+    /// held. Releasing while muted always re-applies mute, even when enforcement is off.
+    /// </summary>
+    public void EndPushToTalk()
+    {
+        Execute(() =>
+        {
+            if (!_pushToTalkActive)
+            {
+                return null;
+            }
+
+            _pushToTalkActive = false;
+            _desired = _pushToTalkRestore;
+
+            if (_desired == MicState.Unmuted)
+            {
+                return BuildSnapshot();
+            }
+
+            EnsureTarget();
+            RefreshActual();
             ApplyDesired(force: true);
             return BuildSnapshot();
         });

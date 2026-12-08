@@ -41,6 +41,16 @@ internal sealed class SettingsStore
                 settings.Hotkey = HotkeyBinding.Default.ToString();
             }
 
+            if (!string.Equals(settings.Mode, Settings.ModePushToTalk, StringComparison.OrdinalIgnoreCase))
+            {
+                settings.Mode = Settings.ModeToggle;
+            }
+            else
+            {
+                settings.Mode = Settings.ModePushToTalk;
+            }
+
+            settings.SoundStyle = FeedbackTone.Normalize(settings.SoundStyle);
             return settings;
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)

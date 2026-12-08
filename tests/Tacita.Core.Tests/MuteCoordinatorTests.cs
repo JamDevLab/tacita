@@ -296,4 +296,95 @@ public sealed class MuteCoordinatorTests
         Assert.True(target.Muted);
         Assert.Equal(MicState.Muted, coordinator.Snapshot.Desired);
     }
+
+    [Fact]
+    public void Push_to_talk_opens_the_mic_and_mutes_again_on_release()
+    {
+        using var h = Create();
+        h.Coordinator.Start();
+        h.Coordinator.SetMuted(true);
+
+        h.Coordinator.BeginPushToTalk();
+
+        Assert.False(h.Target.Muted);
+        Assert.Equal(MicState.Unmuted, h.Coordinator.Snapshot.Actual);
+        Assert.Equal(MicState.Unmuted, h.Coordinator.Snapshot.Desired);
+
+        h.Coordinator.EndPushToTalk();
+
+        Assert.True(h.Target.Muted);
+        Assert.Equal(MicState.Muted, h.Coordinator.Snapshot.Desired);
+    }
+
+    [Fact]
+    public void Push_to_talk_release_keeps_a_manual_unmute()
+    {
+        using var h = Create();
+        h.Coordinator.Start();
+
+        h.Coordinator.BeginPushToTalk();
+        var writesWhileHolding = h.Target.Writes;
+        h.Coordinator.EndPushToTalk();
+
+        Assert.False(h.Target.Muted);
+        Assert.Equal(MicState.Unmuted, h.Coordinator.Snapshot.Desired);
+        Assert.Equal(writesWhileHolding, h.Target.Writes);
+    }
+
+    [Fact]
+    public void Push_to_talk_release_without_press_does_nothing()
+    {
+        using var h = Create();
+        h.Coordinator.Start();
+        var writes = h.Target.Writes;
+
+        h.Coordinator.EndPushToTalk();
+
+        Assert.Equal(writes, h.Target.Writes);
+        Assert.Equal(MicState.Unmuted, h.Coordinator.Snapshot.Desired);
+    }
+
+    [Fact]
+    public void Toggle_during_push_to_talk_cancels_the_hold()
+    {
+        using var h = Create();
+        h.Coordinator.Start();
+        h.Coordinator.SetMuted(true);
+
+        h.Coordinator.BeginPushToTalk();
+        h.Coordinator.Toggle();
+        Assert.True(h.Target.Muted);
+
+        h.Coordinator.EndPushToTalk();
+
+        Assert.True(h.Target.Muted);
+        Assert.Equal(MicState.Muted, h.Coordinator.Snapshot.Desired);
+    }
+
+    [Fact]
+    public void Push_to_talk_release_mutes_even_with_enforcement_off()
+    {
+        using var h = Create(enforceMute: false);
+        h.Coordinator.Start();
+        h.Coordinator.SetMuted(true);
+
+        h.Coordinator.BeginPushToTalk();
+        h.Coordinator.EndPushToTalk();
+
+        Assert.True(h.Target.Muted);
+    }
+
+    [Fact]
+    public void Repeated_push_to_talk_presses_do_not_stack()
+    {
+        using var h = Create();
+        h.Coordinator.Start();
+        h.Coordinator.SetMuted(true);
+
+        h.Coordinator.BeginPushToTalk();
+        h.Coordinator.BeginPushToTalk();
+        h.Coordinator.EndPushToTalk();
+
+        Assert.True(h.Target.Muted);
+    }
 }

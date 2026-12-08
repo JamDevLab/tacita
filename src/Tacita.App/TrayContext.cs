@@ -24,6 +24,7 @@ internal sealed class TrayContext : ApplicationContext
     private readonly HotkeyWindow _hotkey;
     private readonly FeedbackTone _tones;
     private MicState _lastAudibleState = MicState.Unknown;
+    private bool _suppressSound;
     private bool _exiting;
 
     public TrayContext(FileLog log)
@@ -46,7 +47,7 @@ internal sealed class TrayContext : ApplicationContext
 
         _statusItem = new ToolStripMenuItem { Enabled = false };
 
-        _toggleItem = new ToolStripMenuItem("Toggle mute");
+        _toggleItem = new ToolStripMenuItem(IsPushToTalk ? "Toggle mute (manual)" : "Toggle mute");
         _toggleItem.Click += (_, _) => _coordinator.Toggle();
 
         var settingsItem = new ToolStripMenuItem("Settings...");
@@ -92,12 +93,25 @@ internal sealed class TrayContext : ApplicationContext
         };
         _tray.MouseUp += OnTrayMouseUp;
 
-        _hotkey = new HotkeyWindow();
-        _hotkey.Pressed += (_, _) => _coordinator.Toggle();
+        _hotkey = new HotkeyWindow { TrackRelease = IsPushToTalk };
+        _hotkey.Pressed += (_, _) => OnHotkeyPressed();
+        _hotkey.Released += (_, _) => _coordinator.EndPushToTalk();
         RegisterHotkeyAtStartup();
 
+        // The state the app starts in is not a user action, so it gets no tone. The
+        // dispatcher invokes synchronously on this thread, hence a flag instead of
+        // fixing the remembered state afterwards.
+        _suppressSound = true;
         _coordinator.Start();
+
+        if (IsPushToTalk)
+        {
+            // Push-to-talk starts muted; holding the key is what opens the microphone.
+            _coordinator.SetMuted(true);
+        }
+
         ApplySnapshot(_coordinator.Snapshot);
+        _suppressSound = false;
 
         SingleInstanceIpc.StartServer(() => _ui.Post(_coordinator.Toggle));
 
@@ -158,6 +172,21 @@ internal sealed class TrayContext : ApplicationContext
         base.ExitThreadCore();
     }
 
+    private bool IsPushToTalk =>
+        string.Equals(_settings.Mode, Settings.ModePushToTalk, StringComparison.OrdinalIgnoreCase);
+
+    private void OnHotkeyPressed()
+    {
+        if (IsPushToTalk)
+        {
+            _coordinator.BeginPushToTalk();
+        }
+        else
+        {
+            _coordinator.Toggle();
+        }
+    }
+
     private void OnTrayMouseUp(object? sender, MouseEventArgs e)
     {
         // e.Clicks == 1 avoids toggling twice on a double click.
@@ -195,7 +224,7 @@ internal sealed class TrayContext : ApplicationContext
 
         if (_hotkey.TryRegister(binding))
         {
-            _toggleItem.ShortcutKeyDisplayString = binding.ToString();
+            UpdateHotkeyDisplay(binding);
             error = string.Empty;
             return true;
         }
@@ -203,18 +232,26 @@ internal sealed class TrayContext : ApplicationContext
         if (previous is { } old)
         {
             _hotkey.TryRegister(old);
+            UpdateHotkeyDisplay(old);
         }
 
         error = $"The hotkey {binding} is already used by another program.";
         return false;
     }
 
+    private void UpdateHotkeyDisplay(HotkeyBinding binding)
+    {
+        _toggleItem.ShortcutKeyDisplayString = IsPushToTalk ? $"{binding} (hold)" : binding.ToString();
+    }
+
     private void OpenSettings()
     {
         using var form = new SettingsForm(
             _settings.Hotkey,
+            _settings.Mode,
             _settings.EnforceMute,
             _settings.PlaySound,
+            _settings.SoundStyle,
             Autostart.IsEnabled());
 
         if (form.ShowDialog() != DialogResult.OK)
@@ -222,10 +259,34 @@ internal sealed class TrayContext : ApplicationContext
             return;
         }
 
+        var modeChanged = !string.Equals(_settings.Mode, form.Mode, StringComparison.OrdinalIgnoreCase);
+        _settings.Mode = form.Mode;
         _settings.EnforceMute = form.EnforceMute;
         _coordinator.EnforceMute = form.EnforceMute;
         _enforceItem.Checked = form.EnforceMute;
         _settings.PlaySound = form.PlaySound;
+        _settings.SoundStyle = form.SoundStyle;
+
+        _hotkey.TrackRelease = IsPushToTalk;
+
+        if (modeChanged)
+        {
+            _coordinator.EndPushToTalk();
+
+            if (IsPushToTalk)
+            {
+                // Switching to push-to-talk idles muted; otherwise the first key press
+                // would only ever mute the microphone.
+                _coordinator.SetMuted(true);
+                _log.Info("Push-to-talk enabled; the microphone is muted while idle.");
+                _toggleItem.Text = "Toggle mute (manual)";
+            }
+            else
+            {
+                _log.Info("Push-to-talk disabled; the hotkey toggles the microphone again.");
+                _toggleItem.Text = "Toggle mute";
+            }
+        }
 
         if (form.Binding.ToString() != _settings.Hotkey)
         {
@@ -239,6 +300,10 @@ internal sealed class TrayContext : ApplicationContext
                 _log.Warn(error);
                 Notify("Hotkey not registered", $"{error} The previous hotkey stays active.", ToolTipIcon.Warning);
             }
+        }
+        else if (_hotkey.RegisteredBinding is { } registered)
+        {
+            UpdateHotkeyDisplay(registered);
         }
 
         try
@@ -279,18 +344,26 @@ internal sealed class TrayContext : ApplicationContext
         _statusItem.Text = snapshot.HasError ? $"{status} (error, see log)" : status;
         _tray.Text = Truncate($"Tacita: {status}", MaxTooltipLength);
 
-        if (_settings.PlaySound && snapshot.Effective != MicState.Unknown)
+        if (snapshot.Effective == MicState.Unknown)
         {
-            if (snapshot.Effective == MicState.Muted && _lastAudibleState != MicState.Muted)
-            {
-                _tones.PlayMuted();
-            }
-            else if (snapshot.Effective == MicState.Unmuted && _lastAudibleState == MicState.Muted)
-            {
-                _tones.PlayUnmuted();
-            }
+            return;
+        }
 
-            _lastAudibleState = snapshot.Effective;
+        var previous = _lastAudibleState;
+        _lastAudibleState = snapshot.Effective;
+
+        if (!_settings.PlaySound || _suppressSound || snapshot.Effective == previous)
+        {
+            return;
+        }
+
+        if (snapshot.Effective == MicState.Muted)
+        {
+            _tones.PlayMuted(_settings.SoundStyle);
+        }
+        else if (previous == MicState.Muted)
+        {
+            _tones.PlayUnmuted(_settings.SoundStyle);
         }
     }
 
