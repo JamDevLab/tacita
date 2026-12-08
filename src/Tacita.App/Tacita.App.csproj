@@ -6,7 +6,8 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <RootNamespace>Tacita.App</RootNamespace>
     <AssemblyName>Tacita</AssemblyName>
-    <Version>0.2.0</Version>
+    <ApplicationIcon>$(MSBuildThisFileDirectory)../../assets/tacita.ico</ApplicationIcon>
+    <Version>0.3.0</Version>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
