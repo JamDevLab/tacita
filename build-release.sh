@@ -4,9 +4,15 @@
 
 set -euo pipefail
 
-VERSION="0.3.0"
-DOTNET="/home/wsl/workspace/tacita/.tools/dotnet/dotnet"
-REPO_ROOT="/home/wsl/workspace/tacita"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Single source of truth for the version: <Version> in the App project (or pass it as $1).
+VERSION="${1:-$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' "${REPO_ROOT}/src/Tacita.App/Tacita.App.csproj" | head -1)}"
+# Prefer the repo-local SDK (.tools/dotnet), fall back to the one on PATH (CI).
+if [ -x "${REPO_ROOT}/.tools/dotnet/dotnet" ]; then
+    DOTNET="${REPO_ROOT}/.tools/dotnet/dotnet"
+else
+    DOTNET="$(command -v dotnet)"
+fi
 
 echo "=== Building Tacita v${VERSION} ==="
 
@@ -90,9 +96,9 @@ cp "${REPO_ROOT}/LICENSE" "${REPO_ROOT}/publish/"
 # Build NSIS installer (self-contained, ~62 MB)
 echo "Building NSIS installer (self-contained)..."
 if command -v makensis &> /dev/null; then
-    (cd "${REPO_ROOT}/installer" && makensis tacita.nsi)
+    (cd "${REPO_ROOT}/installer" && makensis -DAPP_VERSION="${VERSION}" tacita.nsi)
 elif command -v wine &> /dev/null && [ -f "/mnt/c/Program Files (x86)/NSIS/makensis.exe" ]; then
-    (cd "${REPO_ROOT}/installer" && wine "/mnt/c/Program Files (x86)/NSIS/makensis.exe" tacita.nsi)
+    (cd "${REPO_ROOT}/installer" && wine "/mnt/c/Program Files (x86)/NSIS/makensis.exe" -DAPP_VERSION="${VERSION}" tacita.nsi)
 else
     echo "WARNING: NSIS not found. Installer not built."
     echo "To build installer on Windows: makensis installer/tacita.nsi"
@@ -120,9 +126,9 @@ cp "${REPO_ROOT}/LICENSE" "${REPO_ROOT}/publish/"
 # Build NSIS installer (framework-dependent)
 echo "Building NSIS installer (framework-dependent)..."
 if command -v makensis &> /dev/null; then
-    (cd "${REPO_ROOT}/installer" && makensis -DAPP_FD=1 tacita.nsi)
+    (cd "${REPO_ROOT}/installer" && makensis -DAPP_FD=1 -DAPP_VERSION="${VERSION}" tacita.nsi)
 elif command -v wine &> /dev/null && [ -f "/mnt/c/Program Files (x86)/NSIS/makensis.exe" ]; then
-    (cd "${REPO_ROOT}/installer" && wine "/mnt/c/Program Files (x86)/NSIS/makensis.exe" -DAPP_FD=1 tacita.nsi)
+    (cd "${REPO_ROOT}/installer" && wine "/mnt/c/Program Files (x86)/NSIS/makensis.exe" -DAPP_FD=1 -DAPP_VERSION="${VERSION}" tacita.nsi)
 else
     echo "WARNING: NSIS not found. Framework-dependent installer not built."
 fi
@@ -130,6 +136,10 @@ fi
 # Cleanup
 rm -rf "${REPO_ROOT}/publish-sc"
 rm -rf "${REPO_ROOT}/publish-fd"
+
+# SHA256SUMS.txt covers every release file, so downloads can be verified with
+# `sha256sum -c SHA256SUMS.txt`.
+(cd "${REPO_ROOT}/dist" && sha256sum Tacita-* > SHA256SUMS.txt)
 
 # Release notes with the download table. Sizes are measured, so they never go stale.
 size_of() {
@@ -142,22 +152,36 @@ size_of() {
     fi
 }
 
-cat > "${REPO_ROOT}/dist/RELEASE_NOTES.md" <<NOTES
+row() { # file, type, needs .NET 8?, pick it if
+    printf '| `%s` | %s | %s | %s | %s |\n' "$1" "$(size_of "$1")" "$2" "$3" "$4"
+}
+
+{
+    cat <<'TEXT'
 ## Which file do I download?
 
-Not sure? Take **Tacita-Setup-${VERSION}-sc.exe**. It installs everything it needs and works on any Windows 10/11 PC.
-
-| File | Size | Type | Needs .NET 8 Desktop Runtime? | Pick it if |
-|------|------|------|-------------------------------|------------|
-| \`Tacita-Setup-${VERSION}-sc.exe\` | $(size_of "Tacita-Setup-${VERSION}-sc.exe") | Installer | No | You want it to just work (**recommended**) |
-| \`Tacita-Setup-${VERSION}-fd.exe\` | $(size_of "Tacita-Setup-${VERSION}-fd.exe") | Small installer | Yes, the installer tells you if it is missing | You already have .NET 8 or want the smallest download |
-| \`Tacita-${VERSION}-single-sc.exe\` | $(size_of "Tacita-${VERSION}-single-sc.exe") | Single file, no install | No | You want one portable file, for example on a USB stick |
-| \`Tacita-${VERSION}-single-fd.exe\` | $(size_of "Tacita-${VERSION}-single-fd.exe") | Single file, no install | Yes | Portable and small, and .NET 8 is installed |
-| \`Tacita-${VERSION}-portable-win-x64.zip\` | $(size_of "Tacita-${VERSION}-portable-win-x64.zip") | Zip, extract and run | Yes | You prefer a folder over a single file |
+TEXT
+    echo "Not sure? Take **Tacita-Setup-${VERSION}-sc.exe**. It installs everything it needs and works on any Windows 10/11 PC."
+    echo
+    echo '| File | Size | Type | Needs .NET 8 Desktop Runtime? | Pick it if |'
+    echo '|------|------|------|-------------------------------|------------|'
+    row "Tacita-Setup-${VERSION}-sc.exe" "Installer" "No" "You want it to just work (**recommended**)"
+    row "Tacita-Setup-${VERSION}-fd.exe" "Small installer" "Yes, the installer tells you if it is missing" "You already have .NET 8 or want the smallest download"
+    row "Tacita-${VERSION}-single-sc.exe" "Single file, no install" "No" "You want one portable file, for example on a USB stick"
+    row "Tacita-${VERSION}-single-fd.exe" "Single file, no install" "Yes" "Portable and small, and .NET 8 is installed"
+    row "Tacita-${VERSION}-portable-win-x64.zip" "Zip, extract and run" "Yes" "You prefer a folder over a single file"
+    cat <<'TEXT'
 
 **fd** = framework-dependent (small, needs the .NET 8 Desktop Runtime). **sc** = self-contained (bigger, brings its own runtime).
-All files contain the same program and version. Installers add a Start menu entry and an uninstaller; the portable files leave nothing behind except the settings in \`%APPDATA%\\Tacita\`.
-NOTES
+
+All files contain the same program and version. Installers add a Start menu entry and an uninstaller; the portable files leave nothing behind except the settings in `%APPDATA%\Tacita`.
+
+**Verify your download:** compare the SHA-256 of the file with `SHA256SUMS.txt`, with `sha256sum -c SHA256SUMS.txt` (Linux/macOS) or `Get-FileHash <file>` (PowerShell).
+
+The program is not code-signed, so Windows SmartScreen may warn on first start: choose "More info", then "Run anyway".
+TEXT
+} > "${REPO_ROOT}/dist/RELEASE_NOTES.md"
+echo "Checksums:          dist/SHA256SUMS.txt"
 echo "Release notes:      dist/RELEASE_NOTES.md"
 
 echo ""

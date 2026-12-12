@@ -11,9 +11,12 @@
 ; Configuration
 ; ============================================================================
 !define APP_NAME "Tacita"
-!define APP_VERSION "0.3.0"
-!define APP_PUBLISHER "Tacita Contributors"
-!define APP_WEBSITE "https://github.com/yourusername/tacita"
+; build-release.sh passes the real version with -DAPP_VERSION=...
+!ifndef APP_VERSION
+  !define APP_VERSION "0.0.0-dev"
+!endif
+!define APP_PUBLISHER "JamDevLab"
+!define APP_WEBSITE "https://github.com/JamDevLab/tacita"
 !define APP_EXE "Tacita.exe"
 
 !ifndef APP_FD

@@ -1,32 +1,25 @@
+# Build and test on Windows (the real target) and Linux (where the Core tests run too).
 name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  build:
-    runs-on: windows-latest
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 8.0.x
-
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      # The runner images ship the .NET 8 SDK, so no setup action is needed.
       - name: Build
         run: dotnet build Tacita.sln -c Release
-
       - name: Test
         run: dotnet test Tacita.sln -c Release --no-build
-
-      - name: Publish single file
-        run: >
-          dotnet publish src/Tacita.App/Tacita.App.csproj -c Release -r win-x64
-          --self-contained true -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true -o publish
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Tacita-win-x64
-          path: publish/Tacita.exe
