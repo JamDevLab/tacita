@@ -14,6 +14,11 @@ internal sealed class FeedbackTone : IDisposable
     public const string StyleChime = "chime";
     public const string StylePop = "pop";
     public const string StylePulse = "pulse";
+    public const string StyleGlass = "glass";
+    public const string StyleMarimba = "marimba";
+    public const string StyleSonar = "sonar";
+    public const string StyleWalkie = "walkie";
+    public const string StyleThump = "thump";
     public const string StyleTone = "tone";
     public const string StyleClick = "click";
     public const string StyleCustom = "custom";
@@ -27,6 +32,11 @@ internal sealed class FeedbackTone : IDisposable
         (StyleChime, "Chime (two soft bell notes)"),
         (StylePop, "Pop (water drop)"),
         (StylePulse, "Pulse (three quick notes)"),
+        (StyleGlass, "Glass (bright ping)"),
+        (StyleMarimba, "Marimba (wooden)"),
+        (StyleSonar, "Sonar (long ping)"),
+        (StyleWalkie, "Walkie (radio beeps)"),
+        (StyleThump, "Thump (low, soft)"),
         (StyleTone, "Soft sweep"),
         (StyleClick, "Click (subtle)"),
         (StyleCustom, "Custom .wav files..."),
@@ -132,6 +142,31 @@ internal sealed class FeedbackTone : IDisposable
             new[] { Pluck(0, 783.99), Pluck(60, 659.25), Pluck(120, 523.25) },
             new[] { Pluck(0, 523.25), Pluck(60, 659.25), Pluck(120, 783.99) }),
 
+        // High, glassy notes (E6 / B5) with strong overtones.
+        StyleGlass => (
+            new[] { Glass(0, 1318.5), Glass(80, 987.8) },
+            new[] { Glass(0, 987.8), Glass(80, 1318.5) }),
+
+        // Short wooden notes (A4 / E4) with a fast decay.
+        StyleMarimba => (
+            new[] { new ToneNote(0, 440, 440, 140, 0.34, 38, 0.10, 0.28), new ToneNote(85, 329.6, 329.6, 180, 0.34, 48, 0.10, 0.28) },
+            new[] { new ToneNote(0, 329.6, 329.6, 140, 0.34, 38, 0.10, 0.28), new ToneNote(85, 440, 440, 180, 0.34, 48, 0.10, 0.28) }),
+
+        // One long, soft ping that bends a little.
+        StyleSonar => (
+            new[] { new ToneNote(0, 900, 640, 420, 0.30, 110, 0.18) },
+            new[] { new ToneNote(0, 640, 900, 420, 0.30, 110, 0.18) }),
+
+        // Two short radio-style beeps; odd harmonics give the slightly square sound.
+        StyleWalkie => (
+            new[] { new ToneNote(0, 1600, 1600, 55, 0.20, 0, 0, 0.33), new ToneNote(85, 1200, 1200, 55, 0.20, 0, 0, 0.33) },
+            new[] { new ToneNote(0, 1200, 1200, 55, 0.20, 0, 0, 0.33), new ToneNote(85, 1600, 1600, 55, 0.20, 0, 0, 0.33) }),
+
+        // Soft low thump: a short, quickly falling or rising sine.
+        StyleThump => (
+            new[] { new ToneNote(0, 190, 95, 170, 0.55, 55, 0.12) },
+            new[] { new ToneNote(0, 95, 190, 170, 0.55, 55, 0.12) }),
+
         StyleClick => (
             new[] { new ToneNote(0, 340, 260, 32, 0.28, 12) },
             new[] { new ToneNote(0, 420, 520, 32, 0.28, 12) }),
@@ -143,6 +178,9 @@ internal sealed class FeedbackTone : IDisposable
 
     private static ToneNote Bell(double offsetMs, double hz) =>
         new(offsetMs, hz, hz, 300, 0.30, 75, 0.30, 0.08);
+
+    private static ToneNote Glass(double offsetMs, double hz) =>
+        new(offsetMs, hz, hz, 260, 0.22, 60, 0.45, 0.22);
 
     private static ToneNote Pluck(double offsetMs, double hz) =>
         new(offsetMs, hz, hz, 120, 0.22, 35, 0.20);
