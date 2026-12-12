@@ -13,7 +13,7 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 - Option für den Startzustand: entmutet, stumm oder wie zuletzt.
 - Einblendung (optional), wenn sich der Mikrofon-Zustand ändert; die Position ist wählbar (Mitte, Ecken, oben oder unten) oder frei per Ziehen einer Platzhalter-Pille (*Place...*).
 - Doppelklick auf das Tray-Symbol öffnet die Einstellungen.
-- Info-Dialog mit Version, Repository, Lizenz und Dank an Drittkomponenten.
+- Einzeilige Fußzeile in den Einstellungen mit Projekt-Link, Version, Copyright und Lizenz.
 - Dunkler Modus für Einstellungen und Tray-Menü.
 - Release-Workflow, `SHA256SUMS.txt`, Release-Notes mit Download-Tabelle, Dependabot; CI läuft auf Windows und Linux.
 - Mitwirken-Anleitung, Sicherheitsrichtlinie, Issue-Formulare, Pull-Request-Vorlage, `NOTICE`, `THIRD-PARTY-NOTICES.md`, deutsche Dokumentation.
@@ -22,7 +22,7 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 - Der kleine Installer (`-fd`) erkennt die .NET-8-Desktop-Runtime jetzt zuverlässig und bietet an, sie herunterzuladen und zu installieren (von Microsoft signiert, eine Windows-Rückfrage). Stille Installationen (`/S`) tun das automatisch. Die alte Prüfung erkannte eine installierte Runtime nie.
 - Einstellungsfenster neu gestaltet: Karten, flache Knöpfe, Tabellenlayout, das mit der DPI skaliert. Die Dateiauswahl für eigene Sounds erscheint nur beim Stil „Custom“.
 - Neues Programmsymbol: ein großes Mikrofon mit Stumm-Strich.
-- Einstellungen: Links *About Tacita...* und *Reset to defaults* unten im Dialog; die Knöpfe heißen jetzt *Save* und *Cancel*.
+- Einstellungen: *Save* übernimmt die Änderungen und lässt den Dialog offen, *Close* verlässt ihn. Das Fenster lässt sich minimieren und erscheint in der Taskleiste. *Reset to defaults* steht unten.
 - README gekürzt; Konfiguration und Entwicklung stehen jetzt unter `docs/`.
 - Die Sound-Stile `chirp`, `blip`, `sonar`, `thump`, `tone` und `click` entfallen (zu leise); gespeicherte Einstellungen fallen auf `pulse` zurück.
 

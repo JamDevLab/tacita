@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -29,6 +30,8 @@ internal sealed class SettingsForm : Form
     private readonly CheckBox _soundBox;
     private readonly ComboBox _soundStyleBox;
     private readonly TrackBar _volumeBar;
+    private readonly FlatButton _saveButton;
+    private readonly System.Windows.Forms.Timer _saveTimer = new() { Interval = 1500 };
     private readonly FlatButton _previewMuteButton;
     private readonly FlatButton _previewUnmuteButton;
     private readonly ComboBox _deviceBox;
@@ -71,8 +74,8 @@ internal sealed class SettingsForm : Form
         Text = "Tacita settings";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
-        MinimizeBox = false;
-        ShowInTaskbar = false;
+        MinimizeBox = true;
+        ShowInTaskbar = true;
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.Font;
         AutoSize = true;
@@ -308,8 +311,14 @@ internal sealed class SettingsForm : Form
 
         // --- Buttons ---
         var ok = NewButton("Save", primary: true);
-        ok.Click += (_, _) => ValidateAndClose();
-        var cancel = NewButton("Cancel");
+        _saveButton = ok;
+        _saveTimer.Tick += (_, _) =>
+        {
+            _saveTimer.Stop();
+            _saveButton.Text = "Save";
+        };
+        ok.Click += (_, _) => ValidateAndSave();
+        var cancel = NewButton("Close");
         cancel.DialogResult = DialogResult.Cancel;
         cancel.Margin = new Padding(8, 0, 0, 0);
         var buttons = new FlowLayoutPanel
@@ -328,23 +337,7 @@ internal sealed class SettingsForm : Form
         root.Controls.Add(behaviourCard);
         root.Controls.Add(soundCard);
 
-        // Footer: About on the left, OK / Cancel on the right.
-        var about = new LinkLabel
-        {
-            Text = "About Tacita...",
-            AutoSize = true,
-            Anchor = AnchorStyles.Left,
-            LinkColor = _theme.Accent,
-            ActiveLinkColor = _theme.AccentHover,
-            VisitedLinkColor = _theme.Accent,
-            LinkBehavior = LinkBehavior.HoverUnderline,
-            BackColor = _theme.Background,
-        };
-        about.LinkClicked += (_, _) =>
-        {
-            using var dialog = new AboutForm();
-            dialog.ShowDialog(this);
-        };
+        // Footer: Reset and Save/Close on one row, the one-line about text below.
         var footer = new TableLayoutPanel
         {
             AutoSize = true,
@@ -355,31 +348,33 @@ internal sealed class SettingsForm : Form
         };
         footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        var reset = new LinkLabel
-        {
-            Text = "Reset to defaults",
-            AutoSize = true,
-            Anchor = AnchorStyles.Left,
-            LinkColor = _theme.Accent,
-            ActiveLinkColor = _theme.AccentHover,
-            VisitedLinkColor = _theme.Accent,
-            LinkBehavior = LinkBehavior.HoverUnderline,
-            Margin = new Padding(16, 3, 3, 3),
-            BackColor = _theme.Background,
-        };
-        // Only fills in the form; nothing changes until Save, and Cancel throws it away.
+        var reset = NewLink("Reset to defaults");
+        // Only fills in the form; nothing changes until Save, and Close throws it away.
         reset.LinkClicked += (_, _) => ResetToDefaults();
-        var links = new FlowLayoutPanel
+        footer.Controls.Add(reset, 0, 0);
+        footer.Controls.Add(buttons, 1, 0);
+
+        var appLink = NewLink(AppInfo.Name);
+        appLink.Margin = new Padding(0);
+        appLink.LinkClicked += (_, _) => Process.Start(new ProcessStartInfo(AppInfo.RepoUrl) { UseShellExecute = true });
+        var rest = new Label
+        {
+            Text = $" {AppInfo.Version} · © 2026 JamDevLab · {AppInfo.LicenseName}",
+            AutoSize = true,
+            ForeColor = _theme.Subtle,
+            Margin = new Padding(0, 3, 0, 3),
+        };
+        var about = new FlowLayoutPanel
         {
             AutoSize = true,
             WrapContents = false,
-            Anchor = AnchorStyles.Left,
+            Margin = new Padding(0),
             BackColor = _theme.Background,
         };
-        links.Controls.Add(about);
-        links.Controls.Add(reset);
-        footer.Controls.Add(links, 0, 0);
-        footer.Controls.Add(buttons, 1, 0);
+        about.Controls.Add(appLink);
+        about.Controls.Add(rest);
+        footer.Controls.Add(about, 0, 1);
+        footer.SetColumnSpan(about, 2);
         root.Controls.Add(footer);
         Controls.Add(root);
 
@@ -441,6 +436,9 @@ internal sealed class SettingsForm : Form
         _ => Settings.StartLast,
     };
 
+    /// <summary>Raised when the user clicks Save and the input is valid; the dialog stays open.</summary>
+    public event EventHandler? Saved;
+
     public bool ShowOverlay => _overlayBox.Checked;
 
     public double OverlayX => _overlayX;
@@ -456,6 +454,7 @@ internal sealed class SettingsForm : Form
         if (disposing)
         {
             _preview.Dispose();
+            _saveTimer.Dispose();
         }
         base.Dispose(disposing);
     }
@@ -502,6 +501,18 @@ internal sealed class SettingsForm : Form
         _overlayY = placer.Y;
         _overlayPositionBox.SelectedIndex = Array.FindIndex(MuteOverlay.Positions, p => p.Id == "custom");
     }
+
+    private LinkLabel NewLink(string text) => new()
+    {
+        Text = text,
+        AutoSize = true,
+        Anchor = AnchorStyles.Left,
+        LinkColor = _theme.Accent,
+        ActiveLinkColor = _theme.AccentHover,
+        VisitedLinkColor = _theme.Accent,
+        LinkBehavior = LinkBehavior.HoverUnderline,
+        BackColor = _theme.Background,
+    };
 
     private void ResetToDefaults()
     {
@@ -573,7 +584,7 @@ internal sealed class SettingsForm : Form
         }
     }
 
-    private void ValidateAndClose()
+    private void ValidateAndSave()
     {
         if (_hotkeysList.Items.Count == 0)
         {
@@ -582,8 +593,13 @@ internal sealed class SettingsForm : Form
             return;
         }
 
-        DialogResult = DialogResult.OK;
-        Close();
+        _hotkeyHint.ForeColor = _theme.Subtle;
+        Saved?.Invoke(this, EventArgs.Empty);
+
+        // Brief confirmation on the button, since the dialog stays open.
+        _saveButton.Text = "Saved";
+        _saveTimer.Stop();
+        _saveTimer.Start();
     }
 
     private void BrowseSoundFile(TextBox textBox, string type)

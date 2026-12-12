@@ -2,15 +2,12 @@ using System.Reflection;
 
 namespace Tacita.App;
 
-/// <summary>Name, version and project links shown in the About dialog.</summary>
+/// <summary>Name, version and project link shown in the settings footer.</summary>
 internal static class AppInfo
 {
     public const string Name = "Tacita";
     public const string RepoUrl = "https://github.com/JamDevLab/tacita";
     public const string LicenseName = "Apache-2.0";
-    public const string LicenseUrl = RepoUrl + "/blob/main/LICENSE";
-    public const string IssuesUrl = RepoUrl + "/issues";
-    public const string ThirdPartyUrl = RepoUrl + "/blob/main/THIRD-PARTY-NOTICES.md";
 
     public static string Version
     {

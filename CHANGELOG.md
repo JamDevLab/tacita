@@ -13,7 +13,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Start state option: start unmuted, muted or as last time.
 - On-screen notice (opt-in) when the microphone state changes; its position is selectable (centre, corners, top or bottom) or freely placed by dragging a stand-in pill (*Place...*).
 - Double click on the tray icon opens the settings.
-- About dialog with version, repository, licence and third-party credits.
+- One-line footer in the settings with the project link, version, copyright and licence.
 - Dark mode for the settings dialog and the tray menu.
 - Release workflow, `SHA256SUMS.txt`, release notes with a download table, Dependabot; CI runs on Windows and Linux.
 - Contributing guide, security policy, issue forms, pull request template, `NOTICE`, `THIRD-PARTY-NOTICES.md`, German documentation.
@@ -22,7 +22,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The small installer (`-fd`) now detects the .NET 8 Desktop Runtime reliably and offers to download and install it (Microsoft-signed installer, one Windows permission prompt). Silent installs (`/S`) do it automatically. The old check never recognised an installed runtime.
 - Settings dialog redesigned: cards, flat buttons, table layout that scales with DPI. The custom file pickers only show for the custom sound style.
 - New app icon: a large microphone with a mute slash.
-- Settings: *About Tacita...* and *Reset to defaults* links at the bottom of the dialog; the buttons are now *Save* and *Cancel*.
+- Settings: *Save* applies the changes and keeps the dialog open, *Close* leaves it. The window can be minimised and shows in the taskbar. *Reset to defaults* sits at the bottom.
 - README shortened; configuration and development details moved to `docs/`.
 - Sound styles `chirp`, `blip`, `sonar`, `thump`, `tone` and `click` were removed (too quiet); saved settings fall back to `pulse`.
 

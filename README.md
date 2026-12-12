@@ -34,7 +34,7 @@ Limits you should know: it mutes at the device, so it mutes every app at once (i
 
 ## Privacy
 
-Tacita makes no network connections, has no telemetry and needs no account. Settings and a log (device name, state changes, errors) are stored in `%APPDATA%\Tacita` on your PC and never sent anywhere. The links in the About dialog open your browser only when you click them.
+Tacita makes no network connections, has no telemetry and needs no account. Settings and a log (device name, state changes, errors) are stored in `%APPDATA%\Tacita` on your PC and never sent anywhere. The project link in the settings footer opens your browser only when you click it.
 
 ## Quick start
 
@@ -59,7 +59,7 @@ Then press `Ctrl+Alt+M` (default) or click the tray icon. Details in [Configurat
 | `Ctrl+Alt+M` (default hotkey) | Toggle mute |
 | Left click on the tray icon | Toggle mute |
 | Double click on the tray icon | Open the settings |
-| Right click on the tray icon | Menu: status, toggle, settings, enforce mute, push to talk, autostart, log, about, exit |
+| Right click on the tray icon | Menu: status, toggle, settings, enforce mute, push to talk, autostart, log, exit |
 | Start `Tacita.exe` again | Toggle mute in the running instance |
 
 ## Documentation
@@ -89,4 +89,4 @@ Parts of this project were written with the help of an AI assistant. All code is
 
 ## License
 
-Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party components (NAudio, .NET) are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md); the same links are in the app under **About Tacita...**. The software is provided "as is", without warranty.
+Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party components (NAudio, .NET) are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md); the app shows version, copyright and licence in the settings footer. The software is provided "as is", without warranty.

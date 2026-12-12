@@ -34,7 +34,7 @@ Grenzen: Es schaltet am Gerät stumm und damit alle Apps gleichzeitig (nur Disco
 
 ## Datenschutz
 
-Tacita baut keine Netzwerkverbindungen auf, hat keine Telemetrie und braucht kein Konto. Einstellungen und ein Protokoll (Gerätename, Zustandswechsel, Fehler) liegen in `%APPDATA%\Tacita` auf deinem PC und werden nirgendwohin gesendet. Die Links im Info-Dialog öffnen den Browser nur, wenn du sie anklickst.
+Tacita baut keine Netzwerkverbindungen auf, hat keine Telemetrie und braucht kein Konto. Einstellungen und ein Protokoll (Gerätename, Zustandswechsel, Fehler) liegen in `%APPDATA%\Tacita` auf deinem PC und werden nirgendwohin gesendet. Der Projekt-Link in der Fußzeile der Einstellungen öffnet den Browser nur, wenn du ihn anklickst.
 
 ## Schnellstart
 
@@ -59,7 +59,7 @@ Dann `Strg+Alt+M` (Standard) drücken oder auf das Symbol klicken. Details unter
 | `Strg+Alt+M` (Standard-Tastenkürzel) | Stummschaltung umschalten |
 | Linksklick auf das Symbol | Umschalten |
 | Doppelklick auf das Symbol | Einstellungen öffnen |
-| Rechtsklick auf das Symbol | Menü: Status, Umschalten, Einstellungen, Erzwingen, Push-to-Talk, Autostart, Protokoll, Info, Beenden |
+| Rechtsklick auf das Symbol | Menü: Status, Umschalten, Einstellungen, Erzwingen, Push-to-Talk, Autostart, Protokoll, Beenden |
 | `Tacita.exe` erneut starten | Schaltet in der laufenden Instanz um |
 
 ## Dokumentation
@@ -89,4 +89,4 @@ Teile dieses Projekts wurden mit Hilfe eines KI-Assistenten geschrieben. Aller C
 
 ## Lizenz
 
-Apache-2.0, siehe [LICENSE](LICENSE) und [NOTICE](NOTICE). Fremde Komponenten (NAudio, .NET) stehen in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md); dieselben Links gibt es in der App unter **About Tacita...**. Die Software wird „wie besehen“ ohne Gewährleistung bereitgestellt.
+Apache-2.0, siehe [LICENSE](LICENSE) und [NOTICE](NOTICE). Fremde Komponenten (NAudio, .NET) stehen in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Die Software wird „wie besehen“ ohne Gewährleistung bereitgestellt.

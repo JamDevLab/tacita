@@ -76,7 +76,7 @@ Run these once in light mode and once in dark mode (Windows Settings > Personali
 10. *On start* = *Muted*: exit, start Tacita again: the microphone is muted. *Unmuted* with a muted device: it opens. *Same as last time*: mute, exit, start: still muted; unmute, exit, start: open. In push to talk it always starts muted.
 11. On a PC without the .NET 8 Desktop Runtime: `Tacita-Setup-*-fd.exe` shows the runtime page; with the box ticked it downloads and installs it (one permission prompt), then Tacita starts. Unticked or offline: a warning at the end, install still completes. On a PC with the runtime the page is skipped. `Tacita-*-single-fd.exe` without runtime: Windows shows its own ".NET is required" dialog.
 12. Settings: change a few values, click *Reset to defaults*: every field shows its default (hotkey `Ctrl+Alt+M`, Pulse, volume 100, notice off). *Cancel* keeps the old settings, *Save* stores the defaults.
-13. Tray menu > *About Tacita...* and the link at the bottom of the settings: the links open in the browser.
+13. Settings footer: one line `Tacita <version> · © 2026 JamDevLab · Apache-2.0`; clicking *Tacita* opens the repository. *Save* shows "Saved" for a moment and the dialog stays open; the change applies at once. *Close* / Esc leaves. Minimise the window: it sits in the taskbar and comes back.
 
 ## What to report
 

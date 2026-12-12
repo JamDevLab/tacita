@@ -27,7 +27,7 @@ src/Tacita.App/           # Windows-specific tray app
   ├── HotkeyWindow.cs         # RegisterHotKey message-only window
   ├── SettingsForm.cs         # Settings dialog (multi-hotkey, device, sounds)
   ├── FeedbackTone.cs         # Synthesised + custom .wav playback
-  ├── MuteOverlay.cs, AboutForm.cs, AppInfo.cs  # Opt-in on-screen notice, About dialog, links/version
+  ├── MuteOverlay.cs, OverlayPlacer.cs, AppInfo.cs  # Opt-in on-screen notice, draggable placer, repo link/version (settings footer)
   ├── Theme.cs, FlatButton.cs, MenuTheme.cs      # Light/dark colours, owner-drawn button, dark tray menu
   ├── TrayIcons.cs            # Runtime-drawn tray icons
   ├── UiDispatcher.cs         # Marshals COM callbacks to the UI thread

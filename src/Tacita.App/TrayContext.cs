@@ -97,9 +97,6 @@ internal sealed class TrayContext : ApplicationContext
         var logItem = new ToolStripMenuItem("Open log");
         logItem.Click += (_, _) => OpenLog();
 
-        var aboutItem = new ToolStripMenuItem("About Tacita...");
-        aboutItem.Click += (_, _) => ShowAbout();
-
         var exitItem = new ToolStripMenuItem("Exit");
         exitItem.Click += (_, _) => ExitThread();
 
@@ -114,7 +111,6 @@ internal sealed class TrayContext : ApplicationContext
             _pushToTalkItem,
             _startupItem,
             logItem,
-            aboutItem,
             new ToolStripSeparator(),
             exitItem,
         });
@@ -259,12 +255,6 @@ internal sealed class TrayContext : ApplicationContext
         OpenSettings();
     }
 
-    private void ShowAbout()
-    {
-        using var about = new AboutForm();
-        about.ShowDialog();
-    }
-
     private void RegisterHotkeysAtStartup()
     {
         var bindings = new List<HotkeyBinding>();
@@ -366,11 +356,13 @@ internal sealed class TrayContext : ApplicationContext
             _factory.GetCaptureDevices(),
             Autostart.IsEnabled());
 
-        if (form.ShowDialog() != DialogResult.OK)
-        {
-            return;
-        }
+        // Save applies the settings and keeps the dialog open; Close just leaves.
+        form.Saved += (_, _) => ApplySettings(form);
+        form.ShowDialog();
+    }
 
+    private void ApplySettings(SettingsForm form)
+    {
         var modeChanged = !string.Equals(_settings.Mode, form.Mode, StringComparison.OrdinalIgnoreCase);
         _settings.Mode = form.Mode;
         _settings.EnforceMute = form.EnforceMute;

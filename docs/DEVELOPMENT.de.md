@@ -34,7 +34,7 @@ Audio-Backend und Oberfläche laufen nicht unter Linux; die manuellen Prüfungen
 | Pfad | Inhalt |
 | --- | --- |
 | `src/Tacita.Core` | Zustandsautomat (`MuteCoordinator`), Geräteabstraktion, Kürzel-Parser, Ton-Synthese. Keine Windows-Abhängigkeit. |
-| `src/Tacita.App` | Tray-App: Core-Audio-Backend (NAudio), Hotkey-Fenster, Einstellungen, Sounds, Einblendung, Info-Dialog, Einzelinstanz-IPC. |
+| `src/Tacita.App` | Tray-App: Core-Audio-Backend (NAudio), Hotkey-Fenster, Einstellungen, Sounds, Einblendung, Einzelinstanz-IPC. |
 | `tests/Tacita.Core.Tests` | xUnit-Tests für den Kern. |
 | `assets`, `tools/make_icons.py` | Symbole und Generator (nur Standardbibliothek). |
 | `installer/tacita.nsi` | NSIS-Installer, framework-dependent und self-contained. |
