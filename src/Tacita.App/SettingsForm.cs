@@ -395,15 +395,21 @@ internal sealed class SettingsForm : Form
         Controls.Add(scroll);
         Controls.Add(footer);
 
-        var preferred = root.GetPreferredSize(Size.Empty);
-        var footerHeight = footer.GetPreferredSize(new Size(preferred.Width, 0)).Height;
-        var total = preferred.Height + footerHeight + 4;
-        var chrome = SystemInformation.CaptionHeight + (SystemInformation.FrameBorderSize.Height * 2) + 8;
-        var available = Screen.FromPoint(Cursor.Position).WorkingArea.Height - chrome;
-        var needsScroll = total > available;
-        ClientSize = new Size(
-            preferred.Width + (needsScroll ? SystemInformation.VerticalScrollBarWidth : 0),
-            Math.Min(total, available));
+        // Fit the window to the real laid-out height (measuring before the handle exists overshoots).
+        Load += (_, _) =>
+        {
+            var width = root.Padding.Horizontal + 520;
+            ClientSize = new Size(width, 100);
+            root.PerformLayout();
+            var total = root.Height + footer.Height;
+            var chrome = Height - ClientSize.Height;
+            var available = Screen.FromControl(this).WorkingArea.Height - chrome;
+            var needsScroll = total > available;
+            ClientSize = new Size(
+                width + (needsScroll ? SystemInformation.VerticalScrollBarWidth : 0),
+                Math.Min(total, available));
+            CenterToScreen();
+        };
 
         AcceptButton = ok;
         CancelButton = cancel;
