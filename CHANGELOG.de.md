@@ -7,6 +7,7 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 ## [Unreleased]
 
 ### Hinzugefügt
+- Eigene Position der Einblendung: wählbar, ob die linke Kante, die Mitte oder die rechte Kante auf dem gesetzten Punkt sitzt.
 - Kommandozeile: `Tacita.exe --mute`, `--unmute`, `--toggle` und `--status` sprechen die laufende Instanz an und beenden sich sofort; `--status` meldet über den Exit-Code.
 - Optionale HTTP-Fernsteuerung für ESP32, Home Assistant und Skripte (`GET /state`, `POST /mute`, `/unmute`, `/toggle`). Standardmäßig aus und erst nach einem Neustart aktiv; Token Pflicht, fernes Entmuten ist eine eigene Option, Browser-Anfragen werden abgelehnt, wiederholte falsche Tokens sperren.
 

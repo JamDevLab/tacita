@@ -95,6 +95,7 @@ makensis installer/tacita.nsi
   "overlayPosition": "bottom",
   "overlayX": 0.5,
   "overlayY": 0.9,
+  "overlayAnchor": "center",
   "soundStyle": "pulse",
   "soundVolume": 100,
   "customMuteSound": "",

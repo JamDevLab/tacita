@@ -32,7 +32,7 @@ Aktiviere **Play a sound on mute and unmute** und wähle einen **Style**: Pulse 
 
 ## Einblendung
 
-**Show a short on-screen notice** zeigt „Microphone muted“ oder „Microphone on“ etwa eine Sekunde lang. **Notice position** setzt sie unten oder oben mittig, in die Mitte oder in eine der vier Ecken des Bildschirms mit dem Mauszeiger. **Place...** öffnet eine kleine Platzhalter-Pille: Ziehe sie an die gewünschte Stelle und doppelklicke sie (oder Enter), um den Platz zu übernehmen, Esc bricht ab. Sie nimmt keinen Fokus, Klicks gehen durch, und über exklusiven Vollbild-Spielen erscheint sie nicht (randloses Fenster geht).
+**Show a short on-screen notice** zeigt „Microphone muted“ oder „Microphone on“ etwa eine Sekunde lang. **Notice position** setzt sie unten oder oben mittig, in die Mitte oder in eine der vier Ecken des Bildschirms mit dem Mauszeiger. **Custom spot** hat den Knopf *Place...* und die Wahl, welche Kante auf dem gesetzten Punkt sitzt: linke Kante, Mitte oder rechte Kante. Da „muted“ länger ist als „on“, hält eine linke oder rechte Kante eine Seite fest. *Place...* öffnet eine kleine Platzhalter-Pille: Ziehe sie an die gewünschte Stelle und doppelklicke sie (oder Enter), um den Platz zu übernehmen, Esc bricht ab. Sie nimmt keinen Fokus, Klicks gehen durch, und über exklusiven Vollbild-Spielen erscheint sie nicht (randloses Fenster geht).
 
 ## Fernsteuerung
 
@@ -69,6 +69,7 @@ Schutzmaßnahmen: Fernes Entmuten ist eine eigene Option, weil ein gestohlener T
   "overlayPosition": "bottom",
   "overlayX": 0.5,
   "overlayY": 0.9,
+  "overlayAnchor": "center",
   "soundStyle": "pulse",
   "soundVolume": 100,
   "customMuteSound": "",
@@ -95,7 +96,8 @@ Schutzmaßnahmen: Fernes Entmuten ist eine eigene Option, weil ein gestohlener T
 * `customMuteSound`, `customUnmuteSound`: vollständige Pfade zu `.wav`-Dateien, genutzt bei `soundStyle` = `custom`.
 * `showOverlay`: Einblendung anzeigen. Standard `false`.
 * `overlayPosition`: `bottom` (Standard), `top`, `center`, `bottomLeft`, `bottomRight`, `topLeft`, `topRight` oder `custom`.
-* `overlayX`, `overlayY`: bei `custom` die Mitte der Einblendung als Anteil (0 bis 1) der Arbeitsfläche des Bildschirms, damit sie Auflösungswechsel übersteht.
+* `overlayX`, `overlayY`: bei `custom` der Punkt der Einblendung als Anteil (0 bis 1) der Arbeitsfläche des Bildschirms, damit sie Auflösungswechsel übersteht.
+* `overlayAnchor`: bei `custom` die Kante der Einblendung, die auf diesem Punkt sitzt: `left`, `center` (Standard) oder `right`. Der Text ist bei „muted“ und „on“ unterschiedlich lang, eine linke oder rechte Verankerung hält eine Kante fest.
 * `startWithWindows`: Autostart-Eintrag im Run-Schlüssel des Benutzers.
 
 * `remote`: die HTTP-Fernsteuerung (siehe oben). `enabled`, `allowLan` und `allowUnmute` stehen standardmäßig auf `false`, `port` liegt zwischen 1024 und 65535 (Standard `8765`). Änderungen brauchen einen Neustart, den Tacita nach dem Speichern anbietet.

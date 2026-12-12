@@ -42,6 +42,9 @@ internal sealed class Settings
 
     public double OverlayY { get; set; } = 0.9;
 
+    /// <summary>With position "custom": which edge of the notice sits at the point, one of <see cref="MuteOverlay.Anchors"/>.</summary>
+    public string OverlayAnchor { get; set; } = "center";
+
     /// <summary>Volume of the built-in sounds, 0 to 100.</summary>
     public int SoundVolume { get; set; } = 100;
 

@@ -62,6 +62,7 @@ internal sealed class SettingsStore
             settings.OverlayX = Math.Clamp(settings.OverlayX, 0, 1);
             settings.OverlayY = Math.Clamp(settings.OverlayY, 0, 1);
             settings.OverlayPosition = MuteOverlay.NormalizePosition(settings.OverlayPosition);
+            settings.OverlayAnchor = MuteOverlay.NormalizeAnchor(settings.OverlayAnchor);
             settings.SoundVolume = Math.Clamp(settings.SoundVolume, 0, 100);
 
             settings.Remote ??= new RemoteSettings();

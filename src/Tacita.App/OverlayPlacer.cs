@@ -17,8 +17,11 @@ internal sealed class OverlayPlacer : Form
     private const string Text0 = "Drag me, double-click to save";
     private readonly Font _font = new("Segoe UI Semibold", 13f);
 
-    public OverlayPlacer(double x, double y)
+    private readonly string _anchor;
+
+    public OverlayPlacer(double x, double y, string anchor)
     {
+        _anchor = anchor;
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.Manual;
@@ -34,7 +37,7 @@ internal sealed class OverlayPlacer : Form
 
         var area = Screen.FromPoint(Cursor.Position).WorkingArea;
         Location = new Point(
-            Math.Clamp(area.Left + (int)(x * area.Width) - (Width / 2), area.Left, Math.Max(area.Left, area.Right - Width)),
+            Math.Clamp(MuteOverlay.LeftFor(anchor, area.Left + (int)(x * area.Width), Width), area.Left, Math.Max(area.Left, area.Right - Width)),
             Math.Clamp(area.Top + (int)(y * area.Height) - (Height / 2), area.Top, Math.Max(area.Top, area.Bottom - Height)));
     }
 
@@ -90,7 +93,7 @@ internal sealed class OverlayPlacer : Form
     private void Accept()
     {
         var area = Screen.FromControl(this).WorkingArea;
-        X = Math.Clamp(((Left + (Width / 2.0)) - area.Left) / area.Width, 0, 1);
+        X = Math.Clamp((MuteOverlay.AnchorPoint(_anchor, Left, Width) - area.Left) / area.Width, 0, 1);
         Y = Math.Clamp(((Top + (Height / 2.0)) - area.Top) / area.Height, 0, 1);
         DialogResult = DialogResult.OK;
     }

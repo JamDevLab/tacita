@@ -42,6 +42,7 @@ internal sealed class SettingsForm : Form
     private readonly Control[] _customRows;
     private readonly CheckBox _overlayBox;
     private readonly ComboBox _overlayPositionBox;
+    private readonly ComboBox _overlayAnchorBox;
     private readonly FlatButton _placeOverlayButton;
     private double _overlayX;
     private double _overlayY;
@@ -67,6 +68,7 @@ internal sealed class SettingsForm : Form
         string overlayPosition,
         double overlayX,
         double overlayY,
+        string overlayAnchor,
         string startupState,
         IReadOnlyList<(string Id, string Name)> devices,
         bool startWithWindows,
@@ -224,6 +226,13 @@ internal sealed class SettingsForm : Form
             MuteOverlay.Positions, p => p.Id == MuteOverlay.NormalizePosition(overlayPosition)));
         _overlayX = overlayX;
         _overlayY = overlayY;
+        _overlayAnchorBox = NewCombo();
+        foreach (var entry in MuteOverlay.Anchors)
+        {
+            _overlayAnchorBox.Items.Add(entry.Label);
+        }
+        _overlayAnchorBox.SelectedIndex = Math.Max(0, Array.FindIndex(
+            MuteOverlay.Anchors, a => a.Id == MuteOverlay.NormalizeAnchor(overlayAnchor)));
         _placeOverlayButton = NewButton("Place...");
         _placeOverlayButton.Click += (_, _) => PlaceOverlay();
         _overlayBox.CheckedChanged += (_, _) => UpdateOverlayControls();
@@ -238,13 +247,14 @@ internal sealed class SettingsForm : Form
         behaviourCard.SetColumnSpan(_enforceBox, 3);
         behaviourCard.Controls.Add(_overlayBox, 0, 6);
         behaviourCard.SetColumnSpan(_overlayBox, 3);
-        AddRow(behaviourCard, 7, "Notice position", _overlayPositionBox, _placeOverlayButton);
-        behaviourCard.Controls.Add(_startupBox, 0, 8);
+        AddRow(behaviourCard, 7, "Notice position", _overlayPositionBox);
+        AddRow(behaviourCard, 8, "Custom spot", _overlayAnchorBox, _placeOverlayButton);
+        behaviourCard.Controls.Add(_startupBox, 0, 9);
         behaviourCard.SetColumnSpan(_startupBox, 3);
         _remoteStatus = NewHint(string.Empty);
         var remoteButton = NewButton("Configure...");
         remoteButton.Click += (_, _) => EditRemote();
-        AddRow(behaviourCard, 9, "Remote control", _remoteStatus, remoteButton);
+        AddRow(behaviourCard, 10, "Remote control", _remoteStatus, remoteButton);
         UpdateRemoteStatus();
 
         // --- Sound card ---
@@ -450,6 +460,8 @@ internal sealed class SettingsForm : Form
 
     public double OverlayY => _overlayY;
 
+    public string OverlayAnchor => MuteOverlay.Anchors[Math.Max(0, _overlayAnchorBox.SelectedIndex)].Id;
+
     public string OverlayPosition => MuteOverlay.Positions[Math.Max(0, _overlayPositionBox.SelectedIndex)].Id;
 
     public bool StartWithWindows => _startupBox.Checked;
@@ -507,12 +519,13 @@ internal sealed class SettingsForm : Form
     private void UpdateOverlayControls()
     {
         _overlayPositionBox.Enabled = _overlayBox.Checked;
+        _overlayAnchorBox.Enabled = _overlayBox.Checked;
         _placeOverlayButton.Enabled = _overlayBox.Checked;
     }
 
     private void PlaceOverlay()
     {
-        using var placer = new OverlayPlacer(_overlayX, _overlayY);
+        using var placer = new OverlayPlacer(_overlayX, _overlayY, OverlayAnchor);
         if (placer.ShowDialog(this) != DialogResult.OK)
         {
             return;
@@ -687,7 +700,7 @@ internal sealed class SettingsForm : Form
             var on = 1;
             // 20 = DWMWA_USE_IMMERSIVE_DARK_MODE (Windows 10 20H1 and later).
             Win32.DwmSetWindowAttribute(Handle, 20, ref on, sizeof(int));
-            foreach (var combo in new[] { _deviceBox, _modeBox, _startBox, _soundStyleBox })
+            foreach (var combo in new[] { _deviceBox, _modeBox, _startBox, _soundStyleBox, _overlayPositionBox, _overlayAnchorBox })
             {
                 Win32.SetWindowTheme(combo.Handle, "DarkMode_CFD", null);
             }

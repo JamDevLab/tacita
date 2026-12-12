@@ -363,6 +363,7 @@ internal sealed class TrayContext : ApplicationContext
             _settings.OverlayPosition,
             _settings.OverlayX,
             _settings.OverlayY,
+            _settings.OverlayAnchor,
             _settings.StartupState,
             _factory.GetCaptureDevices(),
             Autostart.IsEnabled(),
@@ -388,6 +389,7 @@ internal sealed class TrayContext : ApplicationContext
         _settings.OverlayPosition = form.OverlayPosition;
         _settings.OverlayX = form.OverlayX;
         _settings.OverlayY = form.OverlayY;
+        _settings.OverlayAnchor = form.OverlayAnchor;
         _settings.StartupState = form.StartupState;
         _settings.CustomMuteSound = form.CustomMuteSound;
         _settings.CustomUnmuteSound = form.CustomUnmuteSound;
@@ -615,7 +617,7 @@ internal sealed class TrayContext : ApplicationContext
         if (_settings.ShowOverlay)
         {
             _overlay ??= new MuteOverlay();
-            _overlay.ShowState(snapshot.Effective, _settings.OverlayPosition, _settings.OverlayX, _settings.OverlayY);
+            _overlay.ShowState(snapshot.Effective, _settings.OverlayPosition, _settings.OverlayX, _settings.OverlayY, _settings.OverlayAnchor);
         }
     }
 

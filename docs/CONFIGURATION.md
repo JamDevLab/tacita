@@ -32,7 +32,7 @@ Enable **Play a sound on mute and unmute** and pick a **Style**: Pulse (default)
 
 ## On-screen notice
 
-**Show a short on-screen notice** displays "Microphone muted" or "Microphone on" for about a second. **Notice position** puts it at the bottom or top centre, the centre or one of the four corners of the screen with the mouse cursor. **Place...** opens a small stand-in pill: drag it where you want the notice, then double-click it (or press Enter) to keep the spot, Esc to cancel. It never takes focus, clicks pass through, and it does not appear above exclusive-fullscreen games (borderless windowed is fine).
+**Show a short on-screen notice** displays "Microphone muted" or "Microphone on" for about a second. **Notice position** puts it at the bottom or top centre, the centre or one of the four corners of the screen with the mouse cursor. **Custom spot** has a *Place...* button and a choice of which edge sits at the placed point: left edge, centre or right edge. Because "muted" is longer than "on", a left or right edge keeps one side fixed. *Place...* opens a small stand-in pill: drag it where you want the notice, then double-click it (or press Enter) to keep the spot, Esc to cancel. It never takes focus, clicks pass through, and it does not appear above exclusive-fullscreen games (borderless windowed is fine).
 
 ## Remote control
 
@@ -69,6 +69,7 @@ Safeguards: remote unmute is a separate opt-in because a stolen token could othe
   "overlayPosition": "bottom",
   "overlayX": 0.5,
   "overlayY": 0.9,
+  "overlayAnchor": "center",
   "soundStyle": "pulse",
   "soundVolume": 100,
   "customMuteSound": "",
@@ -95,7 +96,8 @@ Safeguards: remote unmute is a separate opt-in because a stolen token could othe
 * `customMuteSound`, `customUnmuteSound`: full paths to `.wav` files, used when `soundStyle` is `custom`.
 * `showOverlay`: show the on-screen notice. Default `false`.
 * `overlayPosition`: `bottom` (default), `top`, `center`, `bottomLeft`, `bottomRight`, `topLeft`, `topRight` or `custom`.
-* `overlayX`, `overlayY`: with `custom`, the centre of the notice as a fraction (0 to 1) of the screen's work area, so it survives resolution changes.
+* `overlayX`, `overlayY`: with `custom`, the point for the notice as a fraction (0 to 1) of the screen's work area, so it survives resolution changes.
+* `overlayAnchor`: with `custom`, which edge of the notice sits at that point: `left`, `center` (default) or `right`. The text length changes between "muted" and "on", so a left or right anchor keeps one edge fixed.
 * `startWithWindows`: autostart entry in the user Run key.
 
 * `remote`: the HTTP remote control (see above). `enabled` and `allowLan` default to `false`, `allowUnmute` too, `port` is 1024 to 65535 (default `8765`). Changes need a restart, which Tacita offers after saving.

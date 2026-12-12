@@ -36,6 +36,14 @@ internal sealed class MuteOverlay : Form
         ("custom", "Custom (placed by you)"),
     };
 
+    /// <summary>Which edge of the notice sits at the custom point. Text of different length then grows away from that edge.</summary>
+    public static readonly (string Id, string Label)[] Anchors =
+    {
+        ("left", "Left edge"),
+        ("center", "Centre"),
+        ("right", "Right edge"),
+    };
+
     private string _text = string.Empty;
     private Color _dot = Color.White;
     private DateTime _fadeStart;
@@ -67,8 +75,27 @@ internal sealed class MuteOverlay : Form
     public static string NormalizePosition(string? id) =>
         Array.Find(Positions, p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase)).Id ?? DefaultPosition;
 
+    public static string NormalizeAnchor(string? id) =>
+        Array.Find(Anchors, a => string.Equals(a.Id, id, StringComparison.OrdinalIgnoreCase)).Id ?? "center";
+
+    /// <summary>Left coordinate of a notice of <paramref name="width"/> whose anchor edge sits at <paramref name="pointX"/>.</summary>
+    internal static int LeftFor(string anchor, int pointX, int width) => NormalizeAnchor(anchor) switch
+    {
+        "left" => pointX,
+        "right" => pointX - width,
+        _ => pointX - (width / 2),
+    };
+
+    /// <summary>Inverse of <see cref="LeftFor"/>: where the anchor edge is for a notice at <paramref name="left"/>.</summary>
+    internal static double AnchorPoint(string anchor, int left, int width) => NormalizeAnchor(anchor) switch
+    {
+        "left" => left,
+        "right" => left + width,
+        _ => left + (width / 2.0),
+    };
+
     /// <summary>Shows the notice on the screen that holds the mouse cursor.</summary>
-    public void ShowState(MicState state, string position, double customX = 0.5, double customY = 0.9)
+    public void ShowState(MicState state, string position, double customX = 0.5, double customY = 0.9, string anchor = "center")
     {
         var muted = state == MicState.Muted;
         _text = muted ? "Microphone muted" : "Microphone on";
@@ -96,7 +123,7 @@ internal sealed class MuteOverlay : Form
             : area.Bottom - Height - margin;
         if (id == "custom")
         {
-            x = area.Left + (int)(customX * area.Width) - (Width / 2);
+            x = LeftFor(anchor, area.Left + (int)(customX * area.Width), Width);
             y = area.Top + (int)(customY * area.Height) - (Height / 2);
             x = Math.Clamp(x, area.Left, Math.Max(area.Left, area.Right - Width));
             y = Math.Clamp(y, area.Top, Math.Max(area.Top, area.Bottom - Height));
