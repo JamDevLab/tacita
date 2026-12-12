@@ -27,6 +27,9 @@ internal sealed class Settings
 
     public string Mode { get; set; } = ModeToggle;
 
+    /// <summary>"auto" follows Windows, or force "en" / "de".</summary>
+    public string Language { get; set; } = "auto";
+
     public bool EnforceMute { get; set; } = true;
 
     public bool PlaySound { get; set; } = true;

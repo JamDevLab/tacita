@@ -98,7 +98,7 @@ internal sealed class MuteOverlay : Form
     public void ShowState(MicState state, string position, double customX = 0.5, double customY = 0.9, string anchor = "center")
     {
         var muted = state == MicState.Muted;
-        _text = muted ? "Microphone muted" : "Microphone on";
+        _text = muted ? Loc.T("Microphone muted") : Loc.T("Microphone on");
         _dot = muted ? Color.FromArgb(255, 90, 95) : Color.FromArgb(61, 220, 151);
 
         // Resizing, re-clipping and moving on every call made fast toggling flicker, so

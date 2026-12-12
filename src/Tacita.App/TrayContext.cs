@@ -39,6 +39,7 @@ internal sealed class TrayContext : ApplicationContext
         _log = log;
         _store = new SettingsStore(log);
         _settings = _store.Load();
+        Loc.Use(_settings.Language);
         _ui = new UiDispatcher();
         _tones = new FeedbackTone { Volume = _settings.SoundVolume };
 
@@ -74,20 +75,20 @@ internal sealed class TrayContext : ApplicationContext
 
         _statusItem = new ToolStripMenuItem { Enabled = false };
 
-        _toggleItem = new ToolStripMenuItem(IsPushToTalk ? "Toggle mute (manual)" : "Toggle mute");
+        _toggleItem = new ToolStripMenuItem(IsPushToTalk ? Loc.T("Toggle mute (manual)") : Loc.T("Toggle mute"));
         _toggleItem.Click += (_, _) => _coordinator.Toggle();
 
-        var settingsItem = new ToolStripMenuItem("Settings...");
+        var settingsItem = new ToolStripMenuItem(Loc.T("Settings..."));
         settingsItem.Click += (_, _) => OpenSettings();
 
-        _enforceItem = new ToolStripMenuItem("Enforce mute")
+        _enforceItem = new ToolStripMenuItem(Loc.T("Enforce mute"))
         {
             CheckOnClick = true,
             Checked = _settings.EnforceMute,
         };
         _enforceItem.Click += (_, _) => SetEnforcement(_enforceItem.Checked);
 
-        _overlayItem = new ToolStripMenuItem("On-screen notice")
+        _overlayItem = new ToolStripMenuItem(Loc.T("On-screen notice"))
         {
             CheckOnClick = true,
             Checked = _settings.ShowOverlay,
@@ -98,21 +99,21 @@ internal sealed class TrayContext : ApplicationContext
             _store.Save(_settings);
         };
 
-        _pushToTalkItem = new ToolStripMenuItem("Push to talk")
+        _pushToTalkItem = new ToolStripMenuItem(Loc.T("Push to talk"))
         {
             CheckOnClick = true,
             Checked = IsPushToTalk,
         };
         _pushToTalkItem.Click += (_, _) => SetPushToTalk(_pushToTalkItem.Checked);
 
-        _startupItem = new ToolStripMenuItem("Start with Windows") { CheckOnClick = true };
+        _startupItem = new ToolStripMenuItem(Loc.T("Start with Windows")) { CheckOnClick = true };
         _startupItem.Checked = Autostart.IsEnabled();
         _startupItem.Click += (_, _) => SetAutostart(_startupItem.Checked);
 
-        var logItem = new ToolStripMenuItem("Open log");
+        var logItem = new ToolStripMenuItem(Loc.T("Open log"));
         logItem.Click += (_, _) => OpenLog();
 
-        var exitItem = new ToolStripMenuItem("Exit");
+        var exitItem = new ToolStripMenuItem(Loc.T("Exit"));
         exitItem.Click += (_, _) => ExitThread();
 
         _menu = new ContextMenuStrip();
@@ -300,9 +301,9 @@ internal sealed class TrayContext : ApplicationContext
             return;
         }
 
-        _toggleItem.ShortcutKeyDisplayString = "(unavailable)";
+        _toggleItem.ShortcutKeyDisplayString = Loc.T("(unavailable)");
         _log.Warn(failure);
-        Notify("Tacita", $"{failure} Open Settings to choose another one.", ToolTipIcon.Warning);
+        Notify("Tacita", Loc.F("{0} Open Settings to choose another one.", failure), ToolTipIcon.Warning);
     }
 
     /// <summary>Registers multiple hotkeys and keeps the previous ones on failure.</summary>
@@ -329,10 +330,10 @@ internal sealed class TrayContext : ApplicationContext
 
     private void UpdateHotkeyDisplay(HotkeyBinding binding)
     {
-        var display = IsPushToTalk ? $"{binding} (hold)" : binding.ToString();
+        var display = IsPushToTalk ? Loc.F("{0} (hold)", binding) : binding.ToString();
         if (_hotkey.RegisteredBindings.Count > 1)
         {
-            display += $" +{_hotkey.RegisteredBindings.Count - 1} more";
+            display += Loc.F(" +{0} more", _hotkey.RegisteredBindings.Count - 1);
         }
         _toggleItem.ShortcutKeyDisplayString = display;
     }
@@ -353,7 +354,7 @@ internal sealed class TrayContext : ApplicationContext
         {
             // Without this a failure while building the dialog is swallowed and the window simply never appears.
             _log.Error("Could not open the settings.", ex);
-            MessageBox.Show($"The settings could not be opened:\n\n{ex.Message}", "Tacita", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(Loc.F("The settings could not be opened:\n\n{0}", ex.Message), "Tacita", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally
         {
@@ -434,12 +435,12 @@ internal sealed class TrayContext : ApplicationContext
                 // would only ever mute the microphone.
                 _coordinator.SetMuted(true);
                 _log.Info("Push-to-talk enabled; the microphone is muted while idle.");
-                _toggleItem.Text = "Toggle mute (manual)";
+                _toggleItem.Text = Loc.T("Toggle mute (manual)");
             }
             else
             {
                 _log.Info("Push-to-talk disabled; the hotkey toggles the microphone again.");
-                _toggleItem.Text = "Toggle mute";
+                _toggleItem.Text = Loc.T("Toggle mute");
             }
         }
 
@@ -469,7 +470,7 @@ internal sealed class TrayContext : ApplicationContext
             else
             {
                 _log.Warn(error);
-                Notify("Hotkey not registered", $"{error} The previous hotkeys stay active.", ToolTipIcon.Warning);
+                Notify(Loc.T("Hotkey not registered"), Loc.F("{0} The previous hotkeys stay active.", error), ToolTipIcon.Warning);
             }
         }
         else if (_hotkey.RegisteredBindings.Count > 0)
@@ -487,7 +488,7 @@ internal sealed class TrayContext : ApplicationContext
         catch (Exception ex)
         {
             _log.Error("Could not change the autostart entry.", ex);
-            Notify("Tacita", "Could not change the autostart entry. See the log.", ToolTipIcon.Error);
+            Notify("Tacita", Loc.T("Could not change the autostart entry. See the log."), ToolTipIcon.Error);
         }
 
         _startupItem.Checked = Autostart.IsEnabled();
@@ -502,7 +503,7 @@ internal sealed class TrayContext : ApplicationContext
         if (remoteChanged && (remoteRunning || _settings.Remote.Enabled)
             && MessageBox.Show(
                 form,
-                "Tacita has to restart to apply the remote control settings. Restart now?",
+                Loc.T("Tacita has to restart to apply the remote control settings. Restart now?"),
                 "Tacita",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question) == DialogResult.Yes)
@@ -561,7 +562,7 @@ internal sealed class TrayContext : ApplicationContext
         catch (Exception ex) when (ex is System.Net.Sockets.SocketException or ArgumentException)
         {
             _log.Error($"Remote control could not start on port {_settings.Remote.Port}.", ex);
-            Notify("Remote control not started", $"Port {_settings.Remote.Port} is not available. Pick another one in the settings.", ToolTipIcon.Warning);
+            Notify(Loc.T("Remote control not started"), Loc.F("Port {0} is not available. Pick another one in the settings.", _settings.Remote.Port), ToolTipIcon.Warning);
         }
     }
 
@@ -576,7 +577,7 @@ internal sealed class TrayContext : ApplicationContext
         catch (Exception ex)
         {
             _log.Error("Could not restart Tacita.", ex);
-            Notify("Tacita", "Could not restart. Please close and start Tacita again.", ToolTipIcon.Error);
+            Notify("Tacita", Loc.T("Could not restart. Please close and start Tacita again."), ToolTipIcon.Error);
         }
     }
 
@@ -592,14 +593,14 @@ internal sealed class TrayContext : ApplicationContext
 
         var state = snapshot.Effective switch
         {
-            MicState.Muted => "muted",
-            MicState.Unknown => "state unknown",
-            _ => "open",
+            MicState.Muted => Loc.T("muted"),
+            MicState.Unknown => Loc.T("state unknown"),
+            _ => Loc.T("open"),
         };
 
         var device = string.IsNullOrWhiteSpace(snapshot.DeviceName) ? string.Empty : $" - {snapshot.DeviceName}";
-        var status = $"Microphone {state}{device}";
-        _statusItem.Text = snapshot.HasError ? $"{status} (error, see log)" : status;
+        var status = Loc.F("Microphone {0}{1}", state, device);
+        _statusItem.Text = snapshot.HasError ? Loc.F("{0} (error, see log)", status) : status;
         _tray.Text = Truncate($"Tacita: {status}", MaxTooltipLength);
 
         if (snapshot.Effective == MicState.Unknown)
@@ -679,12 +680,12 @@ internal sealed class TrayContext : ApplicationContext
             _coordinator.EndPushToTalk();
             _coordinator.SetMuted(true);
             _log.Info("Push-to-talk enabled; the microphone is muted while idle.");
-            _toggleItem.Text = "Toggle mute (manual)";
+            _toggleItem.Text = Loc.T("Toggle mute (manual)");
         }
         else
         {
             _log.Info("Push-to-talk disabled; the hotkey toggles the microphone again.");
-            _toggleItem.Text = "Toggle mute";
+            _toggleItem.Text = Loc.T("Toggle mute");
         }
 
         _store.Save(_settings);
@@ -700,7 +701,7 @@ internal sealed class TrayContext : ApplicationContext
         {
             _log.Error("Could not change the autostart entry.", ex);
             _startupItem.Checked = Autostart.IsEnabled();
-            Notify("Tacita", "Could not change the autostart entry. See the log.", ToolTipIcon.Error);
+            Notify("Tacita", Loc.T("Could not change the autostart entry. See the log."), ToolTipIcon.Error);
         }
     }
 

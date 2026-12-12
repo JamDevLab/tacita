@@ -76,7 +76,7 @@ internal static class Program
         {
             log.Error("Tacita failed to start.", ex);
             MessageBox.Show(
-                $"Tacita failed to start:\n\n{ex.Message}",
+                Loc.F("Tacita failed to start:\n\n{0}", ex.Message),
                 "Tacita",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);

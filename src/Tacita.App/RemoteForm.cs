@@ -22,7 +22,7 @@ internal sealed class RemoteForm : Form
 
     public RemoteForm(RemoteSettings current)
     {
-        Text = "Remote control";
+        Text = Loc.T("Remote control");
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;
@@ -53,7 +53,7 @@ internal sealed class RemoteForm : Form
 
         var header = new Label
         {
-            Text = "REMOTE CONTROL",
+            Text = Loc.T("Remote control").ToUpperInvariant(),
             AutoSize = true,
             Font = new Font(Font.FontFamily, 8.5f, FontStyle.Bold),
             ForeColor = _theme.Accent,
@@ -61,16 +61,16 @@ internal sealed class RemoteForm : Form
         };
         Wide(card, header, 0);
 
-        _enabled = Check("Allow control over HTTP", current.Enabled);
-        _lan = Check("Reachable from other devices on the network", current.AllowLan);
-        _unmute = Check("Allow remote unmute", current.AllowUnmute);
+        _enabled = Check(Loc.T("Allow control over HTTP"), current.Enabled);
+        _lan = Check(Loc.T("Reachable from other devices on the network"), current.AllowLan);
+        _unmute = Check(Loc.T("Allow remote unmute"), current.AllowUnmute);
 
         Wide(card, _enabled, 1);
-        Wide(card, Hint("Off by default. Tacita restarts to apply a change."), 2);
+        Wide(card, Hint(Loc.T("Off by default. Tacita restarts to apply a change.")), 2);
         Wide(card, _lan, 3);
-        Wide(card, Hint("Without this, only programs on this PC can connect."), 4);
+        Wide(card, Hint(Loc.T("Without this, only programs on this PC can connect.")), 4);
         Wide(card, _unmute, 5);
-        Wide(card, Hint("Muting always works. Unmuting lets anyone with the token open the microphone."), 6);
+        Wide(card, Hint(Loc.T("Muting always works. Unmuting lets anyone with the token open the microphone.")), 6);
 
         _port = Box(current.Port.ToString());
         _port.MaxLength = 5;
@@ -83,9 +83,9 @@ internal sealed class RemoteForm : Form
         _token.Dock = DockStyle.Fill;
         _token.Margin = new Padding(0, 3, 8, 3);
 
-        var copy = Button("Copy");
+        var copy = Button(Loc.T("Copy"));
         copy.Click += (_, _) => Clipboard.SetText(_token.Text);
-        var renew = Button("New");
+        var renew = Button(Loc.T("New"));
         renew.Click += (_, _) => _token.Text = RemoteApi.NewToken();
         var tokenButtons = new FlowLayoutPanel
         {
@@ -99,13 +99,11 @@ internal sealed class RemoteForm : Form
         tokenButtons.Controls.Add(copy);
         tokenButtons.Controls.Add(renew);
 
-        Row(card, 7, "Port", _port, null);
-        Row(card, 8, "Token", _token, tokenButtons);
+        Row(card, 7, Loc.T("Port"), _port, null);
+        Row(card, 8, Loc.T("Token"), _token, tokenButtons);
 
         Wide(card, Hint(
-            "Send the token as \"Authorization: Bearer <token>\". GET /state returns {\"muted\":true}; "
-            + "POST /mute, /unmute and /toggle change it. Over the network the connection is not encrypted, "
-            + "so use it only in a network you trust."), 9);
+            Loc.T("Send the token as \"Authorization: Bearer <token>\". GET /state returns {\"muted\":true}; POST /mute, /unmute and /toggle change it. Over the network the connection is not encrypted, so use it only in a network you trust.")), 9);
 
         _error = Hint(string.Empty);
         _error.ForeColor = _theme.Error;
@@ -113,7 +111,7 @@ internal sealed class RemoteForm : Form
 
         var ok = Button("OK", primary: true);
         ok.Click += (_, _) => TryAccept();
-        var cancel = Button("Cancel");
+        var cancel = Button(Loc.T("Cancel"));
         cancel.DialogResult = DialogResult.Cancel;
         cancel.Margin = new Padding(8, 3, 0, 3);
         var buttons = new FlowLayoutPanel
@@ -179,7 +177,7 @@ internal sealed class RemoteForm : Form
     {
         if (!int.TryParse(_port.Text, out var port) || port < 1024 || port > 65535)
         {
-            _error.Text = "The port must be a number from 1024 to 65535.";
+            _error.Text = Loc.T("The port must be a number from 1024 to 65535.");
             return;
         }
 

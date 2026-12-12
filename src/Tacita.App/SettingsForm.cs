@@ -14,7 +14,7 @@ namespace Tacita.App;
 /// </summary>
 internal sealed class SettingsForm : Form
 {
-    private const string CapturePlaceholder = "Click here, then press a key combination";
+    private static string CapturePlaceholder => Loc.T("Click here, then press a key combination");
 
     private readonly Theme _theme = Theme.Detect();
     private readonly int _controlHeight;
@@ -78,7 +78,7 @@ internal sealed class SettingsForm : Form
         _devices = devices;
         _remote = remote.Copy();
 
-        Text = "Tacita settings";
+        Text = Loc.T("Tacita settings");
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = true;
@@ -105,7 +105,7 @@ internal sealed class SettingsForm : Form
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 520));
 
         // --- Hotkeys card ---
-        var hotkeysCard = NewCard("Hotkeys");
+        var hotkeysCard = NewCard(Loc.T("Hotkeys"));
         _hotkeysList = new ListBox
         {
             SelectionMode = SelectionMode.One,
@@ -126,7 +126,7 @@ internal sealed class SettingsForm : Form
         }
         _hotkeysList.SelectedIndexChanged += (_, _) => UpdateHotkeyButtons();
 
-        _removeHotkeyButton = NewButton("Remove");
+        _removeHotkeyButton = NewButton(Loc.T("Remove"));
         _removeHotkeyButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _removeHotkeyButton.Click += (_, _) => RemoveHotkey();
 
@@ -142,7 +142,7 @@ internal sealed class SettingsForm : Form
         {
             if (string.IsNullOrEmpty(_capturedHotkey))
             {
-                _hotkeyInput.Text = "Press a key combination...";
+                _hotkeyInput.Text = Loc.T("Press a key combination...");
             }
         };
         _hotkeyInput.Leave += (_, _) =>
@@ -153,13 +153,13 @@ internal sealed class SettingsForm : Form
             }
         };
 
-        _addHotkeyButton = NewButton("Add");
+        _addHotkeyButton = NewButton(Loc.T("Add"));
         _addHotkeyButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _addHotkeyButton.Click += (_, _) => AddHotkey();
 
         _hotkeyHint = NewHint(
-            "Single keys work for F1-F24, the numpad, Pause, ScrollLock and media keys. " +
-            "Letters, digits and Space need Ctrl, Alt, Shift or Win.");
+            Loc.T("Single keys work for F1-F24, the numpad, Pause, ScrollLock and media keys. ") +
+            Loc.T("Letters, digits and Space need Ctrl, Alt, Shift or Win."));
 
         hotkeysCard.Controls.Add(hotkeysFrame, 0, 1);
         hotkeysCard.SetColumnSpan(hotkeysFrame, 2);
@@ -171,9 +171,9 @@ internal sealed class SettingsForm : Form
         hotkeysCard.SetColumnSpan(_hotkeyHint, 3);
 
         // --- Behaviour card ---
-        var behaviourCard = NewCard("Microphone and behaviour");
+        var behaviourCard = NewCard(Loc.T("Microphone and behaviour"));
         _deviceBox = NewCombo();
-        _deviceBox.Items.Add("(System default)");
+        _deviceBox.Items.Add(Loc.T("(System default)"));
         foreach (var (_, name) in _devices)
         {
             _deviceBox.Items.Add(name);
@@ -195,8 +195,8 @@ internal sealed class SettingsForm : Form
         _modeBox = NewCombo();
         _modeBox.Items.AddRange(new object[]
         {
-            "Toggle mute on each press",
-            "Push to talk (hold the key)",
+            Loc.T("Toggle mute on each press"),
+            Loc.T("Push to talk (hold the key)"),
         });
         _modeBox.SelectedIndex =
             string.Equals(mode, Settings.ModePushToTalk, StringComparison.OrdinalIgnoreCase) ? 1 : 0;
@@ -206,9 +206,9 @@ internal sealed class SettingsForm : Form
         _startBox = NewCombo();
         _startBox.Items.AddRange(new object[]
         {
-            "Same as last time",
-            "Unmuted",
-            "Muted",
+            Loc.T("Same as last time"),
+            Loc.T("Unmuted"),
+            Loc.T("Muted"),
         });
         _startBox.SelectedIndex = startupState switch
         {
@@ -217,13 +217,13 @@ internal sealed class SettingsForm : Form
             _ => 0,
         };
 
-        _enforceBox = NewCheck("Re-apply mute when another app unmutes the microphone", enforceMute);
-        _overlayBox = NewCheck("Show a short on-screen notice when the state changes", showOverlay);
-        _startupBox = NewCheck("Start with Windows", startWithWindows);
+        _enforceBox = NewCheck(Loc.T("Re-apply mute when another app unmutes the microphone"), enforceMute);
+        _overlayBox = NewCheck(Loc.T("Show a short on-screen notice when the state changes"), showOverlay);
+        _startupBox = NewCheck(Loc.T("Start with Windows"), startWithWindows);
         _overlayPositionBox = NewCombo();
         foreach (var entry in MuteOverlay.Positions)
         {
-            _overlayPositionBox.Items.Add(entry.Label);
+            _overlayPositionBox.Items.Add(Loc.T(entry.Label));
         }
         _overlayPositionBox.SelectedIndex = Math.Max(0, Array.FindIndex(
             MuteOverlay.Positions, p => p.Id == MuteOverlay.NormalizePosition(overlayPosition)));
@@ -232,46 +232,46 @@ internal sealed class SettingsForm : Form
         _overlayAnchorBox = NewCombo();
         foreach (var entry in MuteOverlay.Anchors)
         {
-            _overlayAnchorBox.Items.Add(entry.Label);
+            _overlayAnchorBox.Items.Add(Loc.T(entry.Label));
         }
         _overlayAnchorBox.SelectedIndex = Math.Max(0, Array.FindIndex(
             MuteOverlay.Anchors, a => a.Id == MuteOverlay.NormalizeAnchor(overlayAnchor)));
-        _placeOverlayButton = NewButton("Place...");
+        _placeOverlayButton = NewButton(Loc.T("Place..."));
         _placeOverlayButton.Click += (_, _) => PlaceOverlay();
         _overlayBox.CheckedChanged += (_, _) => UpdateOverlayControls();
         UpdateOverlayControls();
 
-        AddRow(behaviourCard, 1, "Microphone", _deviceBox);
-        AddRow(behaviourCard, 2, "Mode", _modeBox);
+        AddRow(behaviourCard, 1, Loc.T("Microphone"), _deviceBox);
+        AddRow(behaviourCard, 2, Loc.T("Mode"), _modeBox);
         behaviourCard.Controls.Add(_modeHint, 1, 3);
         behaviourCard.SetColumnSpan(_modeHint, 2);
-        AddRow(behaviourCard, 4, "On start", _startBox);
+        AddRow(behaviourCard, 4, Loc.T("On start"), _startBox);
         behaviourCard.Controls.Add(_enforceBox, 0, 5);
         behaviourCard.SetColumnSpan(_enforceBox, 3);
         behaviourCard.Controls.Add(_overlayBox, 0, 6);
         behaviourCard.SetColumnSpan(_overlayBox, 3);
-        AddRow(behaviourCard, 7, "Notice position", _overlayPositionBox);
-        AddRow(behaviourCard, 8, "Custom spot", _overlayAnchorBox, _placeOverlayButton);
+        AddRow(behaviourCard, 7, Loc.T("Notice position"), _overlayPositionBox);
+        AddRow(behaviourCard, 8, Loc.T("Custom spot"), _overlayAnchorBox, _placeOverlayButton);
         behaviourCard.Controls.Add(_startupBox, 0, 9);
         behaviourCard.SetColumnSpan(_startupBox, 3);
         _remoteStatus = NewHint(string.Empty);
         _remoteStatus.TextAlign = ContentAlignment.MiddleLeft;
         _remoteStatus.ForeColor = _theme.Text;
         _remoteStatus.Margin = new Padding(0, 3, 0, 3);
-        var remoteButton = NewButton("Configure...");
+        var remoteButton = NewButton(Loc.T("Configure..."));
         remoteButton.Click += (_, _) => EditRemote();
-        AddRow(behaviourCard, 10, "Remote control", _remoteStatus, remoteButton);
+        AddRow(behaviourCard, 10, Loc.T("Remote control"), _remoteStatus, remoteButton);
         UpdateRemoteStatus();
 
         // --- Sound card ---
-        var soundCard = NewCard("Sound");
-        _soundBox = NewCheck("Play a sound on mute and unmute", playSound);
+        var soundCard = NewCard(Loc.T("Sound"));
+        _soundBox = NewCheck(Loc.T("Play a sound on mute and unmute"), playSound);
         _soundBox.CheckedChanged += (_, _) => UpdateSoundControls();
 
         _soundStyleBox = NewCombo();
         foreach (var entry in FeedbackTone.Styles)
         {
-            _soundStyleBox.Items.Add(entry.Label);
+            _soundStyleBox.Items.Add(Loc.T(entry.Label));
         }
         var selectedStyle = FeedbackTone.Normalize(soundStyle);
         for (var i = 0; i < FeedbackTone.Styles.Length; i++)
@@ -295,9 +295,9 @@ internal sealed class SettingsForm : Form
         _preview.Volume = _volumeBar.Value;
         _volumeBar.ValueChanged += (_, _) => _preview.Volume = _volumeBar.Value;
 
-        _previewMuteButton = NewButton("Play mute");
+        _previewMuteButton = NewButton(Loc.T("Play mute"));
         _previewMuteButton.Margin = new Padding(0, 0, 6, 0);
-        _previewUnmuteButton = NewButton("Play unmute");
+        _previewUnmuteButton = NewButton(Loc.T("Play unmute"));
         _previewUnmuteButton.Margin = new Padding(0);
         var previewFlow = new FlowLayoutPanel
         {
@@ -310,32 +310,32 @@ internal sealed class SettingsForm : Form
         previewFlow.Controls.Add(_previewUnmuteButton);
 
         _muteSoundPath = NewPathBox(customMuteSound);
-        _browseMuteSound = NewButton("Browse...");
+        _browseMuteSound = NewButton(Loc.T("Browse..."));
         _browseMuteSound.Click += (_, _) => BrowseSoundFile(_muteSoundPath, "mute");
         _unmuteSoundPath = NewPathBox(customUnmuteSound);
-        _browseUnmuteSound = NewButton("Browse...");
+        _browseUnmuteSound = NewButton(Loc.T("Browse..."));
         _browseUnmuteSound.Click += (_, _) => BrowseSoundFile(_unmuteSoundPath, "unmute");
         _previewMuteButton.Click += (_, _) => _preview.PlayMuted(SoundStyle, _muteSoundPath.Text);
         _previewUnmuteButton.Click += (_, _) => _preview.PlayUnmuted(SoundStyle, _unmuteSoundPath.Text);
 
         soundCard.Controls.Add(_soundBox, 0, 1);
         soundCard.SetColumnSpan(_soundBox, 3);
-        AddRow(soundCard, 2, "Style", _soundStyleBox, previewFlow);
-        AddRow(soundCard, 3, "Volume", _volumeBar);
-        var muteLabel = AddRow(soundCard, 4, "Mute sound", _muteSoundPath, _browseMuteSound);
-        var unmuteLabel = AddRow(soundCard, 5, "Unmute sound", _unmuteSoundPath, _browseUnmuteSound);
+        AddRow(soundCard, 2, Loc.T("Style"), _soundStyleBox, previewFlow);
+        AddRow(soundCard, 3, Loc.T("Volume"), _volumeBar);
+        var muteLabel = AddRow(soundCard, 4, Loc.T("Mute sound"), _muteSoundPath, _browseMuteSound);
+        var unmuteLabel = AddRow(soundCard, 5, Loc.T("Unmute sound"), _unmuteSoundPath, _browseUnmuteSound);
         _customRows = new Control[] { muteLabel, _muteSoundPath, _browseMuteSound, unmuteLabel, _unmuteSoundPath, _browseUnmuteSound };
 
         // --- Buttons ---
-        var ok = NewButton("Save", primary: true);
+        var ok = NewButton(Loc.T("Save"), primary: true);
         _saveButton = ok;
         _saveTimer.Tick += (_, _) =>
         {
             _saveTimer.Stop();
-            _saveButton.Text = "Save";
+            _saveButton.Text = Loc.T("Save");
         };
         ok.Click += (_, _) => ValidateAndSave();
-        var cancel = NewButton("Close");
+        var cancel = NewButton(Loc.T("Close"));
         cancel.DialogResult = DialogResult.Cancel;
         cancel.Margin = new Padding(8, 3, 0, 3);
         var buttons = new FlowLayoutPanel
@@ -497,8 +497,8 @@ internal sealed class SettingsForm : Form
     }
 
     private void UpdateRemoteStatus() => _remoteStatus.Text = !_remote.Enabled
-        ? "Off"
-        : _remote.AllowLan ? $"On, network, port {_remote.Port}" : $"On, this PC only, port {_remote.Port}";
+        ? Loc.T("Off")
+        : _remote.AllowLan ? Loc.F("On, network, port {0}", _remote.Port) : Loc.F("On, this PC only, port {0}", _remote.Port);
 
     protected override void Dispose(bool disposing)
     {
@@ -513,8 +513,8 @@ internal sealed class SettingsForm : Form
     private void UpdateModeHint()
     {
         _modeHint.Text = Mode == Settings.ModePushToTalk
-            ? "The microphone is muted while idle and opens only while the hotkey is held. It always starts muted; \"On start\" is ignored."
-            : "Each press flips the microphone between muted and open.";
+            ? Loc.T("The microphone is muted while idle and opens only while the hotkey is held. It always starts muted; \"On start\" is ignored.")
+            : Loc.T("Each press flips the microphone between muted and open.");
     }
 
     private void UpdateSoundControls()
@@ -576,7 +576,7 @@ internal sealed class SettingsForm : Form
         string text = _capturedHotkey;
         if (string.IsNullOrWhiteSpace(text))
         {
-            _hotkeyHint.Text = "Please press a key combination first.";
+            _hotkeyHint.Text = Loc.T("Please press a key combination first.");
             _hotkeyHint.ForeColor = _theme.Error;
             return;
         }
@@ -587,7 +587,7 @@ internal sealed class SettingsForm : Form
             _capturedHotkey = "";
             _hotkeyInput.Text = CapturePlaceholder;
             _hotkeyInput.ForeColor = _theme.Subtle;
-            _hotkeyHint.Text = "Added. Press another key for more hotkeys, or OK to save.";
+            _hotkeyHint.Text = Loc.T("Added. Press another key for more hotkeys, or OK to save.");
             _hotkeyHint.ForeColor = _theme.Subtle;
             UpdateHotkeyButtons();
         }
@@ -611,7 +611,7 @@ internal sealed class SettingsForm : Form
     {
         if (_hotkeysList.Items.Count == 0)
         {
-            _hotkeyHint.Text = "At least one hotkey is required. Press a key combination and click Add.";
+            _hotkeyHint.Text = Loc.T("At least one hotkey is required. Press a key combination and click Add.");
             _hotkeyHint.ForeColor = _theme.Error;
             return;
         }
@@ -620,7 +620,7 @@ internal sealed class SettingsForm : Form
         Saved?.Invoke(this, EventArgs.Empty);
 
         // Brief confirmation on the button, since the dialog stays open.
-        _saveButton.Text = "Saved";
+        _saveButton.Text = Loc.T("Saved");
         _saveTimer.Stop();
         _saveTimer.Start();
     }
@@ -629,8 +629,8 @@ internal sealed class SettingsForm : Form
     {
         using var dialog = new OpenFileDialog
         {
-            Title = $"Select {type} sound",
-            Filter = "WAV files (*.wav)|*.wav|All files (*.*)|*.*",
+            Title = Loc.T($"Select {type} sound"),
+            Filter = Loc.T("WAV files (*.wav)|*.wav|All files (*.*)|*.*"),
             CheckFileExists = true,
         };
         if (dialog.ShowDialog() == DialogResult.OK)
@@ -661,7 +661,7 @@ internal sealed class SettingsForm : Form
 
         if (IsModifierKey(e.KeyCode))
         {
-            _hotkeyHint.Text = $"{DescribeModifiers(e)} ... press a real key.";
+            _hotkeyHint.Text = Loc.F("{0} ... press a real key.", DescribeModifiers(e));
             _hotkeyHint.ForeColor = _theme.Subtle;
             return;
         }
@@ -695,7 +695,7 @@ internal sealed class SettingsForm : Form
         _hotkeyInput.Text = candidate.ToString();
         _hotkeyInput.ForeColor = _theme.Text;
         _capturedHotkey = candidate.ToString();
-        _hotkeyHint.Text = "Click 'Add' to add this hotkey, or press another key.";
+        _hotkeyHint.Text = Loc.T("Click 'Add' to add this hotkey, or press another key.");
         _hotkeyHint.ForeColor = _theme.Subtle;
     }
 
@@ -823,10 +823,10 @@ internal sealed class SettingsForm : Form
     private static string DescribeModifiers(KeyEventArgs e)
     {
         var parts = new List<string>(4);
-        if (e.Control) parts.Add("Ctrl");
+        if (e.Control) parts.Add(Loc.T("Ctrl"));
         if (e.Alt) parts.Add("Alt");
-        if (e.Shift) parts.Add("Shift");
+        if (e.Shift) parts.Add(Loc.T("Shift"));
         if (Win32.IsKeyDown(0x5B) || Win32.IsKeyDown(0x5C)) parts.Add("Win");
-        return parts.Count == 0 ? "No modifier" : string.Join("+", parts);
+        return parts.Count == 0 ? Loc.T("No modifier") : string.Join("+", parts);
     }
 }
