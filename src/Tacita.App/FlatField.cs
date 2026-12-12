@@ -18,11 +18,7 @@ internal sealed class FlatField : Control
     {
         _theme = theme;
         FixedHeight = height;
-        Height = height;
-        SetStyle(
-            ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
-            | ControlStyles.ResizeRedraw,
-            true);
+        // The inner box must exist before the first resize: setting Height runs OnLayout, which uses it.
         _box = new TextBox
         {
             BorderStyle = BorderStyle.None,
@@ -45,6 +41,11 @@ internal sealed class FlatField : Control
         _box.KeyDown += (_, e) => OnKeyDown(e);
         _box.KeyPress += (_, e) => OnKeyPress(e);
         Controls.Add(_box);
+        SetStyle(
+            ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
+            | ControlStyles.ResizeRedraw,
+            true);
+        Height = height;
     }
 
     public int FixedHeight { get; }

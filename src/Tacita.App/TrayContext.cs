@@ -336,6 +336,12 @@ internal sealed class TrayContext : ApplicationContext
         {
             ShowSettingsDialog();
         }
+        catch (Exception ex)
+        {
+            // Without this a failure while building the dialog is swallowed and the window simply never appears.
+            _log.Error("Could not open the settings.", ex);
+            MessageBox.Show($"The settings could not be opened:\n\n{ex.Message}", "Tacita", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
         finally
         {
             _settingsOpen = false;
