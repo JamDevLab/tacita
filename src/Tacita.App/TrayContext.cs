@@ -28,6 +28,7 @@ internal sealed class TrayContext : ApplicationContext
     private bool _suppressSound;
     private bool _settingsOpen;
     private MuteOverlay? _overlay;
+    private readonly System.Windows.Forms.Timer _clickTimer = new();
     private bool _exiting;
 
     public TrayContext(FileLog log)
@@ -129,6 +130,13 @@ internal sealed class TrayContext : ApplicationContext
             Visible = true,
             ContextMenuStrip = _menu,
         };
+        // A single click waits for the double-click time before it toggles, so a double click
+        // can open the settings without ever having muted, played a sound or shown the overlay.
+        _clickTimer.Tick += (_, _) =>
+        {
+            _clickTimer.Stop();
+            _coordinator.Toggle();
+        };
         _tray.MouseClick += OnTrayClick;
         _tray.MouseDoubleClick += OnTrayDoubleClick;
 
@@ -192,6 +200,7 @@ internal sealed class TrayContext : ApplicationContext
                 _log.Warn($"Could not release the audio backend: {ex.Message}");
             }
 
+            _clickTimer.Dispose();
             _overlay?.Dispose();
             _tray.Dispose();
             _menu.Dispose();
@@ -231,10 +240,14 @@ internal sealed class TrayContext : ApplicationContext
     {
         // NotifyIcon reports Clicks = 0 in MouseUp but 1 in MouseClick, so MouseClick is the
         // event to use. It is not raised for the second click of a double click.
-        if (e.Button == MouseButtons.Left)
+        if (e.Button != MouseButtons.Left)
         {
-            _coordinator.Toggle();
+            return;
         }
+
+        _clickTimer.Stop();
+        _clickTimer.Interval = Math.Max(1, SystemInformation.DoubleClickTime);
+        _clickTimer.Start();
     }
 
     private void OnTrayDoubleClick(object? sender, MouseEventArgs e)
@@ -244,18 +257,7 @@ internal sealed class TrayContext : ApplicationContext
             return;
         }
 
-        // The first click of the double click already toggled the microphone. Undo that
-        // quietly (no tone, no overlay), then open the settings.
-        _suppressSound = true;
-        try
-        {
-            _coordinator.Toggle();
-        }
-        finally
-        {
-            _suppressSound = false;
-        }
-
+        _clickTimer.Stop();
         OpenSettings();
     }
 
