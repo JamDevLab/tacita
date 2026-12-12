@@ -22,7 +22,7 @@ internal sealed class MuteOverlay : Form
 
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = FadeStepMs };
     private readonly Font _font = new("Segoe UI Semibold", 13f);
-    public const string DefaultPosition = "bottom";
+    public const string DefaultPosition = "topLeft";
 
     public static readonly (string Id, string Label)[] Positions =
     {

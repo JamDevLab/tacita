@@ -21,6 +21,7 @@ internal sealed class TrayContext : ApplicationContext
     private readonly ToolStripMenuItem _toggleItem;
     private readonly ToolStripMenuItem _pushToTalkItem;
     private readonly ToolStripMenuItem _enforceItem;
+    private readonly ToolStripMenuItem _overlayItem;
     private readonly ToolStripMenuItem _startupItem;
     private readonly HotkeyWindow _hotkey;
     private readonly FeedbackTone _tones;
@@ -86,6 +87,17 @@ internal sealed class TrayContext : ApplicationContext
         };
         _enforceItem.Click += (_, _) => SetEnforcement(_enforceItem.Checked);
 
+        _overlayItem = new ToolStripMenuItem("On-screen notice")
+        {
+            CheckOnClick = true,
+            Checked = _settings.ShowOverlay,
+        };
+        _overlayItem.Click += (_, _) =>
+        {
+            _settings.ShowOverlay = _overlayItem.Checked;
+            _store.Save(_settings);
+        };
+
         _pushToTalkItem = new ToolStripMenuItem("Push to talk")
         {
             CheckOnClick = true,
@@ -111,6 +123,7 @@ internal sealed class TrayContext : ApplicationContext
             settingsItem,
             new ToolStripSeparator(),
             _enforceItem,
+            _overlayItem,
             _pushToTalkItem,
             _startupItem,
             logItem,
@@ -387,6 +400,7 @@ internal sealed class TrayContext : ApplicationContext
         _settings.EnforceMute = form.EnforceMute;
         _coordinator.EnforceMute = form.EnforceMute;
         _enforceItem.Checked = form.EnforceMute;
+        _overlayItem.Checked = form.ShowOverlay;
         _settings.PlaySound = form.PlaySound;
         _settings.SoundStyle = form.SoundStyle;
         _settings.SoundVolume = form.SoundVolume;

@@ -47,6 +47,7 @@ The audio backend cannot run on Linux, so these checks have to happen on a Windo
 | 34 | Settings > Sound Style: *Custom .wav files...*, leave one file empty | Falls back to built-in for the missing sound |
 | 35 | Tray menu > "Push to talk" checkbox | Toggles mode immediately, hotkey behavior switches |
 | 36 | Tray menu > "Enforce mute" checkbox | Toggles enforcement immediately |
+| 36b | Tray menu > "On-screen notice" checkbox | Toggles the notice at once; the settings checkbox agrees after reopening |
 | 37 | Tray menu > "Start with Windows" checkbox | Creates/removes Run key entry |
 | 38 | Open log from tray menu | Opens `%APPDATA%\Tacita\tacita.log` in default editor |
 

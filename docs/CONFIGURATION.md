@@ -66,7 +66,7 @@ Safeguards: remote unmute is a separate opt-in because a stolen token could othe
   "startupState": "last",
   "playSound": true,
   "showOverlay": false,
-  "overlayPosition": "bottom",
+  "overlayPosition": "topLeft",
   "overlayX": 0.5,
   "overlayY": 0.9,
   "overlayAnchor": "center",
@@ -94,8 +94,8 @@ Safeguards: remote unmute is a separate opt-in because a stolen token could othe
 * `soundStyle`: `pulse`, `chime`, `pop`, `glass`, `marimba`, `walkie` or `custom`. Unknown values (including the retired `sonar`, `thump`, `tone`, `click`, `chirp` and `blip`) fall back to `pulse`.
 * `soundVolume`: 0 to 100, volume of the built-in sounds. Default `100`.
 * `customMuteSound`, `customUnmuteSound`: full paths to `.wav` files, used when `soundStyle` is `custom`.
-* `showOverlay`: show the on-screen notice. Default `false`.
-* `overlayPosition`: `bottom` (default), `top`, `center`, `bottomLeft`, `bottomRight`, `topLeft`, `topRight` or `custom`.
+* `showOverlay`: show the on-screen notice. Default `false`. The tray menu changes the same value.
+* `overlayPosition`: `topLeft` (default), `top`, `center`, `bottom`, `bottomLeft`, `bottomRight`, `topRight` or `custom`.
 * `overlayX`, `overlayY`: with `custom`, the point for the notice as a fraction (0 to 1) of the screen's work area, so it survives resolution changes.
 * `overlayAnchor`: with `custom`, which edge of the notice sits at that point: `left`, `center` (default) or `right`. The text length changes between "muted" and "on", so a left or right anchor keeps one edge fixed.
 * `startWithWindows`: autostart entry in the user Run key.

@@ -66,7 +66,7 @@ Schutzmaßnahmen: Fernes Entmuten ist eine eigene Option, weil ein gestohlener T
   "startupState": "last",
   "playSound": true,
   "showOverlay": false,
-  "overlayPosition": "bottom",
+  "overlayPosition": "topLeft",
   "overlayX": 0.5,
   "overlayY": 0.9,
   "overlayAnchor": "center",
@@ -95,7 +95,7 @@ Schutzmaßnahmen: Fernes Entmuten ist eine eigene Option, weil ein gestohlener T
 * `soundVolume`: 0 bis 100, Lautstärke der eingebauten Sounds. Standard `100`.
 * `customMuteSound`, `customUnmuteSound`: vollständige Pfade zu `.wav`-Dateien, genutzt bei `soundStyle` = `custom`.
 * `showOverlay`: Einblendung anzeigen. Standard `false`.
-* `overlayPosition`: `bottom` (Standard), `top`, `center`, `bottomLeft`, `bottomRight`, `topLeft`, `topRight` oder `custom`.
+* `overlayPosition`: `topLeft` (Standard), `top`, `center`, `bottom`, `bottomLeft`, `bottomRight`, `topRight` oder `custom`.
 * `overlayX`, `overlayY`: bei `custom` der Punkt der Einblendung als Anteil (0 bis 1) der Arbeitsfläche des Bildschirms, damit sie Auflösungswechsel übersteht.
 * `overlayAnchor`: bei `custom` die Kante der Einblendung, die auf diesem Punkt sitzt: `left`, `center` (Standard) oder `right`. Der Text ist bei „muted“ und „on“ unterschiedlich lang, eine linke oder rechte Verankerung hält eine Kante fest.
 * `startWithWindows`: Autostart-Eintrag im Run-Schlüssel des Benutzers.
