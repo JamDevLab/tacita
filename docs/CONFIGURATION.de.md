@@ -1,0 +1,68 @@
+# Konfiguration
+
+[English](CONFIGURATION.md) · **Deutsch**
+
+Öffne **Settings...** im Tray-Menü (oder doppelklicke das Symbol). Die Einstellungen liegen in `%APPDATA%\Tacita\settings.json`. Der Dialog schreibt die Datei, von Hand bearbeiten ist optional.
+
+## Tastenkürzel
+
+Klicke in das Feld, drücke die Kombination und klicke **Add**. **Remove** löscht den gewählten Eintrag. Mindestens ein Kürzel ist nötig, alle lösen dasselbe aus, das erste steht im Tray-Menü.
+
+Einzelne Tasten gehen nur für Tasten, die keinen Text schreiben: `F1`-`F24`, Ziffernblock (auch `/` = `NumpadDivide`), `Pause`, `ScrollLock` sowie Medien- und Lautstärketasten. Ein einzelner Buchstabe oder eine Ziffer wird absichtlich abgelehnt, weil sie sonst in jeder Anwendung verschluckt würde. Buchstaben, Ziffern und `Space` brauchen `Ctrl`, `Alt`, `Shift` oder `Win`.
+
+## Tray-Symbol
+
+Linksklick schaltet das Mikrofon um, Doppelklick öffnet die Einstellungen. Um beides zu unterscheiden, wirkt der einfache Klick erst nach der Windows-Doppelklick-Zeit (standardmäßig 500 ms, einstellbar in den Windows-Mauseinstellungen). Zum sofortigen Stummschalten nimm das Tastenkürzel.
+
+## Push-to-Talk
+
+Stelle **Mode** auf *Push to talk*. Das Mikrofon ist sofort stumm, öffnet sich, solange das Kürzel gehalten wird, und schaltet beim Loslassen wieder stumm. Wenn du vorher von Hand freigegeben hast, kehrt das Loslassen zu diesem Zustand zurück. Ein Klick auf das Symbol während des Haltens bricht das Halten ab. Das Loslassen wird durch Abfragen genau dieser Taste alle 25 ms erkannt, nicht durch einen Tastatur-Hook. Push-to-Talk startet immer stumm, **On start** wird ignoriert.
+
+## Mikrofon
+
+**Microphone** listet alle aktiven Aufnahmegeräte. „(System default)“ folgt dem Windows-Standard. Wechselt er, wendet Tacita deinen aktuellen Stumm-Wunsch auf das neue Gerät an.
+
+## Startzustand
+
+**On start** legt fest, wie das Mikrofon direkt nach dem Start ist: *Same as last time* (Standard), *Unmuted* oder *Muted*. Ohne gemerkten Zustand übernimmt *Same as last time* den Zustand des Geräts.
+
+## Sounds
+
+Aktiviere **Play a sound on mute and unmute** und wähle einen **Style**: Chime, Pop, Pulse, Glass, Marimba, Sonar, Walkie, Thump, Soft sweep oder Click. Sie werden im Speicher erzeugt, die App bringt keine Audiodateien mit. Mit **Play mute** und **Play unmute** hörst du sie an. Bei *Custom .wav files...* erscheinen zwei Dateiauswahlen; fehlt eine Datei, wird Chime gespielt.
+
+## Einblendung
+
+**Show a short on-screen notice** zeigt „Microphone muted“ oder „Microphone on“ etwa eine Sekunde lang unten in der Mitte. Sie nimmt keinen Fokus, Klicks gehen durch, und über exklusiven Vollbild-Spielen erscheint sie nicht (randloses Fenster geht).
+
+## settings.json
+
+```json
+{
+  "hotkeys": ["Ctrl+Alt+M"],
+  "deviceId": "",
+  "mode": "toggle",
+  "enforceMute": true,
+  "startupState": "last",
+  "playSound": true,
+  "showOverlay": false,
+  "soundStyle": "chime",
+  "customMuteSound": "",
+  "customUnmuteSound": "",
+  "startWithWindows": false
+}
+```
+
+* `hotkeys`: Liste von Kürzeln: Modifikatoren (`Ctrl`, `Alt`, `Shift`, `Win`) plus Taste, oder eine sichere Einzeltaste (siehe oben). Medientasten: `VolumeMute`, `VolumeUp`, `VolumeDown`, `MediaNext`, `MediaPrevious`, `MediaStop`, `MediaPlayPause`.
+* `deviceId`: leer = Systemstandard, sonst eine Core-Audio-Geräte-ID.
+* `mode`: `toggle` oder `pushToTalk`. Unbekannte Werte werden zu `toggle`.
+* `enforceMute`: Stummschaltung erneut anwenden, wenn eine andere App das Mikrofon freigibt. Das Tray-Menü ändert denselben Wert.
+* `startupState`: `last` (Standard), `unmuted` oder `muted`. `lastMuted` schreibt Tacita selbst, um den Zustand zu merken; nicht anfassen.
+* `playSound`: Sounds bei Stumm und An abspielen.
+* `soundStyle`: `chime`, `pop`, `pulse`, `glass`, `marimba`, `sonar`, `walkie`, `thump`, `tone`, `click` oder `custom`. Unbekannte Werte (auch die entfernten `chirp` und `blip`) werden zu `chime`.
+* `customMuteSound`, `customUnmuteSound`: vollständige Pfade zu `.wav`-Dateien, genutzt bei `soundStyle` = `custom`.
+* `showOverlay`: Einblendung anzeigen. Standard `false`.
+* `startWithWindows`: Autostart-Eintrag im Run-Schlüssel des Benutzers.
+
+## Protokoll
+
+`%APPDATA%\Tacita\tacita.log` (Tray-Menü > *Open log*) hält jeden Zustandswechsel, jedes fehlgeschlagene Schreiben und jeden Gerätewechsel fest. Es rotiert bei 512 KB. Bitte an Fehlerberichte anhängen, vorher Persönliches entfernen.

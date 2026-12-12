@@ -1,102 +1,73 @@
 # Changelog
 
-All notable changes to this project will be documented in this format.
+**English** · [Deutsch](CHANGELOG.de.md)
+
+All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
 ### Added
-- **New sound styles** — chime (new default), pop, pulse; mute always falls, unmute always rises. Synthesised in `Tacita.Core.ToneSynth` (unit tested)
-- **Preview buttons** for both the mute and the unmute sound, also for custom files
-- **Dark mode** — the settings dialog follows the Windows app theme
-- **Release notes with a download table** — `build-release.sh` writes `dist/RELEASE_NOTES.md`
-
-- **Five more sounds** — glass, marimba, sonar, walkie, thump
-- **On-screen notice** (opt-in) when the microphone state changes
-- **Double click on the tray icon** opens the settings
-- **About dialog** with version, repository, licence and third-party credits; `NOTICE` and `THIRD-PARTY-NOTICES.md`
-- **Dark tray menu** that follows the Windows app theme
-- **Release workflow** (`release.yml`), `SHA256SUMS.txt`, Dependabot for Actions and NuGet; CI runs on Windows and Linux
-
-- **Start state option** — start unmuted, muted or as last time (`startupState`); push to talk still starts muted
-- **Community files** — `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue forms and pull request template
-
-### Fixed
-- **Left click on the tray icon did nothing** — `NotifyIcon.MouseUp` always reports `Clicks = 0`, so the check never matched; now uses `MouseClick`
-- **Custom .wav sounds were never played** — the paths were saved but not passed to the player
-- **Disabled buttons unreadable in dark mode** (for example *Remove* with nothing selected)
+- Five more sounds (glass, marimba, sonar, walkie, thump) next to chime (new default), pop and pulse. Mute always falls, unmute always rises.
+- Play buttons for both the mute and the unmute sound, also for custom files.
+- Start state option: start unmuted, muted or as last time.
+- On-screen notice (opt-in) when the microphone state changes.
+- Double click on the tray icon opens the settings.
+- About dialog with version, repository, licence and third-party credits.
+- Dark mode for the settings dialog and the tray menu.
+- Release workflow, `SHA256SUMS.txt`, release notes with a download table, Dependabot; CI runs on Windows and Linux.
+- Contributing guide, security policy, issue forms, pull request template, `NOTICE`, `THIRD-PARTY-NOTICES.md`, German documentation.
 
 ### Changed
-- **Settings dialog redesigned** — cards, flat buttons, table layout instead of pixel positions; custom .wav rows only show for the custom style
-- **New app icon** — large microphone with a mute slash; the icon generator wrote a black square before (colour bug fixed)
-- Sound styles `chirp` and `blip` removed; saved settings fall back to `chime`
+- Settings dialog redesigned: cards, flat buttons, table layout that scales with DPI. The custom file pickers only show for the custom sound style.
+- New app icon: a large microphone with a mute slash.
+- The single click on the tray icon waits for the Windows double-click time so a double click never mutes first.
+- README shortened; configuration and development details moved to `docs/`.
+- Sound styles `chirp` and `blip` were removed; saved settings fall back to `chime`.
+
+### Fixed
+- Left click on the tray icon did nothing: `NotifyIcon.MouseUp` always reports `Clicks = 0`. It now uses `MouseClick`.
+- Custom `.wav` sounds were never played: the paths were saved but not passed to the player.
+- The app icon was a black square (colour bug in the icon generator).
+- Disabled buttons were unreadable in dark mode, for example *Remove* with nothing selected.
 
 ## [0.3.0] - 2026-12-08
 
 ### Added
-- **Multiple hotkeys** — configure any number of hotkeys in Settings (add/remove), all trigger the same action
-- **Microphone device selection** — dropdown in Settings lists all active capture devices; follows Windows default
-- **Custom .wav sounds** — browse for mute/unmute sound files; falls back to built-in styles if missing
-- **Push-to-talk toggle in tray menu** — immediate mode switch without opening Settings
-- **Two installer variants**:
-  - Framework-dependent (`-fd.exe`, ~458 KB) — needs .NET 8 Desktop Runtime
-  - Self-contained (`-sc.exe`, ~62 MB) — bundles .NET 8
-- **Framework-dependent single-file portable** (`single-fd.exe`, ~593 KB)
-- **NSIS installer checks for .NET 8** — shows clickable download link if missing
-- **Custom application icon** — generated from SDF, embedded in all executables
+- Multiple hotkeys, all triggering the same action.
+- Microphone device selection; follows the Windows default.
+- Custom `.wav` sounds for mute and unmute.
+- Push-to-talk toggle in the tray menu.
+- Two installers: small (framework-dependent) and self-contained, plus a framework-dependent single file. The installer checks for .NET 8 and shows a download link if it is missing.
+- Application icon embedded in all executables.
 
 ### Changed
-- **License** — changed from AGPL-3.0 to Apache-2.0
-- **Settings format** — `hotkey` string replaced by `hotkeys` array
-- **Settings dialog** — increased height to 580px, fixed layout overlap
-- **Hotkey capture** — stores captured key internally, fixes "Add" button losing input on focus leave
-- **Build script** — produces 5 artifacts in single run (`build-release.sh`)
+- License changed from AGPL-3.0 to Apache-2.0.
+- Settings format: `hotkey` string replaced by a `hotkeys` array.
+- `build-release.sh` produces all five files in one run.
 
 ### Fixed
-- Hotkey "Add" button now works (was reading placeholder text after focus leave)
-- Remove button now works with single hotkey (validation on OK instead)
-- Numpad `/` (`NumpadDivide`) accepted as standalone hotkey
-- Ctrl+Alt+M and other combinations can be removed
-- Installer size dramatically reduced for framework-dependent variant
+- The hotkey *Add* button read the placeholder text after the box lost focus.
+- *Remove* works with a single hotkey (validation moved to OK).
+- Numpad `/` (`NumpadDivide`) is accepted as a single key.
+- Installer size for the framework-dependent variant reduced.
 
-## [0.2.0] - 2024-xx-xx
+## [0.2.0] - 2026-12-08
 
 ### Added
-- Push-to-talk mode (hold key to open mic)
-- Optional sound feedback (tone, chirp, blip, click)
-- Enforce mute (re-applies mute when another app unmutes)
-- Device switch survival (reapplies intent to new default device)
-- Single instance IPC (second exe toggles first)
-- Settings persisted to `%APPDATA%\Tacita\settings.json`
-- Log rotation (512 KB) at `%APPDATA%\Tacita\tacita.log`
+- Push-to-talk mode and optional sound feedback.
+- Enforce mute (re-applies mute when another app unmutes).
+- The mute intent survives default-device switches.
+- Single instance: a second start toggles the first.
+- Settings in `%APPDATA%\Tacita\settings.json`, log with rotation at 512 KB.
 
 ### Changed
-- Hotkey registration uses `RegisterHotKey` (no low-level hook)
-- Tray icons drawn at runtime (no external icon files)
-- Microphone opened on exit (never left silently muted)
+- Hotkeys use `RegisterHotKey` (no low-level hook); tray icons are drawn at runtime.
+- The microphone is opened on exit, so you are never left silently muted.
 
-## [0.1.0] - 2024-xx-xx
+## [0.1.0] - 2026-12-08
 
 ### Added
-- Initial release
-- Global hotkey toggle (default Ctrl+Alt+M)
-- Tray icon with real device state (mint/red/grey)
-- Left-click tray toggles, right-click opens menu
-- Basic settings dialog
-- xUnit test suite (66 tests)
+- First version: global hotkey (default `Ctrl+Alt+M`), tray icon with the real device state (mint, red, grey), left click toggles, menu on right click, xUnit tests.
 
----
-
-## Versioning
-
-This project uses [Semantic Versioning](https://semver.org/).
-
-- `MAJOR` for breaking changes to settings format or public APIs
-- `MINOR` for new features, backward-compatible
-- `PATCH` for bug fixes
-
-## Release process
-
-1. Update version in `src/Tacita.App/Tacita.App.csproj` and `installer/tacita.nsi`
-2. Run `./build-release.sh` (Linux with Wine + NSIS)
-3. Verify all 5 artifacts in `dist/`
-4. Create GitHub release with all artifacts attached
+[Unreleased]: https://github.com/JamDevLab/tacita/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/JamDevLab/tacita/commits/main

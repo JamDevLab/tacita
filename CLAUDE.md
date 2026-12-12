@@ -139,7 +139,7 @@ Focus areas for regression:
 
 ## Release
 
-Version lives in `src/Tacita.App/Tacita.App.csproj` (`<Version>`); `build-release.sh` reads it and passes it to NSIS. Tag `vX.Y.Z` (must equal the version) triggers `.github/workflows/release.yml`: tests, `build-release.sh`, draft release with the CHANGELOG section + download table, `SHA256SUMS.txt`, then publish. Actions are pinned by SHA. Repo URL lives in `AppInfo.cs`, `installer/tacita.nsi` and the README.
+Version lives in `src/Tacita.App/Tacita.App.csproj` (`<Version>`); `build-release.sh` reads it and passes it to NSIS. Tag `vX.Y.Z` (must equal the version) triggers `.github/workflows/release.yml`: tests, `build-release.sh`, draft release with the CHANGELOG section + download table, `SHA256SUMS.txt`, then publish. Actions are pinned by SHA. Repo URL lives in `AppInfo.cs`, `installer/tacita.nsi` and the READMEs. Docs are bilingual: `README(.de).md`, `CHANGELOG(.de).md`, `docs/*.md` + `.de.md`; keep both languages in sync.
 
 ## Local toolchain
 
@@ -153,7 +153,7 @@ Version lives in `src/Tacita.App/Tacita.App.csproj` (`<Version>`); `build-releas
 
 ## Common pitfalls
 
-- **NotifyIcon.MouseUp reports `Clicks = 0`**: use `MouseClick` / `MouseDoubleClick` for tray clicks.
+- **NotifyIcon.MouseUp reports `Clicks = 0`**: use `MouseClick` / `MouseDoubleClick` for tray clicks. A single click only starts `_clickTimer` (double-click time); the double click cancels it, so it never toggles.
 - **Trimming breaks Windows Forms** — do not enable `PublishTrimmed` for this project
 - **RegisterHotKey fails silently** — always check return value + `Marshal.GetLastWin32Error()`
 - **COM callbacks on wrong thread** — `TrayContext` marshals to the UI thread via `UiDispatcher`

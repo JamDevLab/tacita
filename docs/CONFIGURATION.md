@@ -1,0 +1,68 @@
+# Configuration
+
+**English** · [Deutsch](CONFIGURATION.de.md)
+
+Open **Settings...** in the tray menu (or double click the tray icon). Settings are stored in `%APPDATA%\Tacita\settings.json`; the dialog writes the file, editing it by hand is optional.
+
+## Hotkeys
+
+Click the hotkey box, press the combination and click **Add**. **Remove** deletes the selected entry. At least one hotkey is required, all of them trigger the same action and the first one is shown in the tray menu.
+
+Single keys are accepted for keys that cannot type text: `F1`-`F24`, the numpad (including `/` = `NumpadDivide`), `Pause`, `ScrollLock` and the media and volume keys. A lone letter or digit is rejected on purpose, because registering it would swallow that key in every application. Letters, digits and `Space` need `Ctrl`, `Alt`, `Shift` or `Win`.
+
+## Tray icon
+
+A left click toggles the microphone, a double click opens the settings. To tell the two apart, the single click acts after the Windows double-click time (500 ms by default, see Windows Settings > Bluetooth & devices > Mouse). For instant muting use the hotkey.
+
+## Push to talk
+
+Set **Mode** to *Push to talk*. The microphone is muted as soon as the mode is active, opens while the hotkey is held and mutes again on release. If you unmuted manually before holding the key, releasing returns to that manual state. A tray click during a hold cancels the hold. The release is detected by polling that one key every 25 ms, not by a keyboard hook. Push to talk always starts muted; **On start** is ignored.
+
+## Microphone
+
+**Microphone** lists all active capture devices. "(System default)" follows the Windows default; when it changes, Tacita applies your current mute intent to the new device.
+
+## Start state
+
+**On start** decides how the microphone is right after Tacita starts: *Same as last time* (default), *Unmuted* or *Muted*. Without a remembered state, *Same as last time* keeps what the device reports.
+
+## Sounds
+
+Enable **Play a sound on mute and unmute** and pick a **Style**: Chime, Pop, Pulse, Glass, Marimba, Sonar, Walkie, Thump, Soft sweep or Click. They are synthesised in memory, no audio files ship with the app. Use **Play mute** and **Play unmute** to listen. With *Custom .wav files...* two file pickers appear; a missing file falls back to Chime.
+
+## On-screen notice
+
+**Show a short on-screen notice** displays "Microphone muted" or "Microphone on" at the bottom centre for about a second. It never takes focus, clicks pass through, and it does not appear above exclusive-fullscreen games (borderless windowed is fine).
+
+## settings.json
+
+```json
+{
+  "hotkeys": ["Ctrl+Alt+M"],
+  "deviceId": "",
+  "mode": "toggle",
+  "enforceMute": true,
+  "startupState": "last",
+  "playSound": true,
+  "showOverlay": false,
+  "soundStyle": "chime",
+  "customMuteSound": "",
+  "customUnmuteSound": "",
+  "startWithWindows": false
+}
+```
+
+* `hotkeys`: array of hotkey strings: modifiers (`Ctrl`, `Alt`, `Shift`, `Win`) plus a key, or a safe single key (see above). Media keys: `VolumeMute`, `VolumeUp`, `VolumeDown`, `MediaNext`, `MediaPrevious`, `MediaStop`, `MediaPlayPause`.
+* `deviceId`: empty = system default, or a Core Audio device ID.
+* `mode`: `toggle` or `pushToTalk`. Unknown values fall back to `toggle`.
+* `enforceMute`: re-apply mute when another app unmutes the microphone. The tray menu changes the same value.
+* `startupState`: `last` (default), `unmuted` or `muted`. `lastMuted` is written by Tacita to remember the state; leave it alone.
+* `playSound`: play the mute and unmute sounds.
+* `soundStyle`: `chime`, `pop`, `pulse`, `glass`, `marimba`, `sonar`, `walkie`, `thump`, `tone`, `click` or `custom`. Unknown values (including the retired `chirp` and `blip`) fall back to `chime`.
+* `customMuteSound`, `customUnmuteSound`: full paths to `.wav` files, used when `soundStyle` is `custom`.
+* `showOverlay`: show the on-screen notice. Default `false`.
+* `startWithWindows`: autostart entry in the user Run key.
+
+## Log
+
+`%APPDATA%\Tacita\tacita.log` (tray menu > *Open log*) records every state change, every failed write and every device switch. It rotates at 512 KB. Please attach it to bug reports, after removing anything personal.

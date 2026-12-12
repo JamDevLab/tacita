@@ -1,0 +1,73 @@
+# Changelog
+
+[English](CHANGELOG.md) · **Deutsch**
+
+Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionen folgen [Semantic Versioning](https://semver.org/lang/de/).
+
+## [Unreleased]
+
+### Neu
+- Fünf weitere Sounds (Glass, Marimba, Sonar, Walkie, Thump) neben Chime (neuer Standard), Pop und Pulse. Stumm klingt immer fallend, an immer steigend.
+- Abspiel-Knöpfe für den Stumm- und den An-Sound, auch für eigene Dateien.
+- Option für den Startzustand: entmutet, stumm oder wie zuletzt.
+- Einblendung (optional), wenn sich der Mikrofon-Zustand ändert.
+- Doppelklick auf das Tray-Symbol öffnet die Einstellungen.
+- Info-Dialog mit Version, Repository, Lizenz und Dank an Drittkomponenten.
+- Dunkler Modus für Einstellungen und Tray-Menü.
+- Release-Workflow, `SHA256SUMS.txt`, Release-Notes mit Download-Tabelle, Dependabot; CI läuft auf Windows und Linux.
+- Mitwirken-Anleitung, Sicherheitsrichtlinie, Issue-Formulare, Pull-Request-Vorlage, `NOTICE`, `THIRD-PARTY-NOTICES.md`, deutsche Dokumentation.
+
+### Geändert
+- Einstellungsfenster neu gestaltet: Karten, flache Knöpfe, Tabellenlayout, das mit der DPI skaliert. Die Dateiauswahl für eigene Sounds erscheint nur beim Stil „Custom“.
+- Neues Programmsymbol: ein großes Mikrofon mit Stumm-Strich.
+- Der einfache Klick auf das Tray-Symbol wartet die Windows-Doppelklick-Zeit ab, damit ein Doppelklick nie zuerst stummschaltet.
+- README gekürzt; Konfiguration und Entwicklung stehen jetzt unter `docs/`.
+- Die Sound-Stile `chirp` und `blip` entfallen; gespeicherte Einstellungen fallen auf `chime` zurück.
+
+### Behoben
+- Linksklick auf das Tray-Symbol tat nichts: `NotifyIcon.MouseUp` meldet immer `Clicks = 0`. Jetzt wird `MouseClick` genutzt.
+- Eigene `.wav`-Sounds wurden nie abgespielt: Die Pfade wurden gespeichert, aber nicht an den Player übergeben.
+- Das Programmsymbol war ein schwarzes Quadrat (Farbfehler im Symbol-Generator).
+- Deaktivierte Knöpfe waren im dunklen Modus unleserlich, zum Beispiel *Remove* ohne Auswahl.
+
+## [0.3.0] - 2026-12-08
+
+### Neu
+- Mehrere Tastenkürzel, alle lösen dasselbe aus.
+- Auswahl des Mikrofons; folgt dem Windows-Standard.
+- Eigene `.wav`-Sounds für Stumm und An.
+- Push-to-Talk-Schalter im Tray-Menü.
+- Zwei Installer: klein (framework-dependent) und self-contained, dazu eine framework-dependent Einzeldatei. Der Installer prüft auf .NET 8 und zeigt einen Download-Link, falls es fehlt.
+- Programmsymbol in allen ausführbaren Dateien eingebettet.
+
+### Geändert
+- Lizenz von AGPL-3.0 auf Apache-2.0 gewechselt.
+- Einstellungsformat: der Text `hotkey` wurde durch die Liste `hotkeys` ersetzt.
+- `build-release.sh` erzeugt alle fünf Dateien in einem Lauf.
+
+### Behoben
+- Der Knopf *Add* las den Platzhaltertext, nachdem das Feld den Fokus verloren hatte.
+- *Remove* funktioniert mit nur einem Kürzel (Prüfung bei OK).
+- Ziffernblock-`/` (`NumpadDivide`) wird als Einzeltaste akzeptiert.
+- Installer-Größe der framework-dependent Variante verkleinert.
+
+## [0.2.0] - 2026-12-08
+
+### Neu
+- Push-to-Talk-Modus und optionale Klangrückmeldung.
+- Stummschaltung erzwingen (wendet Stumm erneut an, wenn eine andere App freigibt).
+- Der Stumm-Wunsch überlebt Wechsel des Standardgeräts.
+- Einzelinstanz: ein zweiter Start schaltet die erste um.
+- Einstellungen in `%APPDATA%\Tacita\settings.json`, Protokoll mit Rotation bei 512 KB.
+
+### Geändert
+- Kürzel nutzen `RegisterHotKey` (kein Low-Level-Hook); Tray-Symbole werden zur Laufzeit gezeichnet.
+- Das Mikrofon wird beim Beenden geöffnet, damit du nie unbemerkt stumm bleibst.
+
+## [0.1.0] - 2026-12-08
+
+### Neu
+- Erste Version: globales Tastenkürzel (Standard `Ctrl+Alt+M`), Tray-Symbol mit dem echten Gerätezustand (Mint, Rot, Grau), Linksklick schaltet um, Menü per Rechtsklick, xUnit-Tests.
+
+[Unreleased]: https://github.com/JamDevLab/tacita/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/JamDevLab/tacita/commits/main
