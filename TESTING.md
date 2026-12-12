@@ -69,7 +69,11 @@ Run these once in light mode and once in dark mode (Windows Settings > Personali
 3. Style = *Chime*, click **Play mute**: two notes falling. **Play unmute**: two notes rising. Repeat for *Pop*, *Pulse*, *Soft sweep*, *Click*.
 4. Style = *Custom .wav files...*: the two file rows appear (and the dialog grows). Any other style hides them.
 5. Untick *Play a sound*: style and both play buttons are disabled.
-6. Left click the tray icon: the microphone toggles once, also when clicking twice in a row quickly.
+6. Left click the tray icon: the microphone toggles once.
+7. Double click the tray icon: the settings open and the microphone is in the same state as before (no lasting change).
+8. Dark mode: the *Remove* button with nothing selected is readable (dimmed, not invisible); the tray menu is dark and its check marks are mint.
+9. Tick *Show a short on-screen notice*, press OK, mute and unmute: a pill appears at the bottom centre for about a second and fades. Clicking through it works; it does not steal focus from a running app.
+10. Tray menu > *About Tacita...*: the three links open in the browser.
 
 ## What to report
 

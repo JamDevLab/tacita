@@ -27,6 +27,8 @@ src/Tacita.App/           # Windows-specific tray app
   ├── HotkeyWindow.cs         # RegisterHotKey message-only window
   ├── SettingsForm.cs         # Settings dialog (multi-hotkey, device, sounds)
   ├── FeedbackTone.cs         # Synthesised + custom .wav playback
+  ├── MuteOverlay.cs, AboutForm.cs, AppInfo.cs  # Opt-in on-screen notice, About dialog, links/version
+  ├── Theme.cs, FlatButton.cs, MenuTheme.cs      # Light/dark colours, owner-drawn button, dark tray menu
   ├── TrayIcons.cs            # Runtime-drawn tray icons
   ├── UiDispatcher.cs         # Marshals COM callbacks to the UI thread
   ├── Autostart.cs, FileLog.cs, SingleInstanceIpc.cs
@@ -70,10 +72,10 @@ makensis installer/tacita.nsi
 | File | Size | Type | Needs .NET 8 Desktop Runtime? | Pick it if |
 |------|------|------|-------------------------------|------------|
 | `Tacita-Setup-<ver>-sc.exe` | 61 MB | Installer | No | You want it to just work (**recommended**) |
-| `Tacita-Setup-<ver>-fd.exe` | 489 KB | Small installer | Yes, the installer tells you if it is missing | You already have .NET 8 or want the smallest download |
+| `Tacita-Setup-<ver>-fd.exe` | 494 KB | Small installer | Yes, the installer tells you if it is missing | You already have .NET 8 or want the smallest download |
 | `Tacita-<ver>-single-sc.exe` | 63 MB | Single file, no install | No | You want one portable file, for example on a USB stick |
-| `Tacita-<ver>-single-fd.exe` | 814 KB | Single file, no install | Yes | Portable and small, and .NET 8 is installed |
-| `Tacita-<ver>-portable-win-x64.zip` | 288 KB | Zip, extract and run | Yes | You prefer a folder over a single file |
+| `Tacita-<ver>-single-fd.exe` | 826 KB | Single file, no install | Yes | Portable and small, and .NET 8 is installed |
+| `Tacita-<ver>-portable-win-x64.zip` | 293 KB | Zip, extract and run | Yes | You prefer a folder over a single file |
 
 `build-release.sh` writes `dist/RELEASE_NOTES.md` with this table and measured sizes; paste it into every GitHub release.
 
@@ -86,6 +88,7 @@ makensis installer/tacita.nsi
   "mode": "toggle",
   "enforceMute": true,
   "playSound": true,
+  "showOverlay": false,
   "soundStyle": "chime",
   "customMuteSound": "",
   "customUnmuteSound": "",
@@ -96,7 +99,7 @@ makensis installer/tacita.nsi
 - `hotkeys`: array of strings like `Ctrl+Alt+M`, `NumpadDivide`, `F13`, `Shift+Space`
 - `deviceId`: empty = system default, or Core Audio endpoint ID
 - `mode`: `toggle` or `pushToTalk`
-- `soundStyle`: `chime` (default), `pop`, `pulse`, `tone`, `click`, or `custom`
+- `soundStyle`: `chime` (default), `pop`, `pulse`, `glass`, `marimba`, `sonar`, `walkie`, `thump`, `tone`, `click`, or `custom`
 
 ## Hotkey parsing rules
 
@@ -132,6 +135,10 @@ Focus areas for regression:
 - Tray icons drawn at runtime (mint/red/grey circles with microphone glyph)
 - To regenerate: `python3 tools/make_icons.py a` (or `b`, `c` for candidates)
 
+## Release
+
+Version lives in `src/Tacita.App/Tacita.App.csproj` (`<Version>`); `build-release.sh` reads it and passes it to NSIS. Tag `vX.Y.Z` (must equal the version) triggers `.github/workflows/release.yml`: tests, `build-release.sh`, draft release with the CHANGELOG section + download table, `SHA256SUMS.txt`, then publish. Actions are pinned by SHA. Repo URL lives in `AppInfo.cs`, `installer/tacita.nsi` and the README.
+
 ## Local toolchain
 
 `dotnet` is not on PATH; the repo-local SDK lives in `.tools/dotnet` (gitignored):
@@ -144,6 +151,7 @@ Focus areas for regression:
 
 ## Common pitfalls
 
+- **NotifyIcon.MouseUp reports `Clicks = 0`**: use `MouseClick` / `MouseDoubleClick` for tray clicks.
 - **Trimming breaks Windows Forms** — do not enable `PublishTrimmed` for this project
 - **RegisterHotKey fails silently** — always check return value + `Marshal.GetLastWin32Error()`
 - **COM callbacks on wrong thread** — `TrayContext` marshals to the UI thread via `UiDispatcher`

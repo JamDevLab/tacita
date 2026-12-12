@@ -10,6 +10,18 @@ All notable changes to this project will be documented in this format.
 - **Dark mode** — the settings dialog follows the Windows app theme
 - **Release notes with a download table** — `build-release.sh` writes `dist/RELEASE_NOTES.md`
 
+- **Five more sounds** — glass, marimba, sonar, walkie, thump
+- **On-screen notice** (opt-in) when the microphone state changes
+- **Double click on the tray icon** opens the settings
+- **About dialog** with version, repository, licence and third-party credits; `NOTICE` and `THIRD-PARTY-NOTICES.md`
+- **Dark tray menu** that follows the Windows app theme
+- **Release workflow** (`release.yml`), `SHA256SUMS.txt`, Dependabot for Actions and NuGet; CI runs on Windows and Linux
+
+### Fixed
+- **Left click on the tray icon did nothing** — `NotifyIcon.MouseUp` always reports `Clicks = 0`, so the check never matched; now uses `MouseClick`
+- **Custom .wav sounds were never played** — the paths were saved but not passed to the player
+- **Disabled buttons unreadable in dark mode** (for example *Remove* with nothing selected)
+
 ### Changed
 - **Settings dialog redesigned** — cards, flat buttons, table layout instead of pixel positions; custom .wav rows only show for the custom style
 - **New app icon** — large microphone with a mute slash; the icon generator wrote a black square before (colour bug fixed)

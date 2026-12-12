@@ -2,6 +2,10 @@
 
 System-wide microphone mute for Windows 10/11 that tells you the truth.
 
+[![CI](https://github.com/JamDevLab/tacita/actions/workflows/ci.yml/badge.svg)](https://github.com/JamDevLab/tacita/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/JamDevLab/tacita)](https://github.com/JamDevLab/tacita/releases/latest)
+
 *Tacita* is Latin for "silent" and the name of the Roman goddess of silence. One hotkey mutes or opens the default microphone at the Windows audio endpoint, so every app sees the same state: Discord, Teams, Zoom, OBS, browsers, games.
 
 ## Why another mic mute tool?
@@ -19,6 +23,9 @@ Tacita is built around three rules:
 3. **Verify writes.** After every write the state is read back. If the write did not stick, it is logged as an error instead of being displayed as success.
 
 ## Features
+
+* **Optional on-screen notice** ("Microphone muted" / "Microphone on") for a moment after each change. Off by default, enable it in the settings. It never takes focus and clicks pass through; it does not show above exclusive-fullscreen games.
+* **Dark mode**: the settings dialog and the tray menu follow the Windows app theme.
 
 * **Multiple global hotkeys** — configure any number of hotkeys (e.g., `Ctrl+Alt+M`, `NumpadDivide`, `F13`). All trigger the same action. The first is primary (shown in tray menu). Add/remove in Settings.
 * **Live key capture** — click the hotkey box in Settings and press any combination. Single keys work for F1-F24, numpad (0-9, /, *, -, +, .), Pause, ScrollLock, and media/volume keys. Modifiers required for letters/numbers/Space.
@@ -41,13 +48,18 @@ Not sure? Take **Tacita-Setup-<version>-sc.exe**. It installs everything it need
 | File | Size | Type | Needs .NET 8 Desktop Runtime? | Pick it if |
 |------|------|------|-------------------------------|------------|
 | `Tacita-Setup-<version>-sc.exe` | 61 MB | Installer | No | You want it to just work (**recommended**) |
-| `Tacita-Setup-<version>-fd.exe` | 489 KB | Small installer | Yes, the installer tells you if it is missing | You already have .NET 8 or want the smallest download |
+| `Tacita-Setup-<version>-fd.exe` | 494 KB | Small installer | Yes, the installer tells you if it is missing | You already have .NET 8 or want the smallest download |
 | `Tacita-<version>-single-sc.exe` | 63 MB | Single file, no install | No | You want one portable file, for example on a USB stick |
-| `Tacita-<version>-single-fd.exe` | 814 KB | Single file, no install | Yes | Portable and small, and .NET 8 is installed |
-| `Tacita-<version>-portable-win-x64.zip` | 288 KB | Zip, extract and run | Yes | You prefer a folder over a single file |
+| `Tacita-<version>-single-fd.exe` | 826 KB | Single file, no install | Yes | Portable and small, and .NET 8 is installed |
+| `Tacita-<version>-portable-win-x64.zip` | 293 KB | Zip, extract and run | Yes | You prefer a folder over a single file |
 
 **fd** = framework-dependent (small, needs the .NET 8 Desktop Runtime). **sc** = self-contained (bigger, brings its own runtime).
+
 All files contain the same program and version. Installers add a Start menu entry and an uninstaller; the portable files leave nothing behind except the settings in `%APPDATA%\Tacita`.
+
+**Verify your download:** compare the SHA-256 of the file with `SHA256SUMS.txt`, with `sha256sum -c SHA256SUMS.txt` (Linux/macOS) or `Get-FileHash <file>` (PowerShell).
+
+The program is not code-signed, so Windows SmartScreen may warn on first start: choose "More info", then "Run anyway".
 
 Download from the Releases page. The same table is part of every release description.
 
@@ -57,7 +69,8 @@ Download from the Releases page. The same table is part of every release descrip
 | --- | --- |
 | `Ctrl+Alt+M` (default) | Toggle mute (configurable) |
 | Left click tray icon | Toggle mute |
-| Right click tray icon | Menu: status, toggle, settings, enforce mute, push-to-talk, autostart, log, exit |
+| Double click tray icon | Open the settings (the microphone stays as it was) |
+| Right click tray icon | Menu: status, toggle, settings, enforce mute, push-to-talk, autostart, log, about, exit (follows the Windows light/dark mode) |
 | Start `Tacita.exe` again | Toggle mute in the running instance |
 
 Open **Settings...** in the tray menu, click the hotkey box and press the new combination. Click **Add** to add it to the list, **Remove** to delete. At least one hotkey is required.
@@ -91,6 +104,7 @@ Settings are stored in `%APPDATA%\Tacita\settings.json`:
   "mode": "toggle",
   "enforceMute": true,
   "playSound": true,
+  "showOverlay": false,
   "soundStyle": "chime",
   "customMuteSound": "",
   "customUnmuteSound": "",
@@ -103,8 +117,9 @@ Settings are stored in `%APPDATA%\Tacita\settings.json`:
 * `mode`: `toggle` or `pushToTalk`. Unknown values fall back to `toggle`.
 * `enforceMute`: re-apply mute when another app unmutes the microphone. Tray menu toggles the same value at runtime.
 * `playSound`: play the mute/unmute tone. Also toggled in the settings dialog.
-* `soundStyle`: `chime`, `pop`, `pulse`, `tone`, `click`, or `custom`. Unknown values (including the retired `chirp` and `blip`) fall back to `chime`.
+* `soundStyle`: `chime`, `pop`, `pulse`, `glass`, `marimba`, `sonar`, `walkie`, `thump`, `tone`, `click`, or `custom`. Unknown values (including the retired `chirp` and `blip`) fall back to `chime`.
 * `customMuteSound` / `customUnmuteSound`: full paths to `.wav` files (used when `soundStyle` is `custom`).
+* `showOverlay`: show the short on-screen notice on state changes. Default `false`.
 * `startWithWindows`: autostart entry in user Run key.
 
 The log is written to `%APPDATA%\Tacita\tacita.log` and rotates at 512 KB. It records every state change, every failed write and every device switch.
@@ -202,7 +217,9 @@ The script renders the mark itself with signed distance functions and a box down
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party components (NAudio, .NET) are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The same links are in the app under **About Tacita...** in the tray menu.
+
+Project: <https://github.com/JamDevLab/tacita> · Issues: <https://github.com/JamDevLab/tacita/issues>
 
 ## Note on AI
 
