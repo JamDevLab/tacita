@@ -13,6 +13,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Tacita.Core\Tacita.Core.csproj" />
-    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <PackageReference Include="NAudio.Wasapi" Version="2.4.0" />
   </ItemGroup>
 </Project>
