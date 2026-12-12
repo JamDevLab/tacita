@@ -1,16 +1,19 @@
 using System.IO.Pipes;
+using Tacita.Core;
 
 namespace Tacita.App;
 
 /// <summary>
-/// Starting Tacita a second time toggles the running instance instead of doing nothing.
-/// That makes the exe itself a shortcut for mute.
+/// Starting Tacita again with a command (<c>--toggle</c>, <c>--mute</c>, <c>--unmute</c>,
+/// <c>--status</c>) hands it to the running instance over a named pipe and exits at once.
+/// Windows restricts the pipe to the current user by default.
 /// </summary>
 internal static class SingleInstanceIpc
 {
     private const string PipeName = "Tacita.Instance.v1";
 
-    public static void StartServer(Action toggle)
+    /// <summary>Answers each command with the reply line the caller prints or turns into an exit code.</summary>
+    public static void StartServer(Func<RemoteAction, string> handle)
     {
         _ = Task.Run(async () =>
         {
@@ -20,7 +23,7 @@ internal static class SingleInstanceIpc
                 {
                     using var server = new NamedPipeServerStream(
                         PipeName,
-                        PipeDirection.In,
+                        PipeDirection.InOut,
                         1,
                         PipeTransmissionMode.Byte,
                         PipeOptions.Asynchronous);
@@ -29,9 +32,10 @@ internal static class SingleInstanceIpc
 
                     using var reader = new StreamReader(server);
                     var command = await reader.ReadLineAsync().ConfigureAwait(false);
-                    if (string.Equals(command?.Trim(), "toggle", StringComparison.OrdinalIgnoreCase))
+                    if (RemoteApi.TryParseAction(command, out var action))
                     {
-                        toggle();
+                        using var writer = new StreamWriter(server) { AutoFlush = true };
+                        await writer.WriteLineAsync(handle(action)).ConfigureAwait(false);
                     }
                 }
                 catch
@@ -42,19 +46,21 @@ internal static class SingleInstanceIpc
         });
     }
 
-    public static bool Send(string command)
+    /// <summary>Sends a command and returns the reply, or null when no instance answers.</summary>
+    public static string? Send(RemoteAction action)
     {
         try
         {
-            using var client = new NamedPipeClientStream(".", PipeName, PipeDirection.Out);
+            using var client = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut);
             client.Connect(750);
             using var writer = new StreamWriter(client) { AutoFlush = true };
-            writer.WriteLine(command);
-            return true;
+            writer.WriteLine(action.ToString().ToLowerInvariant());
+            using var reader = new StreamReader(client);
+            return reader.ReadLine();
         }
         catch
         {
-            return false;
+            return null;
         }
     }
 }

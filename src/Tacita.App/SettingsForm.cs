@@ -46,6 +46,8 @@ internal sealed class SettingsForm : Form
     private double _overlayX;
     private double _overlayY;
     private readonly CheckBox _startupBox;
+    private RemoteSettings _remote;
+    private readonly Label _remoteStatus;
     private readonly FeedbackTone _preview = new();
     private readonly IReadOnlyList<(string Id, string Name)> _devices;
 
@@ -67,9 +69,11 @@ internal sealed class SettingsForm : Form
         double overlayY,
         string startupState,
         IReadOnlyList<(string Id, string Name)> devices,
-        bool startWithWindows)
+        bool startWithWindows,
+        RemoteSettings remote)
     {
         _devices = devices;
+        _remote = remote.Copy();
 
         Text = "Tacita settings";
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -237,6 +241,11 @@ internal sealed class SettingsForm : Form
         AddRow(behaviourCard, 7, "Notice position", _overlayPositionBox, _placeOverlayButton);
         behaviourCard.Controls.Add(_startupBox, 0, 8);
         behaviourCard.SetColumnSpan(_startupBox, 3);
+        _remoteStatus = NewHint(string.Empty);
+        var remoteButton = NewButton("Configure...");
+        remoteButton.Click += (_, _) => EditRemote();
+        AddRow(behaviourCard, 9, "Remote control", _remoteStatus, remoteButton);
+        UpdateRemoteStatus();
 
         // --- Sound card ---
         var soundCard = NewCard("Sound");
@@ -444,6 +453,22 @@ internal sealed class SettingsForm : Form
     public string OverlayPosition => MuteOverlay.Positions[Math.Max(0, _overlayPositionBox.SelectedIndex)].Id;
 
     public bool StartWithWindows => _startupBox.Checked;
+
+    public RemoteSettings Remote => _remote.Copy();
+
+    private void EditRemote()
+    {
+        using var dialog = new RemoteForm(_remote);
+        if (dialog.ShowDialog(this) == DialogResult.OK)
+        {
+            _remote = dialog.Result;
+            UpdateRemoteStatus();
+        }
+    }
+
+    private void UpdateRemoteStatus() => _remoteStatus.Text = !_remote.Enabled
+        ? "Off"
+        : _remote.AllowLan ? $"On, network, port {_remote.Port}" : $"On, this PC only, port {_remote.Port}";
 
     protected override void Dispose(bool disposing)
     {

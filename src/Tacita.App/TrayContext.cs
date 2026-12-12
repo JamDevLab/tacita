@@ -26,6 +26,9 @@ internal sealed class TrayContext : ApplicationContext
     private readonly FeedbackTone _tones;
     private MicState _lastAudibleState = MicState.Unknown;
     private bool _suppressSound;
+    private volatile MicState _micState = MicState.Unknown;
+    private RemoteServer? _remote;
+    private bool _restartRequested;
     private bool _settingsOpen;
     private MuteOverlay? _overlay;
     private bool _exiting;
@@ -148,7 +151,8 @@ internal sealed class TrayContext : ApplicationContext
         ApplySnapshot(_coordinator.Snapshot);
         _suppressSound = false;
 
-        SingleInstanceIpc.StartServer(() => _ui.Post(_coordinator.Toggle));
+        SingleInstanceIpc.StartServer(HandleCommand);
+        StartRemoteServer();
 
         _log.Info($"Tacita started. Settings: {_store.FilePath}");
     }
@@ -159,6 +163,8 @@ internal sealed class TrayContext : ApplicationContext
         {
             _exiting = true;
             _tray.Visible = false;
+
+            _remote?.Dispose();
 
             try
             {
@@ -334,6 +340,11 @@ internal sealed class TrayContext : ApplicationContext
         {
             _settingsOpen = false;
         }
+
+        if (_restartRequested)
+        {
+            Restart();
+        }
     }
 
     private void ShowSettingsDialog()
@@ -354,7 +365,8 @@ internal sealed class TrayContext : ApplicationContext
             _settings.OverlayY,
             _settings.StartupState,
             _factory.GetCaptureDevices(),
-            Autostart.IsEnabled());
+            Autostart.IsEnabled(),
+            _settings.Remote);
 
         // Save applies the settings and keeps the dialog open; Close just leaves.
         form.Saved += (_, _) => ApplySettings(form);
@@ -457,11 +469,98 @@ internal sealed class TrayContext : ApplicationContext
         }
 
         _startupItem.Checked = Autostart.IsEnabled();
+
+        var remoteChanged = !_settings.Remote.SameAs(form.Remote);
+        _settings.Remote = form.Remote;
         _store.Save(_settings);
+
+        // The server is only ever created at startup, so a change needs a restart. That also means
+        // a fresh start never has the network part running unless it was switched on beforehand.
+        var remoteRunning = _remote is not null;
+        if (remoteChanged && (remoteRunning || _settings.Remote.Enabled)
+            && MessageBox.Show(
+                form,
+                "Tacita has to restart to apply the remote control settings. Restart now?",
+                "Tacita",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question) == DialogResult.Yes)
+        {
+            _restartRequested = true;
+            form.Close();
+        }
+    }
+
+    /// <summary>Runs a command from the command line pipe and returns the state as the reply line.</summary>
+    private string HandleCommand(RemoteAction action)
+    {
+        if (action != RemoteAction.Status)
+        {
+            RunRemote(action);
+        }
+
+        return _micState switch
+        {
+            MicState.Muted => "muted",
+            MicState.Unmuted => "unmuted",
+            _ => "unknown",
+        };
+    }
+
+    private void RunRemote(RemoteAction action) => _ui.Post(() =>
+    {
+        switch (action)
+        {
+            case RemoteAction.Mute:
+                _coordinator.SetMuted(true);
+                break;
+            case RemoteAction.Unmute:
+                _coordinator.SetMuted(false);
+                break;
+            case RemoteAction.Toggle:
+                _coordinator.Toggle();
+                break;
+        }
+    });
+
+    private void StartRemoteServer()
+    {
+        if (!_settings.Remote.Enabled)
+        {
+            return;
+        }
+
+        try
+        {
+            var server = new RemoteServer(_settings.Remote, () => _micState, RunRemote, _log);
+            server.Start();
+            _remote = server;
+            _log.Info($"Remote control listening ({server.Description}).");
+        }
+        catch (Exception ex) when (ex is System.Net.Sockets.SocketException or ArgumentException)
+        {
+            _log.Error($"Remote control could not start on port {_settings.Remote.Port}.", ex);
+            Notify("Remote control not started", $"Port {_settings.Remote.Port} is not available. Pick another one in the settings.", ToolTipIcon.Warning);
+        }
+    }
+
+    private void Restart()
+    {
+        try
+        {
+            // The new copy waits for this process to release the single-instance mutex.
+            Process.Start(new ProcessStartInfo(Environment.ProcessPath!, "--restart") { UseShellExecute = false });
+            ExitThread();
+        }
+        catch (Exception ex)
+        {
+            _log.Error("Could not restart Tacita.", ex);
+            Notify("Tacita", "Could not restart. Please close and start Tacita again.", ToolTipIcon.Error);
+        }
     }
 
     private void ApplySnapshot(MuteSnapshot snapshot)
     {
+        _micState = snapshot.Effective;
         _tray.Icon = snapshot.Effective switch
         {
             MicState.Muted => TrayIcons.Muted,

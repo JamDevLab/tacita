@@ -1,21 +1,58 @@
 using System.Threading;
 using System.Windows.Forms;
 using Tacita.App;
+using Tacita.Core;
 
 internal static class Program
 {
     private const string MutexName = @"Local\Tacita.SingleInstance.v1";
 
-    [STAThread]
-    private static void Main()
-    {
-        using var mutex = new Mutex(initiallyOwned: true, MutexName, out var isFirstInstance);
+    // Exit codes for scripts: 0 ok (for --status: microphone open), 1 muted (--status only),
+    // 2 Tacita is not running, 3 state unknown (--status only), 64 unknown argument.
+    private const int ExitNotRunning = 2;
+    private const int ExitUsage = 64;
 
-        if (!isFirstInstance)
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        // "--restart" is passed by Tacita itself when it restarts to apply settings.
+        var restart = args.Contains("--restart", StringComparer.OrdinalIgnoreCase);
+        RemoteAction? command = null;
+        foreach (var arg in args.Where(a => !a.Equals("--restart", StringComparison.OrdinalIgnoreCase)))
         {
-            // A second start toggles the running instance instead of doing nothing.
-            SingleInstanceIpc.Send("toggle");
-            return;
+            if (command is null && RemoteApi.TryParseAction(arg, out var parsed))
+            {
+                command = parsed;
+            }
+            else
+            {
+                return ExitUsage;
+            }
+        }
+
+        using var mutex = new Mutex(initiallyOwned: false, MutexName);
+        if (!TryOwn(mutex, restart ? 5000 : 0))
+        {
+            if (restart)
+            {
+                return ExitNotRunning;
+            }
+
+            // A second start hands its command (default: toggle) to the running instance and ends here.
+            var reply = SingleInstanceIpc.Send(command ?? RemoteAction.Toggle);
+            return reply switch
+            {
+                null => ExitNotRunning,
+                "muted" => command == RemoteAction.Status ? 1 : 0,
+                "unknown" => command == RemoteAction.Status ? 3 : 0,
+                _ => 0,
+            };
+        }
+
+        if (command is not null)
+        {
+            // A command is meant for a running instance; starting the tray for it would surprise scripts.
+            return ExitNotRunning;
         }
 
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
@@ -43,6 +80,24 @@ internal static class Program
                 "Tacita",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
+        }
+
+        return 0;
+    }
+
+    /// <summary>
+    /// Takes the single-instance mutex. A restarting copy waits for the old process to exit; a
+    /// mutex left by a process that ended is "abandoned", which still hands over ownership.
+    /// </summary>
+    private static bool TryOwn(Mutex mutex, int waitMs)
+    {
+        try
+        {
+            return mutex.WaitOne(waitMs);
+        }
+        catch (AbandonedMutexException)
+        {
+            return true;
         }
     }
 }

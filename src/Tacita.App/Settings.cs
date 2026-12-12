@@ -52,4 +52,31 @@ internal sealed class Settings
 
     /// <summary>Path to custom .wav file for unmute sound. Empty = built-in style.</summary>
     public string CustomUnmuteSound { get; set; } = string.Empty;
+
+    /// <summary>Optional HTTP remote control; off by default and only read at startup.</summary>
+    public RemoteSettings Remote { get; set; } = new();
+}
+
+internal sealed class RemoteSettings
+{
+    public const int DefaultPort = 8765;
+
+    public bool Enabled { get; set; }
+
+    /// <summary>False = only this PC (127.0.0.1); true = reachable from the network.</summary>
+    public bool AllowLan { get; set; }
+
+    /// <summary>Whether a remote caller may open the microphone. Muting is always allowed.</summary>
+    public bool AllowUnmute { get; set; }
+
+    public int Port { get; set; } = DefaultPort;
+
+    // shortcut: stored in plain text in settings.json (like a webhook secret); move to the Windows credential store if this ever guards more than a mute button.
+    public string Token { get; set; } = string.Empty;
+
+    public RemoteSettings Copy() => (RemoteSettings)MemberwiseClone();
+
+    public bool SameAs(RemoteSettings other) =>
+        Enabled == other.Enabled && AllowLan == other.AllowLan && AllowUnmute == other.AllowUnmute
+        && Port == other.Port && Token == other.Token;
 }

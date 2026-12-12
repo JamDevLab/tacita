@@ -31,7 +31,9 @@ internal sealed class SettingsStore
         {
             if (!File.Exists(FilePath))
             {
-                return new Settings();
+                var fresh = new Settings();
+                fresh.Remote.Token = RemoteApi.NewToken();
+                return fresh;
             }
 
             var json = File.ReadAllText(FilePath);
@@ -61,6 +63,16 @@ internal sealed class SettingsStore
             settings.OverlayY = Math.Clamp(settings.OverlayY, 0, 1);
             settings.OverlayPosition = MuteOverlay.NormalizePosition(settings.OverlayPosition);
             settings.SoundVolume = Math.Clamp(settings.SoundVolume, 0, 100);
+
+            settings.Remote ??= new RemoteSettings();
+            settings.Remote.Port = Math.Clamp(settings.Remote.Port, 1024, 65535);
+            if (settings.Remote.Token is not { Length: >= 16 })
+            {
+                // A token exists from the first start on, so the settings dialog can show it before remote control is ever enabled.
+                settings.Remote.Token = RemoteApi.NewToken();
+                Save(settings);
+            }
+
             return settings;
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
