@@ -85,7 +85,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{width:1280px;height:640px;overflow:hidden}
 body{font-family:"Noto Sans","DejaVu Sans",sans-serif;color:${c.text};position:relative;
   background:radial-gradient(900px 600px at 85% 40%,${c.glow} 0%,${c.bg} 70%)}
-.left{position:absolute;overflow:hidden;left:64px;top:30px;bottom:80px;width:560px;display:flex;flex-direction:column;justify-content:center}
+.left{position:absolute;overflow:visible;clip-path:inset(-40px 0 0 -40px);left:64px;top:30px;bottom:80px;width:560px;display:flex;flex-direction:column;justify-content:center}
 .icon{width:140px;height:140px;border-radius:32px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 h1{font-size:80px;font-weight:800;letter-spacing:-2px;line-height:1;margin-top:36px}
 .tag{font-size:38px;font-weight:600;color:${c.accent};margin-top:16px;line-height:1.2}
