@@ -94,7 +94,7 @@ Schutzmaßnahmen: Fernes Entmuten ist eine eigene Option, weil ein gestohlener T
 * `soundStyle`: `pulse`, `chime`, `pop`, `glass`, `marimba`, `walkie` oder `custom`. Unbekannte Werte (auch die entfernten `sonar`, `thump`, `tone`, `click`, `chirp` und `blip`) werden zu `pulse`.
 * `soundVolume`: 0 bis 100, Lautstärke der eingebauten Sounds. Standard `100`.
 * `customMuteSound`, `customUnmuteSound`: vollständige Pfade zu `.wav`-Dateien, genutzt bei `soundStyle` = `custom`.
-* `showOverlay`: Einblendung anzeigen. Standard `false`.
+* `showOverlay`: Einblendung anzeigen. Standard `false`. Das Tray-Menü ändert denselben Wert.
 * `overlayPosition`: `topLeft` (Standard), `top`, `center`, `bottom`, `bottomLeft`, `bottomRight`, `topRight` oder `custom`.
 * `overlayX`, `overlayY`: bei `custom` der Punkt der Einblendung als Anteil (0 bis 1) der Arbeitsfläche des Bildschirms, damit sie Auflösungswechsel übersteht.
 * `overlayAnchor`: bei `custom` die Kante der Einblendung, die auf diesem Punkt sitzt: `left`, `center` (Standard) oder `right`. Der Text ist bei „muted“ und „on“ unterschiedlich lang, eine linke oder rechte Verankerung hält eine Kante fest.
