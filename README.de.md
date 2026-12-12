@@ -43,12 +43,12 @@ Unsicher? Nimm **Tacita-Setup-<version>-sc.exe** aus dem [neuesten Release](http
 | Datei | Größe | Art | Braucht .NET 8 Desktop Runtime? | Nimm sie, wenn … |
 |------|------|------|-------------------------------|------------|
 | `Tacita-Setup-<version>-sc.exe` | 61 MB | Installer | Nein | du willst, dass es einfach funktioniert (**empfohlen**) |
-| `Tacita-Setup-<version>-fd.exe` | 494 KB | Kleiner Installer | Ja, der Installer meldet es, falls es fehlt | du .NET 8 schon hast oder den kleinsten Download willst |
+| `Tacita-Setup-<version>-fd.exe` | 494 KB | Kleiner Installer | Ja, der Installer bietet an, sie herunterzuladen und zu installieren | du .NET 8 schon hast oder den kleinsten Download willst |
 | `Tacita-<version>-single-sc.exe` | 63 MB | Einzeldatei, ohne Installation | Nein | du eine portable Datei willst, z. B. für einen USB-Stick |
 | `Tacita-<version>-single-fd.exe` | 826 KB | Einzeldatei, ohne Installation | Ja | portabel und klein, und .NET 8 installiert ist |
 | `Tacita-<version>-portable-win-x64.zip` | 293 KB | Zip, entpacken und starten | Ja | du einen Ordner einer Einzeldatei vorziehst |
 
-**fd** = framework-dependent (klein, braucht die .NET 8 Desktop Runtime). **sc** = self-contained (größer, bringt die Runtime mit). Alle Dateien enthalten dasselbe Programm.
+**fd** = framework-dependent (klein, braucht die .NET 8 Desktop Runtime). **sc** = self-contained (größer, bringt die Runtime mit). Die `-fd`-Einzeldatei und das Zip können nichts selbst installieren: Ohne die Runtime zeigt Windows die übliche „.NET wird benötigt“-Meldung mit Download-Link. Wer das vermeiden will, nimmt eine `sc`-Datei. Alle Dateien enthalten dasselbe Programm.
 
 **Download prüfen:** Vergleiche die SHA-256-Summe der Datei mit `SHA256SUMS.txt`: `sha256sum -c SHA256SUMS.txt` (Linux/macOS) oder `Get-FileHash <Datei>` (PowerShell). Das Programm ist nicht signiert, deshalb kann Windows SmartScreen beim ersten Start warnen: „Weitere Informationen“, dann „Trotzdem ausführen“.
 

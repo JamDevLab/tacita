@@ -19,6 +19,7 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 - Mitwirken-Anleitung, Sicherheitsrichtlinie, Issue-Formulare, Pull-Request-Vorlage, `NOTICE`, `THIRD-PARTY-NOTICES.md`, deutsche Dokumentation.
 
 ### Geändert
+- Der kleine Installer (`-fd`) erkennt die .NET-8-Desktop-Runtime jetzt zuverlässig und bietet an, sie herunterzuladen und zu installieren (von Microsoft signiert, eine Windows-Rückfrage). Stille Installationen (`/S`) tun das automatisch. Die alte Prüfung erkannte eine installierte Runtime nie.
 - Einstellungsfenster neu gestaltet: Karten, flache Knöpfe, Tabellenlayout, das mit der DPI skaliert. Die Dateiauswahl für eigene Sounds erscheint nur beim Stil „Custom“.
 - Neues Programmsymbol: ein großes Mikrofon mit Stumm-Strich.
 - Einstellungen: Link *About Tacita...* unten im Dialog.

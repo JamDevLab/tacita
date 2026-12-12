@@ -19,6 +19,12 @@
 !define APP_WEBSITE "https://github.com/JamDevLab/tacita"
 !define APP_EXE "Tacita.exe"
 
+!define DOTNET_URL "https://dotnet.microsoft.com/download/dotnet/8.0"
+; Runtime download page and flags (declared early: the install section uses them)
+Var DotNetInstalled
+Var InstallRuntime
+Var RuntimeCheckbox
+
 !ifndef APP_FD
   !define APP_FD 0
 !endif
@@ -49,7 +55,7 @@ RequestExecutionLevel user
 !insertmacro MUI_PAGE_LICENSE "../LICENSE"
 !insertmacro MUI_PAGE_DIRECTORY
 !if ${NEED_DOTNET} == 1
-  Page custom CheckDotNetRuntime ShowDotNetPage
+  Page custom ShowDotNetPage LeaveDotNetPage
 !endif
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -65,6 +71,24 @@ RequestExecutionLevel user
 ; ============================================================================
 ; Sections
 ; ============================================================================
+!if ${NEED_DOTNET} == 1
+Section "-DotNetRuntime"
+    Call DetectDotNet
+    ${If} $DotNetInstalled == 0
+    ${AndIf} $InstallRuntime != 0
+        DetailPrint "Downloading the .NET 8 Desktop Runtime from Microsoft..."
+        ; The installer is checked for a valid Microsoft signature before it runs, and
+        ; started elevated (one Windows permission prompt). 3010 = installed, reboot advised.
+        nsExec::ExecToLog 'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$$ErrorActionPreference=\"Stop\"; $$f=Join-Path $$env:TEMP \"tacita-dotnet8.exe\"; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing \"https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-x64.exe\" -OutFile $$f; $$s=Get-AuthenticodeSignature $$f; if($$s.Status -ne \"Valid\" -or $$s.SignerCertificate.Subject -notlike \"*Microsoft Corporation*\"){exit 2}; $$p=Start-Process $$f -ArgumentList \"/install\",\"/quiet\",\"/norestart\" -Verb RunAs -Wait -PassThru; Remove-Item $$f -ErrorAction SilentlyContinue; exit $$p.ExitCode"'
+        Pop $0
+        Call DetectDotNet
+        ${If} $DotNetInstalled == 0
+            MessageBox MB_ICONEXCLAMATION|MB_OK "The .NET 8 Desktop Runtime could not be installed automatically (code $0).$\r$\nTacita is installed, but will not start until you install it from:$\r$\n${DOTNET_URL}" /SD IDOK
+        ${EndIf}
+    ${EndIf}
+SectionEnd
+!endif
+
 Section "Main" SecMain
     SetOutPath $INSTDIR
     File /r "../publish\*"
@@ -123,91 +147,67 @@ SectionEnd
 ; Functions
 ; ============================================================================
 ; ============================================================================
-; .NET 8 Desktop Runtime check (only for framework-dependent builds)
+; .NET 8 Desktop Runtime (only for framework-dependent builds)
 ; ============================================================================
-Var DotNetInstalled
-Var DotNetDownloadLink
 
-Function CheckDotNetRuntime
-!if ${NEED_DOTNET} == 1
-    ; Check for .NET 8 Desktop Runtime
-    ReadRegStr $0 HKLM "SOFTWARE\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App" "Version"
-    ${If} $0 == ""
-        ReadRegStr $0 HKLM "SOFTWARE\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App" "Version"
+
+; Looks for shared\Microsoft.WindowsDesktop.App\8.* in the .NET install folder. The folder
+; check is more reliable than the registry, whose values are named after the versions.
+Function DetectDotNet
+    StrCpy $DotNetInstalled 0
+    SetRegView 64
+    ReadRegStr $1 HKLM "SOFTWARE\dotnet\Setup\InstalledVersions\x64" "InstallLocation"
+    SetRegView 32
+    ${If} $1 == ""
+        StrCpy $1 "$PROGRAMFILES64\dotnet\"
     ${EndIf}
-    ${If} $0 == ""
-        StrCpy $0 "0"
-    ${EndIf}
-    ${If} $0 >= "8.0.0"
+    ${If} ${FileExists} "$1\shared\Microsoft.WindowsDesktop.App\8.*"
         StrCpy $DotNetInstalled 1
-    ${Else}
-        StrCpy $DotNetInstalled 0
     ${EndIf}
-
-    ; If .NET is not installed, show the custom page
-    ${If} $DotNetInstalled == 0
-        ; Show custom page - will be handled by MUI_PAGE_CUSTOM
-    ${Else}
-        ; .NET is installed, skip the custom page
-        Abort
-    ${EndIf}
-!else
-    ; Self-contained build - no .NET check needed
-    Abort
-!endif
 FunctionEnd
 
+; Page creator: skipped (Abort) when the runtime is already installed.
 Function ShowDotNetPage
-    !insertmacro MUI_HEADER_TEXT "Missing Dependency" "Tacita requires .NET 8 Desktop Runtime"
+    Call DetectDotNet
+    ${If} $DotNetInstalled == 1
+        Abort
+    ${EndIf}
 
-    ; Create a link control to the .NET download page
+    !insertmacro MUI_HEADER_TEXT "Missing Dependency" "Tacita needs the .NET 8 Desktop Runtime"
+
     nsDialogs::Create 1018
     Pop $0
-
     ${If} $0 == error
         Abort
     ${EndIf}
 
-    ${NSD_CreateLabel} 10 10 100% 20u "Tacita requires the .NET 8 Desktop Runtime to run."
+    ${NSD_CreateLabel} 0 0 100% 30u "Tacita needs the .NET 8 Desktop Runtime, which is not installed on this PC."
     Pop $0
 
-    ${NSD_CreateLabel} 10 35 100% 20u "It is not currently installed on this system."
-    Pop $0
+    ${NSD_CreateCheckbox} 0 38u 100% 24u "Download and install it for me (about 55 MB from Microsoft, Windows asks once for permission)"
+    Pop $RuntimeCheckbox
+    ${NSD_Check} $RuntimeCheckbox
 
-    ${NSD_CreateLabel} 10 60 100% 20u "Please install it from the official Microsoft website:"
+    ${NSD_CreateLabel} 0 70u 100% 20u "Or install it yourself from the official page, then run this setup again:"
     Pop $0
-
-    ; Create clickable link
-    ${NSD_CreateLink} 10 85 100% 20u "https://dotnet.microsoft.com/download/dotnet/8.0"
-    Pop $DotNetDownloadLink
-    ${NSD_OnClick} $DotNetDownloadLink OpenDotNetLink
-
-    ${NSD_CreateLabel} 10 115 100% 40u "After installing .NET 8 Desktop Runtime, click Next to continue the installation."
+    ${NSD_CreateLink} 0 90u 100% 12u "${DOTNET_URL}"
     Pop $0
+    ${NSD_OnClick} $0 OpenDotNetLink
 
     nsDialogs::Show
 FunctionEnd
 
+Function LeaveDotNetPage
+    ${NSD_GetState} $RuntimeCheckbox $InstallRuntime
+FunctionEnd
+
 Function OpenDotNetLink
-    ExecShell "open" "https://dotnet.microsoft.com/download/dotnet/8.0"
+    ExecShell "open" "${DOTNET_URL}"
 FunctionEnd
 
 Function .onInit
-!if ${NEED_DOTNET} == 1
-    ; Check for .NET 8 Desktop Runtime
-    ReadRegStr $0 HKLM "SOFTWARE\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App" "Version"
-    ${If} $0 == ""
-        ReadRegStr $0 HKLM "SOFTWARE\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App" "Version"
-    ${EndIf}
-    ${If} $0 == ""
-        StrCpy $0 "0"
-    ${EndIf}
-    ${If} $0 < "8.0.0"
-        StrCpy $DotNetInstalled 0
-    ${Else}
-        StrCpy $DotNetInstalled 1
-    ${EndIf}
-!endif
+    ; Silent installs (/S) skip the page, so they install the runtime when it is missing.
+    StrCpy $InstallRuntime 1
 FunctionEnd
 
 Function un.onUninstallConfirm

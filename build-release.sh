@@ -166,7 +166,7 @@ TEXT
     echo '| File | Size | Type | Needs .NET 8 Desktop Runtime? | Pick it if |'
     echo '|------|------|------|-------------------------------|------------|'
     row "Tacita-Setup-${VERSION}-sc.exe" "Installer" "No" "You want it to just work (**recommended**)"
-    row "Tacita-Setup-${VERSION}-fd.exe" "Small installer" "Yes, the installer tells you if it is missing" "You already have .NET 8 or want the smallest download"
+    row "Tacita-Setup-${VERSION}-fd.exe" "Small installer" "Yes, the installer offers to download and install it" "You already have .NET 8 or want the smallest download"
     row "Tacita-${VERSION}-single-sc.exe" "Single file, no install" "No" "You want one portable file, for example on a USB stick"
     row "Tacita-${VERSION}-single-fd.exe" "Single file, no install" "Yes" "Portable and small, and .NET 8 is installed"
     row "Tacita-${VERSION}-portable-win-x64.zip" "Zip, extract and run" "Yes" "You prefer a folder over a single file"

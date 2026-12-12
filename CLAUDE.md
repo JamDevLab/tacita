@@ -72,7 +72,7 @@ makensis installer/tacita.nsi
 | File | Size | Type | Needs .NET 8 Desktop Runtime? | Pick it if |
 |------|------|------|-------------------------------|------------|
 | `Tacita-Setup-<ver>-sc.exe` | 61 MB | Installer | No | You want it to just work (**recommended**) |
-| `Tacita-Setup-<ver>-fd.exe` | 494 KB | Small installer | Yes, the installer tells you if it is missing | You already have .NET 8 or want the smallest download |
+| `Tacita-Setup-<ver>-fd.exe` | 494 KB | Small installer | Yes, the installer offers to download and install it | You already have .NET 8 or want the smallest download |
 | `Tacita-<ver>-single-sc.exe` | 63 MB | Single file, no install | No | You want one portable file, for example on a USB stick |
 | `Tacita-<ver>-single-fd.exe` | 826 KB | Single file, no install | Yes | Portable and small, and .NET 8 is installed |
 | `Tacita-<ver>-portable-win-x64.zip` | 293 KB | Zip, extract and run | Yes | You prefer a folder over a single file |

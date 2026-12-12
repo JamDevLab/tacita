@@ -74,7 +74,8 @@ Run these once in light mode and once in dark mode (Windows Settings > Personali
 8. Dark mode: the *Remove* button with nothing selected is readable (dimmed, not invisible); the tray menu is dark and its check marks are mint.
 9. Tick *Show a short on-screen notice*, press OK, mute and unmute: a pill appears for about a second and fades. Clicking through it works; it does not steal focus from a running app. Toggle ten times quickly (hotkey): no flicker or leftover pill. Change *Notice position* to each entry: the pill appears there.
 10. *On start* = *Muted*: exit, start Tacita again: the microphone is muted. *Unmuted* with a muted device: it opens. *Same as last time*: mute, exit, start: still muted; unmute, exit, start: open. In push to talk it always starts muted.
-11. Tray menu > *About Tacita...* and the link at the bottom of the settings: the links open in the browser.
+11. On a PC without the .NET 8 Desktop Runtime: `Tacita-Setup-*-fd.exe` shows the runtime page; with the box ticked it downloads and installs it (one permission prompt), then Tacita starts. Unticked or offline: a warning at the end, install still completes. On a PC with the runtime the page is skipped. `Tacita-*-single-fd.exe` without runtime: Windows shows its own ".NET is required" dialog.
+12. Tray menu > *About Tacita...* and the link at the bottom of the settings: the links open in the browser.
 
 ## What to report
 

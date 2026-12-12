@@ -19,6 +19,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Contributing guide, security policy, issue forms, pull request template, `NOTICE`, `THIRD-PARTY-NOTICES.md`, German documentation.
 
 ### Changed
+- The small installer (`-fd`) now detects the .NET 8 Desktop Runtime reliably and offers to download and install it (Microsoft-signed installer, one Windows permission prompt). Silent installs (`/S`) do it automatically. The old check never recognised an installed runtime.
 - Settings dialog redesigned: cards, flat buttons, table layout that scales with DPI. The custom file pickers only show for the custom sound style.
 - New app icon: a large microphone with a mute slash.
 - Settings: *About Tacita...* link at the bottom of the dialog.
