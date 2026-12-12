@@ -1,0 +1,78 @@
+# Changelog
+
+**English** · [Deutsch](CHANGELOG.de.md)
+
+All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-12
+
+### Added
+- More sounds (glass, marimba, walkie) next to chime, pop and pulse (new default, first in the list). Mute always falls, unmute always rises.
+- Volume slider for the built-in sounds, and the built-in sounds are louder.
+- Play buttons for both the mute and the unmute sound, also for custom files.
+- Start state option: start unmuted, muted or as last time.
+- On-screen notice (opt-in) when the microphone state changes; its position is selectable (centre, corners, top or bottom) or freely placed by dragging a stand-in pill (*Place...*).
+- Double click on the tray icon opens the settings.
+- One-line footer in the settings with the project link, version, copyright and licence.
+- Dark mode for the settings dialog and the tray menu.
+- Release workflow, `SHA256SUMS.txt`, release notes with a download table, Dependabot; CI runs on Windows and Linux.
+- Contributing guide, security policy, issue forms, pull request template, `NOTICE`, `THIRD-PARTY-NOTICES.md`, German documentation.
+
+### Changed
+- The small installer (`-fd`) now detects the .NET 8 Desktop Runtime reliably and offers to download and install it (Microsoft-signed installer, one Windows permission prompt). Silent installs (`/S`) do it automatically. The old check never recognised an installed runtime.
+- Settings dialog redesigned: cards, flat buttons, table layout that scales with DPI. The custom file pickers only show for the custom sound style.
+- New app icon: a large microphone with a mute slash.
+- Settings: *Save* applies the changes and keeps the dialog open, *Close* leaves it. The window can be minimised and shows in the taskbar.
+- README shortened; configuration and development details moved to `docs/`.
+- Sound styles `chirp`, `blip`, `sonar`, `thump`, `tone` and `click` were removed (too quiet); saved settings fall back to `pulse`.
+
+### Fixed
+- Left click on the tray icon did nothing: `NotifyIcon.MouseUp` always reports `Clicks = 0`. It now uses `MouseClick`.
+- Custom `.wav` sounds were never played: the paths were saved but not passed to the player.
+- The app icon was a black square (colour bug in the icon generator).
+- Disabled buttons were unreadable in dark mode, for example *Remove* with nothing selected.
+
+## [0.3.0] - 2026-12-08
+
+### Added
+- Multiple hotkeys, all triggering the same action.
+- Microphone device selection; follows the Windows default.
+- Custom `.wav` sounds for mute and unmute.
+- Push-to-talk toggle in the tray menu.
+- Two installers: small (framework-dependent) and self-contained, plus a framework-dependent single file. The installer checks for .NET 8 and shows a download link if it is missing.
+- Application icon embedded in all executables.
+
+### Changed
+- License changed from AGPL-3.0 to Apache-2.0.
+- Settings format: `hotkey` string replaced by a `hotkeys` array.
+- `build-release.sh` produces all five files in one run.
+
+### Fixed
+- The hotkey *Add* button read the placeholder text after the box lost focus.
+- *Remove* works with a single hotkey (validation moved to OK).
+- Numpad `/` (`NumpadDivide`) is accepted as a single key.
+- Installer size for the framework-dependent variant reduced.
+
+## [0.2.0] - 2026-12-08
+
+### Added
+- Push-to-talk mode and optional sound feedback.
+- Enforce mute (re-applies mute when another app unmutes).
+- The mute intent survives default-device switches.
+- Single instance: a second start toggles the first.
+- Settings in `%APPDATA%\Tacita\settings.json`, log with rotation at 512 KB.
+
+### Changed
+- Hotkeys use `RegisterHotKey` (no low-level hook); tray icons are drawn at runtime.
+- The microphone is opened on exit, so you are never left silently muted.
+
+## [0.1.0] - 2026-12-08
+
+### Added
+- First version: global hotkey (default `Ctrl+Alt+M`), tray icon with the real device state (mint, red, grey), left click toggles, menu on right click, xUnit tests.
+
+[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/JamDevLab/tacita/releases/tag/v1.0.0
+[0.3.0]: https://github.com/JamDevLab/tacita/commits/main
