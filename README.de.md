@@ -34,7 +34,7 @@ Grenzen: Es schaltet am Gerät stumm, also alle Apps gleichzeitig, nur Discord g
 
 ## Datenschutz
 
-Tacita baut keine Netzwerkverbindungen auf, hat keine Telemetrie und braucht kein Konto. Einstellungen und ein Protokoll (Gerätename, Zustandswechsel, Fehler) liegen in `%APPDATA%\Tacita` auf deinem PC und werden nirgendwohin gesendet. Nur der kleine Installer kann die .NET-Runtime herunterladen, und nur wenn du es erlaubst. Der Projekt-Link in der Fußzeile der Einstellungen öffnet den Browser nur, wenn du ihn anklickst.
+Tacita hat keine Telemetrie und braucht kein Konto. Einstellungen und ein Protokoll (Gerätename, Zustandswechsel, Fehler) liegen in `%APPDATA%\Tacita` auf deinem PC und werden nirgendwohin gesendet. Der Projekt-Link in der Fußzeile der Einstellungen öffnet den Browser nur, wenn du ihn anklickst.
 
 ## Schnellstart
 
@@ -61,6 +61,7 @@ Dann `Strg+Alt+M` (Standard) drücken oder auf das Symbol klicken. Details unter
 | Doppelklick auf das Symbol | Einstellungen öffnen |
 | Rechtsklick auf das Symbol | Menü: Status, Umschalten, Einstellungen, Erzwingen, Push-to-Talk, Autostart, Protokoll, Beenden |
 | `Tacita.exe` erneut starten | Schaltet in der laufenden Instanz um |
+| `Tacita.exe --mute`, `--unmute`, `--toggle`, `--status` | Steuert die laufende Instanz aus Skript, Verknüpfung oder Stream Deck; siehe [Konfiguration](docs/CONFIGURATION.de.md#fernsteuerung) |
 
 ## Dokumentation
 

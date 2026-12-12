@@ -34,6 +34,27 @@ Enable **Play a sound on mute and unmute** and pick a **Style**: Pulse (default)
 
 **Show a short on-screen notice** displays "Microphone muted" or "Microphone on" for about a second. **Notice position** puts it at the bottom or top centre, the centre or one of the four corners of the screen with the mouse cursor. **Place...** opens a small stand-in pill: drag it where you want the notice, then double-click it (or press Enter) to keep the spot, Esc to cancel. It never takes focus, clicks pass through, and it does not appear above exclusive-fullscreen games (borderless windowed is fine).
 
+## Remote control
+
+**Command line.** Start `Tacita.exe` with one of `--mute`, `--unmute`, `--toggle` or `--status`. The command goes to the running instance and the new process ends at once, so repeated calls never pile up. Without an argument a second start toggles. Exit codes: `0` done (for `--status`: microphone open), `1` muted (`--status` only), `2` Tacita is not running (it is not started for a command), `3` state unknown (`--status` only), `64` unknown argument.
+
+**Physical buttons.** A Digispark, Raspberry Pi Pico or any USB or Bluetooth key that types `F13` to `F24` already works: add that key as a hotkey in the settings. No extra code is needed.
+
+**HTTP (ESP32, Home Assistant, scripts).** Off by default. *Settings > Remote control > Configure...* switches it on; Tacita restarts to apply it, and a normal start never runs the server unless it was enabled before. By default it listens on `127.0.0.1` only; "Reachable from other devices" opens it to the network (Windows asks for a firewall rule). Every request needs the token from the dialog, sent as `Authorization: Bearer <token>` or `X-Tacita-Token: <token>`.
+
+| Request | Answer |
+| --- | --- |
+| `GET /state` | `{"muted":true}`, `false`, or `null` when unknown |
+| `POST /mute` | Mutes; the answer shows the new state |
+| `POST /unmute` | Unmutes, only when *Allow remote unmute* is on, otherwise `403` |
+| `POST /toggle` | Toggles; a toggle that would open the microphone needs *Allow remote unmute* too |
+
+```sh
+curl -X POST -H "Authorization: Bearer <token>" http://<pc>:8765/mute
+```
+
+Safeguards: remote unmute is a separate opt-in because a stolen token could otherwise open the microphone; requests with an `Origin` header (web pages) are refused; five wrong tokens lock all requests out for a minute; header size, read time and parallel connections are capped; the comparison is constant time. The connection is plain HTTP, so on a network use it only where nobody can listen in, or put it behind a reverse proxy with TLS. The token is stored in plain text in `settings.json` (`remote.token`); *New* creates another one. Remote actions and refused requests appear in the log.
+
 ## settings.json
 
 ```json
@@ -52,7 +73,14 @@ Enable **Play a sound on mute and unmute** and pick a **Style**: Pulse (default)
   "soundVolume": 100,
   "customMuteSound": "",
   "customUnmuteSound": "",
-  "startWithWindows": false
+  "startWithWindows": false,
+  "remote": {
+    "enabled": false,
+    "allowLan": false,
+    "allowUnmute": false,
+    "port": 8765,
+    "token": "(generated on first start)"
+  }
 }
 ```
 
@@ -69,6 +97,8 @@ Enable **Play a sound on mute and unmute** and pick a **Style**: Pulse (default)
 * `overlayPosition`: `bottom` (default), `top`, `center`, `bottomLeft`, `bottomRight`, `topLeft`, `topRight` or `custom`.
 * `overlayX`, `overlayY`: with `custom`, the centre of the notice as a fraction (0 to 1) of the screen's work area, so it survives resolution changes.
 * `startWithWindows`: autostart entry in the user Run key.
+
+* `remote`: the HTTP remote control (see above). `enabled` and `allowLan` default to `false`, `allowUnmute` too, `port` is 1024 to 65535 (default `8765`). Changes need a restart, which Tacita offers after saving.
 
 ## Log
 

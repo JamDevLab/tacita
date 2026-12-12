@@ -59,6 +59,13 @@ The audio backend cannot run on Linux, so these checks have to happen on a Windo
 | 41 | Close Tacita while the log folder is read-only | No crash; the app keeps running |
 | 42 | Hold and release push to talk while the device is unplugged | No crash, grey icon, log entry |
 | 43 | Register a hotkey that another app owns, try to add it in Settings | Error shown with Windows error code, previous hotkeys stay |
+| 44 | Run `Tacita.exe --mute`, `--unmute`, `--toggle` 20 times in a row | Microphone follows; Task Manager shows a single Tacita process |
+| 45 | `Tacita.exe --status` in a console, then `echo %errorlevel%` | `0` when open, `1` when muted; `2` after exiting Tacita (and no tray icon appears) |
+| 46 | Settings > Remote control > Configure..., enable, Save, answer Yes to the restart | Tacita restarts, log says "Remote control listening", the microphone state is as before |
+| 47 | `curl` with the token: `GET /state`, `POST /mute`, `POST /unmute` | State and mute work; unmute answers 403 until *Allow remote unmute* is on and Tacita restarted |
+| 48 | `curl` without or with a wrong token, six times | 401, then 429 for a minute |
+| 49 | Enable *Reachable from other devices*, restart, call from a second device | Windows firewall prompt; the call works with the token; with the option off it does not connect |
+| 50 | Occupy the port with another program, start Tacita | Balloon "Remote control not started", Tacita keeps running |
 
 ## Settings dialog and sounds (visual checks, Windows only)
 
@@ -90,5 +97,5 @@ When modifying code, prioritize testing:
 3. **Device selection** — `EndpointAudio.SetPreferredDevice` with empty string = system default; device ID persisted in settings.
 4. **Enforce mute** — throttled re-application; never fights a deliberate app mute (check `MuteCoordinatorOptions.EnforceMute`).
 5. **Sound feedback** — only on real state change (`MuteCoordinator.Changed` + `TrackRelease`); never at startup or on volume change.
-6. **Single instance IPC** — second `Tacita.exe` process sends toggle to first instance via named pipe.
+6. **Single instance IPC** — second `Tacita.exe` process sends its command (toggle, mute, unmute, status) to the first instance via named pipe and exits; `RemoteApi` (Core) holds every rule of the optional HTTP remote control.
 7. **Cleanup on exit** — microphone opened, hotkeys unregistered, COM objects released, log flushed.

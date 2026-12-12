@@ -34,6 +34,27 @@ Aktiviere **Play a sound on mute and unmute** und wähle einen **Style**: Pulse 
 
 **Show a short on-screen notice** zeigt „Microphone muted“ oder „Microphone on“ etwa eine Sekunde lang. **Notice position** setzt sie unten oder oben mittig, in die Mitte oder in eine der vier Ecken des Bildschirms mit dem Mauszeiger. **Place...** öffnet eine kleine Platzhalter-Pille: Ziehe sie an die gewünschte Stelle und doppelklicke sie (oder Enter), um den Platz zu übernehmen, Esc bricht ab. Sie nimmt keinen Fokus, Klicks gehen durch, und über exklusiven Vollbild-Spielen erscheint sie nicht (randloses Fenster geht).
 
+## Fernsteuerung
+
+**Kommandozeile.** `Tacita.exe` mit `--mute`, `--unmute`, `--toggle` oder `--status` starten. Der Befehl geht an die laufende Instanz, der neue Prozess endet sofort, es sammeln sich also keine Instanzen an. Ohne Argument schaltet ein zweiter Start um. Exit-Codes: `0` erledigt (bei `--status`: Mikrofon offen), `1` stumm (nur `--status`), `2` Tacita läuft nicht (für einen Befehl wird es nicht gestartet), `3` Zustand unbekannt (nur `--status`), `64` unbekanntes Argument.
+
+**Physische Taster.** Ein Digispark, Raspberry Pi Pico oder jeder USB- oder Bluetooth-Taster, der `F13` bis `F24` tippt, funktioniert schon heute: Taste in den Einstellungen als Tastenkürzel hinzufügen. Dafür ist kein weiterer Code nötig.
+
+**HTTP (ESP32, Home Assistant, Skripte).** Standardmäßig aus. *Einstellungen > Remote control > Configure...* schaltet es ein, Tacita startet dafür neu, und ein normaler Start betreibt den Server nie, solange er nicht vorher eingeschaltet wurde. Standardmäßig hört er nur auf `127.0.0.1`. „Reachable from other devices“ öffnet ihn ins Netzwerk (Windows fragt nach einer Firewall-Regel). Jede Anfrage braucht den Token aus dem Dialog, gesendet als `Authorization: Bearer <token>` oder `X-Tacita-Token: <token>`.
+
+| Anfrage | Antwort |
+| --- | --- |
+| `GET /state` | `{"muted":true}`, `false`, oder `null` bei unbekanntem Zustand |
+| `POST /mute` | Schaltet stumm; die Antwort zeigt den neuen Zustand |
+| `POST /unmute` | Öffnet das Mikrofon, nur mit *Allow remote unmute*, sonst `403` |
+| `POST /toggle` | Schaltet um; ein Umschalten, das das Mikrofon öffnen würde, braucht ebenfalls *Allow remote unmute* |
+
+```sh
+curl -X POST -H "Authorization: Bearer <token>" http://<pc>:8765/mute
+```
+
+Schutzmaßnahmen: Fernes Entmuten ist eine eigene Option, weil ein gestohlener Token sonst das Mikrofon öffnen könnte. Anfragen mit `Origin`-Header (Webseiten) werden abgelehnt. Fünf falsche Tokens sperren alle Anfragen für eine Minute. Header-Größe, Lesezeit und parallele Verbindungen sind begrenzt, und der Vergleich läuft in konstanter Zeit. Die Verbindung ist unverschlüsseltes HTTP: im Netzwerk nur einsetzen, wo niemand mithören kann, oder hinter einen Reverse-Proxy mit TLS stellen. Der Token steht im Klartext in der `settings.json` (`remote.token`), *New* erzeugt einen neuen. Fernbefehle und abgelehnte Anfragen stehen im Protokoll.
+
 ## settings.json
 
 ```json
@@ -52,7 +73,14 @@ Aktiviere **Play a sound on mute and unmute** und wähle einen **Style**: Pulse 
   "soundVolume": 100,
   "customMuteSound": "",
   "customUnmuteSound": "",
-  "startWithWindows": false
+  "startWithWindows": false,
+  "remote": {
+    "enabled": false,
+    "allowLan": false,
+    "allowUnmute": false,
+    "port": 8765,
+    "token": "(generated on first start)"
+  }
 }
 ```
 
@@ -69,6 +97,8 @@ Aktiviere **Play a sound on mute and unmute** und wähle einen **Style**: Pulse 
 * `overlayPosition`: `bottom` (Standard), `top`, `center`, `bottomLeft`, `bottomRight`, `topLeft`, `topRight` oder `custom`.
 * `overlayX`, `overlayY`: bei `custom` die Mitte der Einblendung als Anteil (0 bis 1) der Arbeitsfläche des Bildschirms, damit sie Auflösungswechsel übersteht.
 * `startWithWindows`: Autostart-Eintrag im Run-Schlüssel des Benutzers.
+
+* `remote`: die HTTP-Fernsteuerung (siehe oben). `enabled`, `allowLan` und `allowUnmute` stehen standardmäßig auf `false`, `port` liegt zwischen 1024 und 65535 (Standard `8765`). Änderungen brauchen einen Neustart, den Tacita nach dem Speichern anbietet.
 
 ## Protokoll
 

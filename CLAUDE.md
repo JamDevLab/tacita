@@ -18,7 +18,8 @@ src/Tacita.Core/          # Platform-independent logic
   ├── MuteCoordinatorOptions.cs
   ├── MuteSnapshot.cs / MicState.cs
   ├── IMicTarget.cs           # IMicTarget, IMicTargetFactory, ITacitaLog seams
-  └── HotkeyBinding.cs        # Parser/validator for hotkey strings
+  ├── HotkeyBinding.cs        # Parser/validator for hotkey strings
+  └── RemoteApi.cs            # Rules of the HTTP remote control: token, Origin, lockout, unmute opt-in, plus CLI action parsing
 
 src/Tacita.App/           # Windows-specific tray app
   ├── TrayContext.cs          # Main coordinator (tray, hotkeys, settings, IPC)
@@ -32,10 +33,11 @@ src/Tacita.App/           # Windows-specific tray app
   ├── TrayIcons.cs            # Runtime-drawn tray icons
   ├── UiDispatcher.cs         # Marshals COM callbacks to the UI thread
   ├── Autostart.cs, FileLog.cs, SingleInstanceIpc.cs
+  ├── RemoteServer.cs, RemoteForm.cs  # Optional HTTP listener (TcpListener, off by default, started only at launch) and its settings dialog
   ├── Win32.cs                # P/Invoke signatures
   └── Program.cs              # Entry point, single-instance IPC
 
-tests/Tacita.Core.Tests/  # 79 xUnit tests (run on Linux & Windows)
+tests/Tacita.Core.Tests/  # 95 xUnit tests (run on Linux & Windows)
 ```
 
 ## Build & test commands
@@ -47,7 +49,7 @@ tests/Tacita.Core.Tests/  # 79 xUnit tests (run on Linux & Windows)
 # Build only
 dotnet build Tacita.sln -c Release
 
-# Test (79 tests, platform-independent)
+# Test (95 tests, platform-independent)
 dotnet test Tacita.sln -c Release
 
 # Single-file portable (needs .NET 8 on target)
@@ -97,7 +99,8 @@ makensis installer/tacita.nsi
   "soundVolume": 100,
   "customMuteSound": "",
   "customUnmuteSound": "",
-  "startWithWindows": false
+  "startWithWindows": false,
+  "remote": { "enabled": false, "allowLan": false, "allowUnmute": false, "port": 8765, "token": "<generated>" }
 }
 ```
 
@@ -119,7 +122,7 @@ Standalone (no modifier) allowed only for: F1-F24, numpad, Pause, ScrollLock, me
 
 ## Testing
 
-Manual tests: see `TESTING.md` (43 checks + failure cases).
+Manual tests: see `TESTING.md` (50 checks + failure cases).
 
 Unit tests (run on Linux):
 ```bash
@@ -132,7 +135,7 @@ Focus areas for regression:
 3. Device selection → follows Windows default, reapplies intent
 4. Enforce mute → throttled, never fights deliberate app mute
 5. Sound feedback → only on real state change, never at startup
-6. Single instance IPC → second exe toggles first instance
+6. Single instance IPC → second exe hands its command (toggle/mute/unmute/status) to the first instance and exits
 7. Cleanup on exit → mic opened, hotkeys unregistered, COM released
 
 ## Icons

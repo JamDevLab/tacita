@@ -6,6 +6,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+- Command line: `Tacita.exe --mute`, `--unmute`, `--toggle` and `--status` talk to the running instance and exit at once; `--status` reports through the exit code.
+- Optional HTTP remote control for ESP32, Home Assistant and scripts (`GET /state`, `POST /mute`, `/unmute`, `/toggle`). Off by default and only started after a restart; token required, remote unmute is a separate opt-in, browser requests are refused, repeated wrong tokens lock it out.
+
 ## [1.0.0] - 2026-12-12
 
 ### Added

@@ -34,7 +34,7 @@ Limits: it mutes at the device, so every app is muted at once and Discord alone 
 
 ## Privacy
 
-Tacita makes no network connections, has no telemetry and needs no account. Settings and a log (device name, state changes, errors) are stored in `%APPDATA%\Tacita` on your PC and never sent anywhere. Only the small installer can download the .NET runtime, and only if you let it. The project link in the settings footer opens your browser only when you click it.
+Tacita has no telemetry and needs no account. Settings and a log (device name, state changes, errors) are stored in `%APPDATA%\Tacita` on your PC and never sent anywhere. The project link in the settings footer opens your browser only when you click it.
 
 ## Quick start
 
@@ -61,6 +61,7 @@ Then press `Ctrl+Alt+M` (default) or click the tray icon. Details in [Configurat
 | Double click on the tray icon | Open the settings |
 | Right click on the tray icon | Menu: status, toggle, settings, enforce mute, push to talk, autostart, log, exit |
 | Start `Tacita.exe` again | Toggle mute in the running instance |
+| `Tacita.exe --mute`, `--unmute`, `--toggle`, `--status` | Command the running instance from a script, a shortcut or a Stream Deck; see [Configuration](docs/CONFIGURATION.md#remote-control) |
 
 ## Documentation
 
