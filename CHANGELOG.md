@@ -11,7 +11,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Volume slider for the built-in sounds, and the built-in sounds are louder.
 - Play buttons for both the mute and the unmute sound, also for custom files.
 - Start state option: start unmuted, muted or as last time.
-- On-screen notice (opt-in) when the microphone state changes; its position is selectable (centre or corners, top or bottom).
+- On-screen notice (opt-in) when the microphone state changes; its position is selectable (centre, corners, top or bottom) or freely placed by dragging a stand-in pill (*Place...*).
 - Double click on the tray icon opens the settings.
 - About dialog with version, repository, licence and third-party credits.
 - Dark mode for the settings dialog and the tray menu.
@@ -22,7 +22,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The small installer (`-fd`) now detects the .NET 8 Desktop Runtime reliably and offers to download and install it (Microsoft-signed installer, one Windows permission prompt). Silent installs (`/S`) do it automatically. The old check never recognised an installed runtime.
 - Settings dialog redesigned: cards, flat buttons, table layout that scales with DPI. The custom file pickers only show for the custom sound style.
 - New app icon: a large microphone with a mute slash.
-- Settings: *About Tacita...* link at the bottom of the dialog.
+- Settings: *About Tacita...* and *Reset to defaults* links at the bottom of the dialog; the buttons are now *Save* and *Cancel*.
 - README shortened; configuration and development details moved to `docs/`.
 - Sound styles `chirp`, `blip`, `sonar`, `thump`, `tone` and `click` were removed (too quiet); saved settings fall back to `pulse`.
 

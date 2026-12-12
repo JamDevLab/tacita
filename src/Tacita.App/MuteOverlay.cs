@@ -33,6 +33,7 @@ internal sealed class MuteOverlay : Form
         ("bottomRight", "Bottom right"),
         ("topLeft", "Top left"),
         ("topRight", "Top right"),
+        ("custom", "Custom (placed by you)"),
     };
 
     private string _text = string.Empty;
@@ -67,7 +68,7 @@ internal sealed class MuteOverlay : Form
         Array.Find(Positions, p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase)).Id ?? DefaultPosition;
 
     /// <summary>Shows the notice on the screen that holds the mouse cursor.</summary>
-    public void ShowState(MicState state, string position)
+    public void ShowState(MicState state, string position, double customX = 0.5, double customY = 0.9)
     {
         var muted = state == MicState.Muted;
         _text = muted ? "Microphone muted" : "Microphone on";
@@ -93,6 +94,14 @@ internal sealed class MuteOverlay : Form
         var y = id.StartsWith("top", StringComparison.Ordinal) ? area.Top + margin
             : id == "center" ? area.Top + ((area.Height - Height) / 2)
             : area.Bottom - Height - margin;
+        if (id == "custom")
+        {
+            x = area.Left + (int)(customX * area.Width) - (Width / 2);
+            y = area.Top + (int)(customY * area.Height) - (Height / 2);
+            x = Math.Clamp(x, area.Left, Math.Max(area.Left, area.Right - Width));
+            y = Math.Clamp(y, area.Top, Math.Max(area.Top, area.Bottom - Height));
+        }
+
         var location = new Point(x, y);
         if (location != Location)
         {
@@ -111,19 +120,21 @@ internal sealed class MuteOverlay : Form
         _timer.Start();
     }
 
-    protected override void OnPaint(PaintEventArgs e)
+    protected override void OnPaint(PaintEventArgs e) => DrawPill(e.Graphics, Size, _text, _dot, _font);
+
+    internal static void DrawPill(Graphics g, Size size, string text, Color dot, Font font)
     {
-        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        using (var brush = new SolidBrush(_dot))
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        using (var brush = new SolidBrush(dot))
         {
-            e.Graphics.FillEllipse(brush, 20, (Height - 14) / 2, 14, 14);
+            g.FillEllipse(brush, 20, (size.Height - 14) / 2, 14, 14);
         }
 
         TextRenderer.DrawText(
-            e.Graphics,
-            _text,
-            _font,
-            new Rectangle(44, 0, Width - 44, Height),
+            g,
+            text,
+            font,
+            new Rectangle(44, 0, size.Width - 44, size.Height),
             Color.FromArgb(240, 243, 242),
             TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPrefix);
     }
@@ -154,7 +165,7 @@ internal sealed class MuteOverlay : Form
         }
     }
 
-    private static GraphicsPath RoundedRect(Rectangle bounds, int radius)
+    internal static GraphicsPath RoundedRect(Rectangle bounds, int radius)
     {
         var d = radius * 2;
         var path = new GraphicsPath();

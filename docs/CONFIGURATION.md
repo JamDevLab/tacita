@@ -32,7 +32,7 @@ Enable **Play a sound on mute and unmute** and pick a **Style**: Pulse (default)
 
 ## On-screen notice
 
-**Show a short on-screen notice** displays "Microphone muted" or "Microphone on" for about a second. **Notice position** puts it at the bottom or top centre, the centre or one of the four corners of the screen with the mouse cursor. It never takes focus, clicks pass through, and it does not appear above exclusive-fullscreen games (borderless windowed is fine).
+**Show a short on-screen notice** displays "Microphone muted" or "Microphone on" for about a second. **Notice position** puts it at the bottom or top centre, the centre or one of the four corners of the screen with the mouse cursor. **Place...** opens a small stand-in pill: drag it where you want the notice, then double-click it (or press Enter) to keep the spot, Esc to cancel. It never takes focus, clicks pass through, and it does not appear above exclusive-fullscreen games (borderless windowed is fine).
 
 ## settings.json
 
@@ -46,6 +46,8 @@ Enable **Play a sound on mute and unmute** and pick a **Style**: Pulse (default)
   "playSound": true,
   "showOverlay": false,
   "overlayPosition": "bottom",
+  "overlayX": 0.5,
+  "overlayY": 0.9,
   "soundStyle": "pulse",
   "soundVolume": 100,
   "customMuteSound": "",
@@ -64,7 +66,8 @@ Enable **Play a sound on mute and unmute** and pick a **Style**: Pulse (default)
 * `soundVolume`: 0 to 100, volume of the built-in sounds. Default `100`.
 * `customMuteSound`, `customUnmuteSound`: full paths to `.wav` files, used when `soundStyle` is `custom`.
 * `showOverlay`: show the on-screen notice. Default `false`.
-* `overlayPosition`: `bottom` (default), `top`, `center`, `bottomLeft`, `bottomRight`, `topLeft` or `topRight`.
+* `overlayPosition`: `bottom` (default), `top`, `center`, `bottomLeft`, `bottomRight`, `topLeft`, `topRight` or `custom`.
+* `overlayX`, `overlayY`: with `custom`, the centre of the notice as a fraction (0 to 1) of the screen's work area, so it survives resolution changes.
 * `startWithWindows`: autostart entry in the user Run key.
 
 ## Log

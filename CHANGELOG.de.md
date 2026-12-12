@@ -11,7 +11,7 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 - Lautstärkeregler für die eingebauten Sounds; die eingebauten Sounds sind außerdem lauter.
 - Abspiel-Knöpfe für den Stumm- und den An-Sound, auch für eigene Dateien.
 - Option für den Startzustand: entmutet, stumm oder wie zuletzt.
-- Einblendung (optional), wenn sich der Mikrofon-Zustand ändert; die Position ist wählbar (Mitte oder Ecken, oben oder unten).
+- Einblendung (optional), wenn sich der Mikrofon-Zustand ändert; die Position ist wählbar (Mitte, Ecken, oben oder unten) oder frei per Ziehen einer Platzhalter-Pille (*Place...*).
 - Doppelklick auf das Tray-Symbol öffnet die Einstellungen.
 - Info-Dialog mit Version, Repository, Lizenz und Dank an Drittkomponenten.
 - Dunkler Modus für Einstellungen und Tray-Menü.
@@ -22,7 +22,7 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 - Der kleine Installer (`-fd`) erkennt die .NET-8-Desktop-Runtime jetzt zuverlässig und bietet an, sie herunterzuladen und zu installieren (von Microsoft signiert, eine Windows-Rückfrage). Stille Installationen (`/S`) tun das automatisch. Die alte Prüfung erkannte eine installierte Runtime nie.
 - Einstellungsfenster neu gestaltet: Karten, flache Knöpfe, Tabellenlayout, das mit der DPI skaliert. Die Dateiauswahl für eigene Sounds erscheint nur beim Stil „Custom“.
 - Neues Programmsymbol: ein großes Mikrofon mit Stumm-Strich.
-- Einstellungen: Link *About Tacita...* unten im Dialog.
+- Einstellungen: Links *About Tacita...* und *Reset to defaults* unten im Dialog; die Knöpfe heißen jetzt *Save* und *Cancel*.
 - README gekürzt; Konfiguration und Entwicklung stehen jetzt unter `docs/`.
 - Die Sound-Stile `chirp`, `blip`, `sonar`, `thump`, `tone` und `click` entfallen (zu leise); gespeicherte Einstellungen fallen auf `pulse` zurück.
 

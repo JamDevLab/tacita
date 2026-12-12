@@ -37,6 +37,11 @@ internal sealed class Settings
     /// <summary>Where the on-screen notice appears, one of <see cref="MuteOverlay.Positions"/>.</summary>
     public string OverlayPosition { get; set; } = MuteOverlay.DefaultPosition;
 
+    /// <summary>With position "custom": centre of the notice as a fraction (0 to 1) of the screen's work area.</summary>
+    public double OverlayX { get; set; } = 0.5;
+
+    public double OverlayY { get; set; } = 0.9;
+
     /// <summary>Volume of the built-in sounds, 0 to 100.</summary>
     public int SoundVolume { get; set; } = 100;
 

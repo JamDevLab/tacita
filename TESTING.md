@@ -30,12 +30,12 @@ The audio backend cannot run on Linux, so these checks have to happen on a Windo
 | 17 | Try to capture a lone `A` in the settings box | Rejected with an explanation, old hotkey stays |
 | 18 | Settings > add a second hotkey (e.g., `F13`) | Both hotkeys appear in list, both toggle the microphone |
 | 19 | Settings > remove the first hotkey | Second hotkey remains, still works |
-| 20 | Settings > remove all hotkeys, click OK | Dialog refuses to close, shows "At least one hotkey is required" |
+| 20 | Settings > remove all hotkeys, click Save | Dialog refuses to close, shows "At least one hotkey is required" |
 | 21 | Settings > enable sound, mute and unmute | Falling tone on mute, rising tone on unmute |
 | 22 | Settings > choose a hotkey that another app owns | Warning appears with Windows error code, the previous hotkey stays active |
 | 23 | Look at `Tacita.exe` in Explorer, and at the title bar of the settings dialog | Own Tacita icon, not the generic .NET icon |
 | 24 | Settings > Sound: select each style and press **Preview** | Four distinct sounds, all audible |
-| 25 | Settings > Mode: *Push to talk*, OK | Microphone mutes immediately, no restart needed |
+| 25 | Settings > Mode: *Push to talk*, Save | Microphone mutes immediately, no restart needed |
 | 26 | Hold the push-to-talk key | Microphone opens, icon turns mint, rising sound |
 | 27 | Release the key | Microphone mutes again, icon turns red, falling sound |
 | 28 | Hold the key for 30 seconds, then release | Still mutes; no stuck-open microphone |
@@ -72,10 +72,11 @@ Run these once in light mode and once in dark mode (Windows Settings > Personali
 6. Left click the tray icon: the microphone toggles once.
 7. Double click the tray icon: the settings open and the microphone ends in the state it had before (the undo is silent: no second sound, no overlay).
 8. Dark mode: the *Remove* button with nothing selected is readable (dimmed, not invisible); the tray menu is dark and its check marks are mint.
-9. Tick *Show a short on-screen notice*, press OK, mute and unmute: a pill appears for about a second and fades. Clicking through it works; it does not steal focus from a running app. Toggle ten times quickly (hotkey): no flicker or leftover pill. Change *Notice position* to each entry: the pill appears there.
+9. Tick *Show a short on-screen notice*, press Save, mute and unmute: a pill appears for about a second and fades. Clicking through it works; it does not steal focus from a running app. Toggle ten times quickly (hotkey): no flicker or leftover pill. Change *Notice position* to each entry: the pill appears there. *Place...*: drag the pill, double-click: the position switches to *Custom* and the notice appears there after Save; Esc leaves everything as it was.
 10. *On start* = *Muted*: exit, start Tacita again: the microphone is muted. *Unmuted* with a muted device: it opens. *Same as last time*: mute, exit, start: still muted; unmute, exit, start: open. In push to talk it always starts muted.
 11. On a PC without the .NET 8 Desktop Runtime: `Tacita-Setup-*-fd.exe` shows the runtime page; with the box ticked it downloads and installs it (one permission prompt), then Tacita starts. Unticked or offline: a warning at the end, install still completes. On a PC with the runtime the page is skipped. `Tacita-*-single-fd.exe` without runtime: Windows shows its own ".NET is required" dialog.
-12. Tray menu > *About Tacita...* and the link at the bottom of the settings: the links open in the browser.
+12. Settings: change a few values, click *Reset to defaults*: every field shows its default (hotkey `Ctrl+Alt+M`, Pulse, volume 100, notice off). *Cancel* keeps the old settings, *Save* stores the defaults.
+13. Tray menu > *About Tacita...* and the link at the bottom of the settings: the links open in the browser.
 
 ## What to report
 

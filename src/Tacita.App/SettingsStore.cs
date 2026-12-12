@@ -57,6 +57,8 @@ internal sealed class SettingsStore
             }
 
             settings.SoundStyle = FeedbackTone.Normalize(settings.SoundStyle);
+            settings.OverlayX = Math.Clamp(settings.OverlayX, 0, 1);
+            settings.OverlayY = Math.Clamp(settings.OverlayY, 0, 1);
             settings.OverlayPosition = MuteOverlay.NormalizePosition(settings.OverlayPosition);
             settings.SoundVolume = Math.Clamp(settings.SoundVolume, 0, 100);
             return settings;

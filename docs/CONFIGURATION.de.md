@@ -32,7 +32,7 @@ Aktiviere **Play a sound on mute and unmute** und wähle einen **Style**: Pulse 
 
 ## Einblendung
 
-**Show a short on-screen notice** zeigt „Microphone muted“ oder „Microphone on“ etwa eine Sekunde lang. **Notice position** setzt sie unten oder oben mittig, in die Mitte oder in eine der vier Ecken des Bildschirms mit dem Mauszeiger. Sie nimmt keinen Fokus, Klicks gehen durch, und über exklusiven Vollbild-Spielen erscheint sie nicht (randloses Fenster geht).
+**Show a short on-screen notice** zeigt „Microphone muted“ oder „Microphone on“ etwa eine Sekunde lang. **Notice position** setzt sie unten oder oben mittig, in die Mitte oder in eine der vier Ecken des Bildschirms mit dem Mauszeiger. **Place...** öffnet eine kleine Platzhalter-Pille: Ziehe sie an die gewünschte Stelle und doppelklicke sie (oder Enter), um den Platz zu übernehmen, Esc bricht ab. Sie nimmt keinen Fokus, Klicks gehen durch, und über exklusiven Vollbild-Spielen erscheint sie nicht (randloses Fenster geht).
 
 ## settings.json
 
@@ -46,6 +46,8 @@ Aktiviere **Play a sound on mute and unmute** und wähle einen **Style**: Pulse 
   "playSound": true,
   "showOverlay": false,
   "overlayPosition": "bottom",
+  "overlayX": 0.5,
+  "overlayY": 0.9,
   "soundStyle": "pulse",
   "soundVolume": 100,
   "customMuteSound": "",
@@ -64,7 +66,8 @@ Aktiviere **Play a sound on mute and unmute** und wähle einen **Style**: Pulse 
 * `soundVolume`: 0 bis 100, Lautstärke der eingebauten Sounds. Standard `100`.
 * `customMuteSound`, `customUnmuteSound`: vollständige Pfade zu `.wav`-Dateien, genutzt bei `soundStyle` = `custom`.
 * `showOverlay`: Einblendung anzeigen. Standard `false`.
-* `overlayPosition`: `bottom` (Standard), `top`, `center`, `bottomLeft`, `bottomRight`, `topLeft` oder `topRight`.
+* `overlayPosition`: `bottom` (Standard), `top`, `center`, `bottomLeft`, `bottomRight`, `topLeft`, `topRight` oder `custom`.
+* `overlayX`, `overlayY`: bei `custom` die Mitte der Einblendung als Anteil (0 bis 1) der Arbeitsfläche des Bildschirms, damit sie Auflösungswechsel übersteht.
 * `startWithWindows`: Autostart-Eintrag im Run-Schlüssel des Benutzers.
 
 ## Protokoll

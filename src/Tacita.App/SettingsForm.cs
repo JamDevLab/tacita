@@ -39,6 +39,9 @@ internal sealed class SettingsForm : Form
     private readonly Control[] _customRows;
     private readonly CheckBox _overlayBox;
     private readonly ComboBox _overlayPositionBox;
+    private readonly FlatButton _placeOverlayButton;
+    private double _overlayX;
+    private double _overlayY;
     private readonly CheckBox _startupBox;
     private readonly FeedbackTone _preview = new();
     private readonly IReadOnlyList<(string Id, string Name)> _devices;
@@ -57,6 +60,8 @@ internal sealed class SettingsForm : Form
         int soundVolume,
         bool showOverlay,
         string overlayPosition,
+        double overlayX,
+        double overlayY,
         string startupState,
         IReadOnlyList<(string Id, string Name)> devices,
         bool startWithWindows)
@@ -210,8 +215,12 @@ internal sealed class SettingsForm : Form
         }
         _overlayPositionBox.SelectedIndex = Math.Max(0, Array.FindIndex(
             MuteOverlay.Positions, p => p.Id == MuteOverlay.NormalizePosition(overlayPosition)));
-        _overlayBox.CheckedChanged += (_, _) => _overlayPositionBox.Enabled = _overlayBox.Checked;
-        _overlayPositionBox.Enabled = _overlayBox.Checked;
+        _overlayX = overlayX;
+        _overlayY = overlayY;
+        _placeOverlayButton = NewButton("Place...");
+        _placeOverlayButton.Click += (_, _) => PlaceOverlay();
+        _overlayBox.CheckedChanged += (_, _) => UpdateOverlayControls();
+        UpdateOverlayControls();
 
         AddRow(behaviourCard, 1, "Microphone", _deviceBox);
         AddRow(behaviourCard, 2, "Mode", _modeBox);
@@ -222,7 +231,7 @@ internal sealed class SettingsForm : Form
         behaviourCard.SetColumnSpan(_enforceBox, 3);
         behaviourCard.Controls.Add(_overlayBox, 0, 6);
         behaviourCard.SetColumnSpan(_overlayBox, 3);
-        AddRow(behaviourCard, 7, "Notice position", _overlayPositionBox);
+        AddRow(behaviourCard, 7, "Notice position", _overlayPositionBox, _placeOverlayButton);
         behaviourCard.Controls.Add(_startupBox, 0, 8);
         behaviourCard.SetColumnSpan(_startupBox, 3);
 
@@ -298,7 +307,7 @@ internal sealed class SettingsForm : Form
         _customRows = new Control[] { muteLabel, _muteSoundPath, _browseMuteSound, unmuteLabel, _unmuteSoundPath, _browseUnmuteSound };
 
         // --- Buttons ---
-        var ok = NewButton("OK", primary: true);
+        var ok = NewButton("Save", primary: true);
         ok.Click += (_, _) => ValidateAndClose();
         var cancel = NewButton("Cancel");
         cancel.DialogResult = DialogResult.Cancel;
@@ -346,7 +355,30 @@ internal sealed class SettingsForm : Form
         };
         footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        footer.Controls.Add(about, 0, 0);
+        var reset = new LinkLabel
+        {
+            Text = "Reset to defaults",
+            AutoSize = true,
+            Anchor = AnchorStyles.Left,
+            LinkColor = _theme.Accent,
+            ActiveLinkColor = _theme.AccentHover,
+            VisitedLinkColor = _theme.Accent,
+            LinkBehavior = LinkBehavior.HoverUnderline,
+            Margin = new Padding(16, 3, 3, 3),
+            BackColor = _theme.Background,
+        };
+        // Only fills in the form; nothing changes until Save, and Cancel throws it away.
+        reset.LinkClicked += (_, _) => ResetToDefaults();
+        var links = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            WrapContents = false,
+            Anchor = AnchorStyles.Left,
+            BackColor = _theme.Background,
+        };
+        links.Controls.Add(about);
+        links.Controls.Add(reset);
+        footer.Controls.Add(links, 0, 0);
         footer.Controls.Add(buttons, 1, 0);
         root.Controls.Add(footer);
         Controls.Add(root);
@@ -411,6 +443,10 @@ internal sealed class SettingsForm : Form
 
     public bool ShowOverlay => _overlayBox.Checked;
 
+    public double OverlayX => _overlayX;
+
+    public double OverlayY => _overlayY;
+
     public string OverlayPosition => MuteOverlay.Positions[Math.Max(0, _overlayPositionBox.SelectedIndex)].Id;
 
     public bool StartWithWindows => _startupBox.Checked;
@@ -446,6 +482,54 @@ internal sealed class SettingsForm : Form
             control.Visible = custom;
             control.Enabled = enabled;
         }
+    }
+
+    private void UpdateOverlayControls()
+    {
+        _overlayPositionBox.Enabled = _overlayBox.Checked;
+        _placeOverlayButton.Enabled = _overlayBox.Checked;
+    }
+
+    private void PlaceOverlay()
+    {
+        using var placer = new OverlayPlacer(_overlayX, _overlayY);
+        if (placer.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        _overlayX = placer.X;
+        _overlayY = placer.Y;
+        _overlayPositionBox.SelectedIndex = Array.FindIndex(MuteOverlay.Positions, p => p.Id == "custom");
+    }
+
+    private void ResetToDefaults()
+    {
+        var defaults = new Settings();
+        _hotkeysList.Items.Clear();
+        foreach (var hotkey in defaults.Hotkeys)
+        {
+            _hotkeysList.Items.Add(hotkey);
+        }
+
+        _capturedHotkey = "";
+        _deviceBox.SelectedIndex = 0;
+        _modeBox.SelectedIndex = 0;
+        _startBox.SelectedIndex = 0;
+        _enforceBox.Checked = defaults.EnforceMute;
+        _overlayBox.Checked = defaults.ShowOverlay;
+        _overlayX = defaults.OverlayX;
+        _overlayY = defaults.OverlayY;
+        _overlayPositionBox.SelectedIndex = Array.FindIndex(MuteOverlay.Positions, p => p.Id == defaults.OverlayPosition);
+        _startupBox.Checked = false;
+        _soundBox.Checked = defaults.PlaySound;
+        _soundStyleBox.SelectedIndex = Array.FindIndex(FeedbackTone.Styles, p => p.Id == defaults.SoundStyle);
+        _volumeBar.Value = defaults.SoundVolume;
+        _muteSoundPath.Text = defaults.CustomMuteSound;
+        _unmuteSoundPath.Text = defaults.CustomUnmuteSound;
+        UpdateHotkeyButtons();
+        UpdateModeHint();
+        UpdateSoundControls();
     }
 
     private void UpdateHotkeyButtons()
