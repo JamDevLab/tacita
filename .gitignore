@@ -6,3 +6,5 @@ obj/
 *.suo
 TestResults/
 publish/
+dist/
+__pycache__/
