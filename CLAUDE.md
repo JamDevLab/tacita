@@ -13,6 +13,7 @@ Tacita is a Windows system-wide microphone mute tool. It lives in the tray, togg
 
 ```
 src/Tacita.Core/          # Platform-independent logic
+  ├── ToneSynth.cs            # Renders notes to WAV bytes (sound styles are defined in App/FeedbackTone.cs)
   ├── MuteCoordinator.cs      # Core state machine (toggle, push-to-talk, enforce, read-back)
   ├── MuteCoordinatorOptions.cs
   ├── MuteSnapshot.cs / MicState.cs
@@ -32,7 +33,7 @@ src/Tacita.App/           # Windows-specific tray app
   ├── Win32.cs                # P/Invoke signatures
   └── Program.cs              # Entry point, single-instance IPC
 
-tests/Tacita.Core.Tests/  # 66 xUnit tests (run on Linux & Windows)
+tests/Tacita.Core.Tests/  # 72 xUnit tests (run on Linux & Windows)
 ```
 
 ## Build & test commands
@@ -44,7 +45,7 @@ tests/Tacita.Core.Tests/  # 66 xUnit tests (run on Linux & Windows)
 # Build only
 dotnet build Tacita.sln -c Release
 
-# Test (66 tests, platform-independent)
+# Test (72 tests, platform-independent)
 dotnet test Tacita.sln -c Release
 
 # Single-file portable (needs .NET 8 on target)
@@ -57,7 +58,7 @@ dotnet publish src/Tacita.App/Tacita.App.csproj -c Release -r win-x64 \
   -p:IncludeNativeLibrariesForSelfExtract=true \
   -p:EnableCompressionInSingleFile=true -o publish
 
-# Framework-dependent installer (~458 KB)
+# Framework-dependent installer (~489 KB)
 makensis -DAPP_FD=1 installer/tacita.nsi
 
 # Self-contained installer (~62 MB)
@@ -66,13 +67,15 @@ makensis installer/tacita.nsi
 
 ## Distribution matrix
 
-| Artifact | Size | Runtime | Installer |
-|----------|------|---------|-----------|
-| `Tacita-<ver>-portable-win-x64.zip` | 260 KB | .NET 8 | No |
-| `Tacita-<ver>-single-fd.exe` | 593 KB | .NET 8 | No |
-| `Tacita-<ver>-single-sc.exe` | 64 MB | None | No |
-| `Tacita-Setup-<ver>-fd.exe` | 458 KB | .NET 8 | Yes |
-| `Tacita-Setup-<ver>-sc.exe` | 62 MB | None | Yes |
+| File | Size | Type | Needs .NET 8 Desktop Runtime? | Pick it if |
+|------|------|------|-------------------------------|------------|
+| `Tacita-Setup-<ver>-sc.exe` | 61 MB | Installer | No | You want it to just work (**recommended**) |
+| `Tacita-Setup-<ver>-fd.exe` | 489 KB | Small installer | Yes, the installer tells you if it is missing | You already have .NET 8 or want the smallest download |
+| `Tacita-<ver>-single-sc.exe` | 63 MB | Single file, no install | No | You want one portable file, for example on a USB stick |
+| `Tacita-<ver>-single-fd.exe` | 814 KB | Single file, no install | Yes | Portable and small, and .NET 8 is installed |
+| `Tacita-<ver>-portable-win-x64.zip` | 288 KB | Zip, extract and run | Yes | You prefer a folder over a single file |
+
+`build-release.sh` writes `dist/RELEASE_NOTES.md` with this table and measured sizes; paste it into every GitHub release.
 
 ## Settings model (`%APPDATA%\Tacita\settings.json`)
 
@@ -83,7 +86,7 @@ makensis installer/tacita.nsi
   "mode": "toggle",
   "enforceMute": true,
   "playSound": true,
-  "soundStyle": "tone",
+  "soundStyle": "chime",
   "customMuteSound": "",
   "customUnmuteSound": "",
   "startWithWindows": false
@@ -93,7 +96,7 @@ makensis installer/tacita.nsi
 - `hotkeys`: array of strings like `Ctrl+Alt+M`, `NumpadDivide`, `F13`, `Shift+Space`
 - `deviceId`: empty = system default, or Core Audio endpoint ID
 - `mode`: `toggle` or `pushToTalk`
-- `soundStyle`: `tone`, `chirp`, `blip`, `click`, or `custom`
+- `soundStyle`: `chime` (default), `pop`, `pulse`, `tone`, `click`, or `custom`
 
 ## Hotkey parsing rules
 
@@ -145,7 +148,7 @@ Focus areas for regression:
 - **RegisterHotKey fails silently** — always check return value + `Marshal.GetLastWin32Error()`
 - **COM callbacks on wrong thread** — `TrayContext` marshals to the UI thread via `UiDispatcher`
 - **Push-to-talk release detection** — polls `GetAsyncKeyState` every 25 ms, not a keyboard hook
-- **Settings dialog height** — must fit all controls (currently 580px client height)
+- **Settings dialog** — table-based layout (cards in `SettingsForm.cs`), no pixel positions; keep it that way so it scales with DPI
 
 ## License
 

@@ -36,26 +36,20 @@ Tacita is built around three rules:
 
 ## Install
 
-### Option A: Small installer (recommended, ~458 KB)
-- Requires .NET 8 Desktop Runtime (standard on Windows 10/11 via Windows Update)
-- Checks for .NET 8 at install time, shows clickable download link if missing
-- Download: `Tacita-Setup-<version>-fd.exe`
+Not sure? Take **Tacita-Setup-<version>-sc.exe**. It installs everything it needs and works on any Windows 10/11 PC.
 
-### Option B: Self-contained installer (~62 MB)
-- No runtime needed, bundles .NET 8
-- Download: `Tacita-Setup-<version>-sc.exe`
+| File | Size | Type | Needs .NET 8 Desktop Runtime? | Pick it if |
+|------|------|------|-------------------------------|------------|
+| `Tacita-Setup-<version>-sc.exe` | 61 MB | Installer | No | You want it to just work (**recommended**) |
+| `Tacita-Setup-<version>-fd.exe` | 489 KB | Small installer | Yes, the installer tells you if it is missing | You already have .NET 8 or want the smallest download |
+| `Tacita-<version>-single-sc.exe` | 63 MB | Single file, no install | No | You want one portable file, for example on a USB stick |
+| `Tacita-<version>-single-fd.exe` | 814 KB | Single file, no install | Yes | Portable and small, and .NET 8 is installed |
+| `Tacita-<version>-portable-win-x64.zip` | 288 KB | Zip, extract and run | Yes | You prefer a folder over a single file |
 
-### Option C: Portable (framework-dependent, ~260 KB ZIP)
-- Extract and run `Tacita.exe` — needs .NET 8 Desktop Runtime
-- Download: `Tacita-<version>-portable-win-x64.zip`
+**fd** = framework-dependent (small, needs the .NET 8 Desktop Runtime). **sc** = self-contained (bigger, brings its own runtime).
+All files contain the same program and version. Installers add a Start menu entry and an uninstaller; the portable files leave nothing behind except the settings in `%APPDATA%\Tacita`.
 
-### Option D: Single-file portable (~593 KB)
-- Just copy `Tacita-<version>-single-fd.exe` anywhere — needs .NET 8 Desktop Runtime
-
-### Option E: Single-file self-contained (~64 MB)
-- Just copy `Tacita-<version>-single-sc.exe` anywhere — no runtime needed
-
-All artifacts are built from the same source, same version.
+Download from the Releases page. The same table is part of every release description.
 
 ## Usage
 
@@ -97,7 +91,7 @@ Settings are stored in `%APPDATA%\Tacita\settings.json`:
   "mode": "toggle",
   "enforceMute": true,
   "playSound": true,
-  "soundStyle": "tone",
+  "soundStyle": "chime",
   "customMuteSound": "",
   "customUnmuteSound": "",
   "startWithWindows": false
@@ -109,7 +103,7 @@ Settings are stored in `%APPDATA%\Tacita\settings.json`:
 * `mode`: `toggle` or `pushToTalk`. Unknown values fall back to `toggle`.
 * `enforceMute`: re-apply mute when another app unmutes the microphone. Tray menu toggles the same value at runtime.
 * `playSound`: play the mute/unmute tone. Also toggled in the settings dialog.
-* `soundStyle`: `tone`, `chirp`, `blip`, `click`, or `custom`. Unknown values fall back to `tone`.
+* `soundStyle`: `chime`, `pop`, `pulse`, `tone`, `click`, or `custom`. Unknown values (including the retired `chirp` and `blip`) fall back to `chime`.
 * `customMuteSound` / `customUnmuteSound`: full paths to `.wav` files (used when `soundStyle` is `custom`).
 * `startWithWindows`: autostart entry in user Run key.
 
@@ -148,14 +142,7 @@ dotnet publish src/Tacita.App/Tacita.App.csproj -c Release -r win-x64 \
 ./build-release.sh
 ```
 
-Outputs in `dist/`:
-| File | Size | Type | Requirements |
-|------|------|------|--------------|
-| `Tacita-<ver>-portable-win-x64.zip` | ~260 KB | Multi-file portable | .NET 8 |
-| `Tacita-<ver>-single-fd.exe` | ~593 KB | **Single-file portable** | .NET 8 |
-| `Tacita-<ver>-single-sc.exe` | ~64 MB | Single-file self-contained | None |
-| `Tacita-Setup-<ver>-fd.exe` | ~458 KB | **Small installer** | .NET 8 |
-| `Tacita-Setup-<ver>-sc.exe` | ~62 MB | Large installer | None |
+Outputs in `dist/`: the five files from the table above plus `RELEASE_NOTES.md` (the same table with measured sizes, ready to paste into a GitHub release).
 
 The build script requires `makensis` (NSIS) for installers. On Linux with Wine:
 ```bash
@@ -164,7 +151,7 @@ sudo apt-get install nsis wine
 
 ## Tests
 
-The state machine and the hotkey parser are platform independent and covered by xUnit tests (66 tests). They run on Linux and Windows:
+The state machine and the hotkey parser are platform independent and covered by xUnit tests (72 tests). They run on Linux and Windows:
 
 ```bash
 dotnet test Tacita.sln -c Release

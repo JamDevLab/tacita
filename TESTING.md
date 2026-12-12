@@ -60,6 +60,17 @@ The audio backend cannot run on Linux, so these checks have to happen on a Windo
 | 42 | Hold and release push to talk while the device is unplugged | No crash, grey icon, log entry |
 | 43 | Register a hotkey that another app owns, try to add it in Settings | Error shown with Windows error code, previous hotkeys stay |
 
+## Settings dialog and sounds (visual checks, Windows only)
+
+Run these once in light mode and once in dark mode (Windows Settings > Personalization > Colors > app mode).
+
+1. Open Settings from the tray menu. All three cards are fully visible, nothing is cut off or overlaps, the title bar matches the theme.
+2. Set the DPI scale to 150 % and open Settings again: text and buttons are not clipped.
+3. Style = *Chime*, click **Play mute**: two notes falling. **Play unmute**: two notes rising. Repeat for *Pop*, *Pulse*, *Soft sweep*, *Click*.
+4. Style = *Custom .wav files...*: the two file rows appear (and the dialog grows). Any other style hides them.
+5. Untick *Play a sound*: style and both play buttons are disabled.
+6. Left click the tray icon: the microphone toggles once, also when clicking twice in a row quickly.
+
 ## What to report
 
 If a check fails, attach the log file (`%APPDATA%\Tacita\tacita.log`) and state which step failed. The log is the fastest way to see whether the write failed, the read failed, or the device was replaced.

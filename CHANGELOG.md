@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this format.
 
+## [Unreleased]
+
+### Added
+- **New sound styles** — chime (new default), pop, pulse; mute always falls, unmute always rises. Synthesised in `Tacita.Core.ToneSynth` (unit tested)
+- **Preview buttons** for both the mute and the unmute sound, also for custom files
+- **Dark mode** — the settings dialog follows the Windows app theme
+- **Release notes with a download table** — `build-release.sh` writes `dist/RELEASE_NOTES.md`
+
+### Changed
+- **Settings dialog redesigned** — cards, flat buttons, table layout instead of pixel positions; custom .wav rows only show for the custom style
+- **New app icon** — large microphone with a mute slash; the icon generator wrote a black square before (colour bug fixed)
+- Sound styles `chirp` and `blip` removed; saved settings fall back to `chime`
+
 ## [0.3.0] - 2026-12-08
 
 ### Added
