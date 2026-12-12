@@ -6,6 +6,8 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-12
+
 ### Neu
 - Weitere Sounds (Glass, Marimba, Walkie) neben Chime, Pop und Pulse (neuer Standard, steht oben). Stumm klingt immer fallend, an immer steigend.
 - Lautstärkeregler für die eingebauten Sounds; die eingebauten Sounds sind außerdem lauter.
@@ -22,7 +24,7 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 - Der kleine Installer (`-fd`) erkennt die .NET-8-Desktop-Runtime jetzt zuverlässig und bietet an, sie herunterzuladen und zu installieren (von Microsoft signiert, eine Windows-Rückfrage). Stille Installationen (`/S`) tun das automatisch. Die alte Prüfung erkannte eine installierte Runtime nie.
 - Einstellungsfenster neu gestaltet: Karten, flache Knöpfe, Tabellenlayout, das mit der DPI skaliert. Die Dateiauswahl für eigene Sounds erscheint nur beim Stil „Custom“.
 - Neues Programmsymbol: ein großes Mikrofon mit Stumm-Strich.
-- Einstellungen: *Save* übernimmt die Änderungen und lässt den Dialog offen, *Close* verlässt ihn. Das Fenster lässt sich minimieren und erscheint in der Taskleiste. *Reset to defaults* steht unten.
+- Einstellungen: *Save* übernimmt die Änderungen und lässt den Dialog offen, *Close* verlässt ihn. Das Fenster lässt sich minimieren und erscheint in der Taskleiste.
 - README gekürzt; Konfiguration und Entwicklung stehen jetzt unter `docs/`.
 - Die Sound-Stile `chirp`, `blip`, `sonar`, `thump`, `tone` und `click` entfallen (zu leise); gespeicherte Einstellungen fallen auf `pulse` zurück.
 
@@ -71,5 +73,6 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 ### Neu
 - Erste Version: globales Tastenkürzel (Standard `Ctrl+Alt+M`), Tray-Symbol mit dem echten Gerätezustand (Mint, Rot, Grau), Linksklick schaltet um, Menü per Rechtsklick, xUnit-Tests.
 
-[Unreleased]: https://github.com/JamDevLab/tacita/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/JamDevLab/tacita/releases/tag/v1.0.0
 [0.3.0]: https://github.com/JamDevLab/tacita/commits/main

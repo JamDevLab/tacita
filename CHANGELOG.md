@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-12
+
 ### Added
 - More sounds (glass, marimba, walkie) next to chime, pop and pulse (new default, first in the list). Mute always falls, unmute always rises.
 - Volume slider for the built-in sounds, and the built-in sounds are louder.
@@ -22,7 +24,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The small installer (`-fd`) now detects the .NET 8 Desktop Runtime reliably and offers to download and install it (Microsoft-signed installer, one Windows permission prompt). Silent installs (`/S`) do it automatically. The old check never recognised an installed runtime.
 - Settings dialog redesigned: cards, flat buttons, table layout that scales with DPI. The custom file pickers only show for the custom sound style.
 - New app icon: a large microphone with a mute slash.
-- Settings: *Save* applies the changes and keeps the dialog open, *Close* leaves it. The window can be minimised and shows in the taskbar. *Reset to defaults* sits at the bottom.
+- Settings: *Save* applies the changes and keeps the dialog open, *Close* leaves it. The window can be minimised and shows in the taskbar.
 - README shortened; configuration and development details moved to `docs/`.
 - Sound styles `chirp`, `blip`, `sonar`, `thump`, `tone` and `click` were removed (too quiet); saved settings fall back to `pulse`.
 
@@ -71,5 +73,6 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ### Added
 - First version: global hotkey (default `Ctrl+Alt+M`), tray icon with the real device state (mint, red, grey), left click toggles, menu on right click, xUnit tests.
 
-[Unreleased]: https://github.com/JamDevLab/tacita/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/JamDevLab/tacita/releases/tag/v1.0.0
 [0.3.0]: https://github.com/JamDevLab/tacita/commits/main

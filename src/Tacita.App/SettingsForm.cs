@@ -337,7 +337,7 @@ internal sealed class SettingsForm : Form
         root.Controls.Add(behaviourCard);
         root.Controls.Add(soundCard);
 
-        // Footer: Reset and Save/Close on one row, the one-line about text below.
+        // Footer: the one-line about text on the left, Save / Close on the right.
         var footer = new TableLayoutPanel
         {
             AutoSize = true,
@@ -348,10 +348,6 @@ internal sealed class SettingsForm : Form
         };
         footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        var reset = NewLink("Reset to defaults");
-        // Only fills in the form; nothing changes until Save, and Close throws it away.
-        reset.LinkClicked += (_, _) => ResetToDefaults();
-        footer.Controls.Add(reset, 0, 0);
         footer.Controls.Add(buttons, 1, 0);
 
         var appLink = NewLink(AppInfo.Name);
@@ -371,10 +367,10 @@ internal sealed class SettingsForm : Form
             Margin = new Padding(0),
             BackColor = _theme.Background,
         };
+        about.Anchor = AnchorStyles.Left;
         about.Controls.Add(appLink);
         about.Controls.Add(rest);
-        footer.Controls.Add(about, 0, 1);
-        footer.SetColumnSpan(about, 2);
+        footer.Controls.Add(about, 0, 0);
         root.Controls.Add(footer);
         Controls.Add(root);
 
@@ -513,35 +509,6 @@ internal sealed class SettingsForm : Form
         LinkBehavior = LinkBehavior.HoverUnderline,
         BackColor = _theme.Background,
     };
-
-    private void ResetToDefaults()
-    {
-        var defaults = new Settings();
-        _hotkeysList.Items.Clear();
-        foreach (var hotkey in defaults.Hotkeys)
-        {
-            _hotkeysList.Items.Add(hotkey);
-        }
-
-        _capturedHotkey = "";
-        _deviceBox.SelectedIndex = 0;
-        _modeBox.SelectedIndex = 0;
-        _startBox.SelectedIndex = 0;
-        _enforceBox.Checked = defaults.EnforceMute;
-        _overlayBox.Checked = defaults.ShowOverlay;
-        _overlayX = defaults.OverlayX;
-        _overlayY = defaults.OverlayY;
-        _overlayPositionBox.SelectedIndex = Array.FindIndex(MuteOverlay.Positions, p => p.Id == defaults.OverlayPosition);
-        _startupBox.Checked = false;
-        _soundBox.Checked = defaults.PlaySound;
-        _soundStyleBox.SelectedIndex = Array.FindIndex(FeedbackTone.Styles, p => p.Id == defaults.SoundStyle);
-        _volumeBar.Value = defaults.SoundVolume;
-        _muteSoundPath.Text = defaults.CustomMuteSound;
-        _unmuteSoundPath.Text = defaults.CustomUnmuteSound;
-        UpdateHotkeyButtons();
-        UpdateModeHint();
-        UpdateSoundControls();
-    }
 
     private void UpdateHotkeyButtons()
     {

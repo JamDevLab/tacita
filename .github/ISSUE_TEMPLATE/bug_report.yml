@@ -32,7 +32,7 @@ body:
     attributes:
       label: App-Version
       description: "Tray menu > About Tacita... shows the version."
-      placeholder: z. B. 0.3.0
+      placeholder: z. B. 1.0.0
     validations:
       required: true
   - type: input
