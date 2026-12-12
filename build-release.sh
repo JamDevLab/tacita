@@ -131,6 +131,35 @@ fi
 rm -rf "${REPO_ROOT}/publish-sc"
 rm -rf "${REPO_ROOT}/publish-fd"
 
+# Release notes with the download table. Sizes are measured, so they never go stale.
+size_of() {
+    local bytes
+    bytes=$(stat -c%s "${REPO_ROOT}/dist/$1")
+    if [ "${bytes}" -ge 1048576 ]; then
+        awk -v b="${bytes}" 'BEGIN { printf "%.0f MB", b / 1048576 }'
+    else
+        awk -v b="${bytes}" 'BEGIN { printf "%.0f KB", b / 1024 }'
+    fi
+}
+
+cat > "${REPO_ROOT}/dist/RELEASE_NOTES.md" <<NOTES
+## Which file do I download?
+
+Not sure? Take **Tacita-Setup-${VERSION}-sc.exe**. It installs everything it needs and works on any Windows 10/11 PC.
+
+| File | Size | Type | Needs .NET 8 Desktop Runtime? | Pick it if |
+|------|------|------|-------------------------------|------------|
+| \`Tacita-Setup-${VERSION}-sc.exe\` | $(size_of "Tacita-Setup-${VERSION}-sc.exe") | Installer | No | You want it to just work (**recommended**) |
+| \`Tacita-Setup-${VERSION}-fd.exe\` | $(size_of "Tacita-Setup-${VERSION}-fd.exe") | Small installer | Yes, the installer tells you if it is missing | You already have .NET 8 or want the smallest download |
+| \`Tacita-${VERSION}-single-sc.exe\` | $(size_of "Tacita-${VERSION}-single-sc.exe") | Single file, no install | No | You want one portable file, for example on a USB stick |
+| \`Tacita-${VERSION}-single-fd.exe\` | $(size_of "Tacita-${VERSION}-single-fd.exe") | Single file, no install | Yes | Portable and small, and .NET 8 is installed |
+| \`Tacita-${VERSION}-portable-win-x64.zip\` | $(size_of "Tacita-${VERSION}-portable-win-x64.zip") | Zip, extract and run | Yes | You prefer a folder over a single file |
+
+**fd** = framework-dependent (small, needs the .NET 8 Desktop Runtime). **sc** = self-contained (bigger, brings its own runtime).
+All files contain the same program and version. Installers add a Start menu entry and an uninstaller; the portable files leave nothing behind except the settings in \`%APPDATA%\\Tacita\`.
+NOTES
+echo "Release notes:      dist/RELEASE_NOTES.md"
+
 echo ""
 echo "=== Build complete ==="
 echo "Portable:           dist/Tacita-${VERSION}-portable-win-x64.zip"
