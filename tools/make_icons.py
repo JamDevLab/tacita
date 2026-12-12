@@ -176,9 +176,13 @@ def write_png(path, size, rgba):
 
 
 def write_ico(path, frames):
-    """frames: list of (size, straight RGBA). 32-bit BMP frames for maximum compatibility."""
+    """frames: list of (size, straight RGBA). 32-bit BMP frames, except a PNG frame at 256 px."""
     images = []
     for size, rgba in frames:
+        if size >= 256:
+            # PNG-compressed 256 px frame (supported since Windows Vista): 6 KB instead of 270 KB.
+            images.append((size, png_bytes(size, rgba)))
+            continue
         header = struct.pack(
             "<IiiHHIIiiII", 40, size, size * 2, 1, 32, 0, size * size * 4, 0, 0, 0, 0
         )
