@@ -16,8 +16,8 @@ internal sealed class RemoteForm : Form
     private readonly CheckBox _enabled;
     private readonly CheckBox _lan;
     private readonly CheckBox _unmute;
-    private readonly TextBox _port;
-    private readonly TextBox _token;
+    private readonly FlatField _port;
+    private readonly FlatField _token;
     private readonly Label _error;
 
     public RemoteForm(RemoteSettings current)
@@ -36,10 +36,7 @@ internal sealed class RemoteForm : Form
         ForeColor = _theme.Text;
         Icon = TrayIcons.App;
 
-        using (var probe = new TextBox { Font = Font, BorderStyle = BorderStyle.FixedSingle })
-        {
-            _controlHeight = probe.Height;
-        }
+        _controlHeight = TextRenderer.MeasureText("Ag", Font).Height + 12;
 
         var card = new RoundedCard(_theme)
         {
@@ -207,12 +204,8 @@ internal sealed class RemoteForm : Form
         Margin = new Padding(22, 0, 0, 2),
     };
 
-    private TextBox Box(string text) => new()
+    private FlatField Box(string text) => new(_theme, _controlHeight, text)
     {
-        Text = text,
-        BorderStyle = BorderStyle.FixedSingle,
-        BackColor = _theme.Input,
-        ForeColor = _theme.Text,
         Margin = new Padding(0, 3, 0, 3),
     };
 

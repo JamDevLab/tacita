@@ -20,30 +20,30 @@ internal sealed class SettingsForm : Form
     private readonly int _controlHeight;
     private readonly List<Control> _cards = new();
     private readonly ListBox _hotkeysList;
-    private readonly TextBox _hotkeyInput;
+    private readonly FlatField _hotkeyInput;
     private readonly Label _hotkeyHint;
     private readonly FlatButton _addHotkeyButton;
     private readonly FlatButton _removeHotkeyButton;
-    private readonly ComboBox _modeBox;
+    private readonly FlatCombo _modeBox;
     private readonly Label _modeHint;
-    private readonly ComboBox _startBox;
+    private readonly FlatCombo _startBox;
     private readonly CheckBox _enforceBox;
     private readonly CheckBox _soundBox;
-    private readonly ComboBox _soundStyleBox;
-    private readonly TrackBar _volumeBar;
+    private readonly FlatCombo _soundStyleBox;
+    private readonly FlatSlider _volumeBar;
     private readonly FlatButton _saveButton;
     private readonly System.Windows.Forms.Timer _saveTimer = new() { Interval = 1500 };
     private readonly FlatButton _previewMuteButton;
     private readonly FlatButton _previewUnmuteButton;
-    private readonly ComboBox _deviceBox;
+    private readonly FlatCombo _deviceBox;
     private readonly FlatButton _browseMuteSound;
     private readonly FlatButton _browseUnmuteSound;
-    private readonly TextBox _muteSoundPath;
-    private readonly TextBox _unmuteSoundPath;
+    private readonly FlatField _muteSoundPath;
+    private readonly FlatField _unmuteSoundPath;
     private readonly Control[] _customRows;
     private readonly CheckBox _overlayBox;
-    private readonly ComboBox _overlayPositionBox;
-    private readonly ComboBox _overlayAnchorBox;
+    private readonly FlatCombo _overlayPositionBox;
+    private readonly FlatCombo _overlayAnchorBox;
     private readonly FlatButton _placeOverlayButton;
     private double _overlayX;
     private double _overlayY;
@@ -93,10 +93,7 @@ internal sealed class SettingsForm : Form
         Icon = TrayIcons.App;
 
         // Buttons take the exact height of a combo box in this font, so a row never looks uneven.
-        using (var probe = new ComboBox { Font = Font, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat })
-        {
-            _controlHeight = probe.Height;
-        }
+        _controlHeight = TextRenderer.MeasureText("Ag", Font).Height + 12;
 
         var root = new TableLayoutPanel
         {
@@ -131,14 +128,11 @@ internal sealed class SettingsForm : Form
         _removeHotkeyButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _removeHotkeyButton.Click += (_, _) => RemoveHotkey();
 
-        _hotkeyInput = new TextBox
+        _hotkeyInput = new FlatField(_theme, _controlHeight, CapturePlaceholder)
         {
             Dock = DockStyle.Fill,
             ReadOnly = true,
-            BorderStyle = BorderStyle.FixedSingle,
-            BackColor = _theme.Input,
             ForeColor = _theme.Subtle,
-            Text = CapturePlaceholder,
             Margin = new Padding(0, 3, 8, 3),
         };
         _hotkeyInput.KeyDown += OnHotkeyKeyDown;
@@ -292,17 +286,9 @@ internal sealed class SettingsForm : Form
         }
         _soundStyleBox.SelectedIndexChanged += (_, _) => UpdateSoundControls();
 
-        _volumeBar = new TrackBar
+        _volumeBar = new FlatSlider(_theme, _controlHeight, soundVolume)
         {
-            Minimum = 0,
-            Maximum = 100,
-            TickFrequency = 25,
-            SmallChange = 5,
-            LargeChange = 20,
-            Value = Math.Clamp(soundVolume, 0, 100),
-            AutoSize = false,
-            Height = 32,
-            BackColor = _theme.Card,
+            Margin = new Padding(0, 3, 0, 3),
         };
         _preview.Volume = _volumeBar.Value;
         _volumeBar.ValueChanged += (_, _) => _preview.Volume = _volumeBar.Value;
@@ -617,7 +603,7 @@ internal sealed class SettingsForm : Form
         _saveTimer.Start();
     }
 
-    private void BrowseSoundFile(TextBox textBox, string type)
+    private void BrowseSoundFile(FlatField textBox, string type)
     {
         using var dialog = new OpenFileDialog
         {
@@ -710,11 +696,6 @@ internal sealed class SettingsForm : Form
             var on = 1;
             // 20 = DWMWA_USE_IMMERSIVE_DARK_MODE (Windows 10 20H1 and later).
             Win32.DwmSetWindowAttribute(Handle, 20, ref on, sizeof(int));
-            foreach (var combo in new[] { _deviceBox, _modeBox, _startBox, _soundStyleBox, _overlayPositionBox, _overlayAnchorBox })
-            {
-                Win32.SetWindowTheme(combo.Handle, "DarkMode_CFD", null);
-            }
-
             Win32.SetWindowTheme(_hotkeysList.Handle, "DarkMode_Explorer", null);
         }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
@@ -797,22 +778,14 @@ internal sealed class SettingsForm : Form
         Margin = new Padding(0, 6, 0, 2),
     };
 
-    private ComboBox NewCombo() => new()
+    private FlatCombo NewCombo() => new(_theme, _controlHeight)
     {
-        DropDownStyle = ComboBoxStyle.DropDownList,
-        FlatStyle = FlatStyle.Flat,
-        BackColor = _theme.Input,
-        ForeColor = _theme.Text,
         Margin = new Padding(0, 3, 0, 3),
     };
 
-    private TextBox NewPathBox(string text) => new()
+    private FlatField NewPathBox(string text) => new(_theme, _controlHeight, text)
     {
-        Text = text,
         ReadOnly = true,
-        BorderStyle = BorderStyle.FixedSingle,
-        BackColor = _theme.Input,
-        ForeColor = _theme.Text,
         Margin = new Padding(0, 3, 8, 3),
     };
 
