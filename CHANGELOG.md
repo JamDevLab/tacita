@@ -1,0 +1,74 @@
+# Changelog
+
+All notable changes to this project will be documented in this format.
+
+## [0.3.0] - 2026-12-08
+
+### Added
+- **Multiple hotkeys** — configure any number of hotkeys in Settings (add/remove), all trigger the same action
+- **Microphone device selection** — dropdown in Settings lists all active capture devices; follows Windows default
+- **Custom .wav sounds** — browse for mute/unmute sound files; falls back to built-in styles if missing
+- **Push-to-talk toggle in tray menu** — immediate mode switch without opening Settings
+- **Two installer variants**:
+  - Framework-dependent (`-fd.exe`, ~458 KB) — needs .NET 8 Desktop Runtime
+  - Self-contained (`-sc.exe`, ~62 MB) — bundles .NET 8
+- **Framework-dependent single-file portable** (`single-fd.exe`, ~593 KB)
+- **NSIS installer checks for .NET 8** — shows clickable download link if missing
+- **Custom application icon** — generated from SDF, embedded in all executables
+
+### Changed
+- **License** — changed from AGPL-3.0 to Apache-2.0
+- **Settings format** — `hotkey` string replaced by `hotkeys` array
+- **Settings dialog** — increased height to 580px, fixed layout overlap
+- **Hotkey capture** — stores captured key internally, fixes "Add" button losing input on focus leave
+- **Build script** — produces 5 artifacts in single run (`build-release.sh`)
+
+### Fixed
+- Hotkey "Add" button now works (was reading placeholder text after focus leave)
+- Remove button now works with single hotkey (validation on OK instead)
+- Numpad `/` (`NumpadDivide`) accepted as standalone hotkey
+- Ctrl+Alt+M and other combinations can be removed
+- Installer size dramatically reduced for framework-dependent variant
+
+## [0.2.0] - 2024-xx-xx
+
+### Added
+- Push-to-talk mode (hold key to open mic)
+- Optional sound feedback (tone, chirp, blip, click)
+- Enforce mute (re-applies mute when another app unmutes)
+- Device switch survival (reapplies intent to new default device)
+- Single instance IPC (second exe toggles first)
+- Settings persisted to `%APPDATA%\Tacita\settings.json`
+- Log rotation (512 KB) at `%APPDATA%\Tacita\tacita.log`
+
+### Changed
+- Hotkey registration uses `RegisterHotKey` (no low-level hook)
+- Tray icons drawn at runtime (no external icon files)
+- Microphone opened on exit (never left silently muted)
+
+## [0.1.0] - 2024-xx-xx
+
+### Added
+- Initial release
+- Global hotkey toggle (default Ctrl+Alt+M)
+- Tray icon with real device state (mint/red/grey)
+- Left-click tray toggles, right-click opens menu
+- Basic settings dialog
+- xUnit test suite (66 tests)
+
+---
+
+## Versioning
+
+This project uses [Semantic Versioning](https://semver.org/).
+
+- `MAJOR` for breaking changes to settings format or public APIs
+- `MINOR` for new features, backward-compatible
+- `PATCH` for bug fixes
+
+## Release process
+
+1. Update version in `src/Tacita.App/Tacita.App.csproj` and `installer/tacita.nsi`
+2. Run `./build-release.sh` (Linux with Wine + NSIS)
+3. Verify all 5 artifacts in `dist/`
+4. Create GitHub release with all artifacts attached

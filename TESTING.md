@@ -4,7 +4,7 @@ The audio backend cannot run on Linux, so these checks have to happen on a Windo
 
 ## Setup
 
-1. Publish or copy `Tacita.exe` to a folder.
+1. Install via one of the installers, or copy `Tacita.exe` to a folder.
 2. Start it. The process must not show a window, only a tray icon.
 
 ## Checks
@@ -26,28 +26,52 @@ The audio backend cannot run on Linux, so these checks have to happen on a Windo
 | 13 | Occupy `Ctrl+Alt+M` in another app, then start Tacita | Balloon tip explains the conflict, tray toggling still works |
 | 14 | Open `%APPDATA%\Tacita\tacita.log` | Start, hotkey, device and mute events are listed with timestamps |
 | 15 | Settings > click the hotkey box, press `NumpadAdd` | Field shows `NumpadAdd`, no restart needed, key works immediately |
-| 16 | Try to capture a lone `A` in the settings box | Rejected with an explanation, old hotkey stays |
-| 17 | Settings > enable sound, mute and unmute | Falling tone on mute, rising tone on unmute |
-| 18 | Settings > choose a hotkey that another app owns | Warning appears, the previous hotkey stays active |
-| 19 | Look at `Tacita.exe` in Explorer, and at the title bar of the settings dialog | Own Tacita icon, not the generic .NET icon |
-| 20 | Settings > Sound: select each style and press **Preview** | Four distinct sounds, all audible |
-| 21 | Settings > Mode: *Push to talk*, OK | Microphone mutes immediately, no restart needed |
-| 22 | Hold the push-to-talk key | Microphone opens, icon turns mint, rising sound |
-| 23 | Release the key | Microphone mutes again, icon turns red, falling sound |
-| 24 | Hold the key for 30 seconds, then release | Still mutes; no stuck-open microphone |
-| 25 | In push to talk, left click the tray icon | Manual toggle wins; the next hold/release still works |
-| 26 | Switch back to toggle mode | One press toggles again |
+| 16 | Settings > click the hotkey box, press numpad `/` (divide) | Field shows `NumpadDivide`, no restart needed, key works immediately |
+| 17 | Try to capture a lone `A` in the settings box | Rejected with an explanation, old hotkey stays |
+| 18 | Settings > add a second hotkey (e.g., `F13`) | Both hotkeys appear in list, both toggle the microphone |
+| 19 | Settings > remove the first hotkey | Second hotkey remains, still works |
+| 20 | Settings > remove all hotkeys, click OK | Dialog refuses to close, shows "At least one hotkey is required" |
+| 21 | Settings > enable sound, mute and unmute | Falling tone on mute, rising tone on unmute |
+| 22 | Settings > choose a hotkey that another app owns | Warning appears with Windows error code, the previous hotkey stays active |
+| 23 | Look at `Tacita.exe` in Explorer, and at the title bar of the settings dialog | Own Tacita icon, not the generic .NET icon |
+| 24 | Settings > Sound: select each style and press **Preview** | Four distinct sounds, all audible |
+| 25 | Settings > Mode: *Push to talk*, OK | Microphone mutes immediately, no restart needed |
+| 26 | Hold the push-to-talk key | Microphone opens, icon turns mint, rising sound |
+| 27 | Release the key | Microphone mutes again, icon turns red, falling sound |
+| 28 | Hold the key for 30 seconds, then release | Still mutes; no stuck-open microphone |
+| 29 | In push to talk, left click the tray icon | Manual toggle wins; the next hold/release still works |
+| 30 | Switch back to toggle mode | One press toggles again |
+| 31 | Settings > Microphone dropdown: select a specific device | That device is controlled; tooltip shows its name |
+| 32 | Change default input device in Windows Settings | Tacita follows and reapplies mute state to the new device |
+| 33 | Settings > Sound Style: *Custom .wav files...*, browse mute/unmute `.wav` | Custom sounds play on mute/unmute; built-in styles ignored |
+| 34 | Settings > Sound Style: *Custom .wav files...*, leave one file empty | Falls back to built-in for the missing sound |
+| 35 | Tray menu > "Push to talk" checkbox | Toggles mode immediately, hotkey behavior switches |
+| 36 | Tray menu > "Enforce mute" checkbox | Toggles enforcement immediately |
+| 37 | Tray menu > "Start with Windows" checkbox | Creates/removes Run key entry |
+| 38 | Open log from tray menu | Opens `%APPDATA%\Tacita\tacita.log` in default editor |
 
 ## Failure cases
 
 | # | Action | Expected |
 | --- | --- | --- |
-| 27 | Disable the microphone in Windows Settings | Tray turns grey, log explains the read failure, no crash |
-| 28 | Disable and re-enable the device | Tacita reconnects without a restart |
-| 29 | Close Tacita while the log folder is read-only | No crash; the app keeps running |
-| 30 | Hold and release push to talk while the device is unplugged | No crash, grey icon, log entry |
+| 39 | Disable the microphone in Windows Settings | Tray turns grey, log explains the read failure, no crash |
+| 40 | Disable and re-enable the device | Tacita reconnects without a restart |
+| 41 | Close Tacita while the log folder is read-only | No crash; the app keeps running |
+| 42 | Hold and release push to talk while the device is unplugged | No crash, grey icon, log entry |
+| 43 | Register a hotkey that another app owns, try to add it in Settings | Error shown with Windows error code, previous hotkeys stay |
 
 ## What to report
 
-If a check fails, attach the log file and state which step failed. The log is the fastest way
-to see whether the write failed, the read failed, or the device was replaced.
+If a check fails, attach the log file (`%APPDATA%\Tacita\tacita.log`) and state which step failed. The log is the fastest way to see whether the write failed, the read failed, or the device was replaced.
+
+## For AI agents: regression test focus
+
+When modifying code, prioritize testing:
+
+1. **Hotkey registration** — `HotkeyWindow.TryRegister` returns detailed error on failure; multiple hotkeys all fire the same action.
+2. **Mode switching** — toggle ↔ push-to-talk changes `HotkeyWindow.TrackRelease` and `MuteCoordinator` state immediately.
+3. **Device selection** — `EndpointAudio.SetPreferredDevice` with empty string = system default; device ID persisted in settings.
+4. **Enforce mute** — throttled re-application; never fights a deliberate app mute (check `MuteCoordinatorOptions.EnforceMute`).
+5. **Sound feedback** — only on real state change (`MuteCoordinator.Changed` + `TrackRelease`); never at startup or on volume change.
+6. **Single instance IPC** — second `Tacita.exe` process sends toggle to first instance via named pipe.
+7. **Cleanup on exit** — microphone opened, hotkeys unregistered, COM objects released, log flushed.
