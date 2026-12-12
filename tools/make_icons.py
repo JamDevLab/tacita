@@ -6,7 +6,7 @@ written as multi-size PNG previews plus assets/tacita.ico (32-bit BMP frames, wh
 both the .NET SDK and the Windows shell accept).
 
 Usage (from the repository root):
-    python3 tools/make_icons.py          # build the default variant
+    python3 tools/make_icons.py          # build the default variant (d)
     python3 tools/make_icons.py b        # build another candidate as the real icon
 
 The candidates stay in assets/candidates; assets/preview.html shows all of them at
@@ -28,11 +28,15 @@ INK = (13, 23, 20)
 MINT = (61, 220, 151)
 WHITE = (255, 255, 255)
 
-# name -> (tile colour, glyph colour, glyph)
-CANDIDATE_COLORS = {
-    "a": (INK, MINT),
-    "b": (MINT, WHITE),
-    "c": (INK, MINT),
+CORAL = (255, 90, 95)
+
+# name -> (tile colour, [(layer colour, mask key), ...])
+VARIANTS = {
+    "a": (INK, [(MINT, "mic")]),
+    "b": (MINT, [(WHITE, "mic")]),
+    "c": (INK, [(MINT, "pause")]),
+    # d: large mic with a coral "silenced" slash, cut out of the mic by an ink gap
+    "d": (INK, [(MINT, "mic_big"), (INK, "slash_gap"), (CORAL, "slash")]),
 }
 
 PREVIEW_SIZES = [16, 32, 48, 128, 256]
@@ -93,23 +97,22 @@ def mask_from(fn):
     return mask
 
 
-def compose(tile_color, glyph_color, tile_mask, glyph_mask):
-    """Premultiplied RGBA, so downscaling cannot bleed dark fringes into the edges."""
+def compose(tile_color, tile_mask, layers):
+    """Premultiplied RGBA. layers = [(colour, mask), ...] painted over the tile, clipped to it."""
     out = bytearray(MASTER * MASTER * 4)
-    tr, tg, tb = tile_color
-    gr, gg, gb = glyph_color
     for index in range(MASTER * MASTER):
         tile = tile_mask[index] / 255.0
-        glyph = glyph_mask[index] / 255.0
-        alpha = glyph + tile * (1.0 - glyph)
-        red = (gr * glyph + tr * tile * (1.0 - glyph)) / 255.0
-        green = (gg * glyph + tg * tile * (1.0 - glyph)) / 255.0
-        blue = (gb * glyph + tb * tile * (1.0 - glyph)) / 255.0
+        red, green, blue = (c * tile for c in tile_color)
+        for color, mask in layers:
+            cover = mask[index] / 255.0 * tile
+            red = color[0] * cover + red * (1.0 - cover)
+            green = color[1] * cover + green * (1.0 - cover)
+            blue = color[2] * cover + blue * (1.0 - cover)
         offset = index * 4
-        out[offset] = int(red * alpha * 255.0 + 0.5)
-        out[offset + 1] = int(green * alpha * 255.0 + 0.5)
-        out[offset + 2] = int(blue * alpha * 255.0 + 0.5)
-        out[offset + 3] = int(alpha * 255.0 + 0.5)
+        out[offset] = int(red + 0.5)
+        out[offset + 1] = int(green + 0.5)
+        out[offset + 2] = int(blue + 0.5)
+        out[offset + 3] = int(tile * 255.0 + 0.5)
     return out
 
 
@@ -141,9 +144,9 @@ def downscale(premultiplied, size):
 
             offset = (dy * size + dx) * 4
             if total > 0.0 and alpha > 0.0:
-                out[offset] = min(255, int(red / alpha + 0.5))
-                out[offset + 1] = min(255, int(green / alpha + 0.5))
-                out[offset + 2] = min(255, int(blue / alpha + 0.5))
+                out[offset] = min(255, int(red * 255.0 / alpha + 0.5))
+                out[offset + 1] = min(255, int(green * 255.0 / alpha + 0.5))
+                out[offset + 2] = min(255, int(blue * 255.0 / alpha + 0.5))
                 out[offset + 3] = min(255, int(alpha / total + 0.5))
     return out
 
@@ -253,37 +256,48 @@ Rebuild the real icon with <code>python3 tools/make_icons.py &lt;variant&gt;</co
 
 def build_masks():
     tile = mask_from(lambda x, y: sd_round_rect(x, y, 512, 512, 448, 448, 224))
-    mic = mask_from(
-        lambda x, y: min(
-            sd_round_rect(x, y, 512, 408, 100, 152, 100),
-            sd_polyline(x, y, arc_points(512, 464, 200, 20, 160), 18),
-            sd_segment(x, y, 512, 656, 512, 736) - 18,
-            sd_segment(x, y, 424, 760, 600, 760) - 18,
-        )
-    )
-    pause = mask_from(
-        lambda x, y: min(
-            sd_round_rect(x, y, 400, 512, 48, 208, 48),
-            sd_round_rect(x, y, 624, 512, 48, 208, 48),
-        )
-    )
-    return tile, {"a": mic, "b": mic, "c": pause}
+    masks = {
+        "mic": mask_from(
+            lambda x, y: min(
+                sd_round_rect(x, y, 512, 408, 100, 152, 100),
+                sd_polyline(x, y, arc_points(512, 464, 200, 20, 160), 18),
+                sd_segment(x, y, 512, 656, 512, 736) - 18,
+                sd_segment(x, y, 424, 760, 600, 760) - 18,
+            )
+        ),
+        "pause": mask_from(
+            lambda x, y: min(
+                sd_round_rect(x, y, 400, 512, 48, 208, 48),
+                sd_round_rect(x, y, 624, 512, 48, 208, 48),
+            )
+        ),
+        "mic_big": mask_from(
+            lambda x, y: min(
+                sd_round_rect(x, y, 512, 400, 120, 190, 120),
+                sd_polyline(x, y, arc_points(512, 470, 230, 20, 160), 28),
+                sd_segment(x, y, 512, 700, 512, 780) - 28,
+                sd_segment(x, y, 400, 790, 624, 790) - 28,
+            )
+        ),
+        "slash": mask_from(lambda x, y: sd_segment(x, y, 270, 250, 760, 800) - 34),
+        "slash_gap": mask_from(lambda x, y: sd_segment(x, y, 270, 250, 760, 800) - 70),
+    }
+    return tile, masks
 
 
 def build(variant):
-    if variant not in CANDIDATE_COLORS:
-        raise SystemExit(f"unknown variant '{variant}', choose one of {', '.join(sorted(CANDIDATE_COLORS))}")
+    if variant not in VARIANTS:
+        raise SystemExit(f"unknown variant '{variant}', choose one of {', '.join(sorted(VARIANTS))}")
 
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(os.path.join(OUT, "candidates"), exist_ok=True)
 
-    tile, glyphs = build_masks()
+    tile, masks = build_masks()
     previews = {}
     masters = {}
 
-    for name, glyph in glyphs.items():
-        tile_color, glyph_color = CANDIDATE_COLORS[name]
-        master = compose(tile_color, glyph_color, tile, glyph)
+    for name, (tile_color, layers) in VARIANTS.items():
+        master = compose(tile_color, tile, [(color, masks[key]) for color, key in layers])
         masters[name] = master
         sizes = {size: downscale(master, size) for size in PREVIEW_SIZES}
         previews[name] = sizes
@@ -300,4 +314,4 @@ def build(variant):
 
 
 if __name__ == "__main__":
-    build(sys.argv[1] if len(sys.argv) > 1 else "a")
+    build(sys.argv[1] if len(sys.argv) > 1 else "d")
