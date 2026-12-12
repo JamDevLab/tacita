@@ -1,0 +1,141 @@
+#!/bin/bash
+# Build script for Tacita - creates both installer and portable releases
+# Run from repo root: ./build-release.sh
+
+set -euo pipefail
+
+VERSION="0.3.0"
+DOTNET="/home/wsl/workspace/tacita/.tools/dotnet/dotnet"
+REPO_ROOT="/home/wsl/workspace/tacita"
+
+echo "=== Building Tacita v${VERSION} ==="
+
+# Clean previous builds
+echo "Cleaning..."
+rm -rf "${REPO_ROOT}/publish"
+rm -rf "${REPO_ROOT}/dist"
+mkdir -p "${REPO_ROOT}/dist"
+
+# Build framework-dependent (portable) for Windows
+echo "Building framework-dependent (portable)..."
+"${DOTNET}" publish "${REPO_ROOT}/src/Tacita.App/Tacita.App.csproj" \
+    -c Release \
+    -o "${REPO_ROOT}/publish" \
+    --self-contained false \
+    -r win-x64 \
+    /p:Version="${VERSION}" \
+    /p:PublishTrimmed=false \
+    /p:DebugType=None \
+    /p:DebugSymbols=false
+
+# Create portable zip
+echo "Creating portable zip..."
+cd "${REPO_ROOT}/publish"
+zip -r "../dist/Tacita-${VERSION}-portable-win-x64.zip" . -x "*.pdb"
+cd "${REPO_ROOT}"
+
+# Framework-dependent single file (~1.3 MB, needs .NET 8 Desktop Runtime)
+echo "Building framework-dependent single file..."
+"${DOTNET}" publish "${REPO_ROOT}/src/Tacita.App/Tacita.App.csproj" \
+    -c Release \
+    -o "${REPO_ROOT}/publish-single" \
+    --self-contained false \
+    -r win-x64 \
+    -p:PublishSingleFile=true \
+    /p:Version="${VERSION}" \
+    /p:PublishTrimmed=false \
+    /p:DebugType=None \
+    /p:DebugSymbols=false
+cp "${REPO_ROOT}/publish-single/Tacita.exe" "${REPO_ROOT}/dist/Tacita-${VERSION}-single-fd.exe"
+rm -rf "${REPO_ROOT}/publish-single"
+
+# Self-contained single file (~66 MB, no runtime needed)
+echo "Building self-contained single file..."
+"${DOTNET}" publish "${REPO_ROOT}/src/Tacita.App/Tacita.App.csproj" \
+    -c Release \
+    -o "${REPO_ROOT}/publish-single-sc" \
+    --self-contained true \
+    -r win-x64 \
+    -p:PublishSingleFile=true \
+    -p:IncludeNativeLibrariesForSelfExtract=true \
+    -p:EnableCompressionInSingleFile=true \
+    /p:Version="${VERSION}" \
+    /p:PublishTrimmed=false \
+    /p:DebugType=None \
+    /p:DebugSymbols=false
+cp "${REPO_ROOT}/publish-single-sc/Tacita.exe" "${REPO_ROOT}/dist/Tacita-${VERSION}-single-sc.exe"
+rm -rf "${REPO_ROOT}/publish-single-sc"
+
+# Build self-contained for installer
+echo "Building self-contained for installer..."
+"${DOTNET}" publish "${REPO_ROOT}/src/Tacita.App/Tacita.App.csproj" \
+    -c Release \
+    -o "${REPO_ROOT}/publish-sc" \
+    --self-contained true \
+    -r win-x64 \
+    /p:Version="${VERSION}" \
+    /p:PublishTrimmed=false \
+    /p:DebugType=None \
+    /p:DebugSymbols=false
+
+# Copy self-contained files to publish for installer
+echo "Preparing installer files..."
+rm -rf "${REPO_ROOT}/publish"
+mkdir -p "${REPO_ROOT}/publish"
+cp -r "${REPO_ROOT}/publish-sc/"* "${REPO_ROOT}/publish/"
+
+# Copy LICENSE
+cp "${REPO_ROOT}/LICENSE" "${REPO_ROOT}/publish/"
+
+# Build NSIS installer (self-contained, ~62 MB)
+echo "Building NSIS installer (self-contained)..."
+if command -v makensis &> /dev/null; then
+    (cd "${REPO_ROOT}/installer" && makensis tacita.nsi)
+elif command -v wine &> /dev/null && [ -f "/mnt/c/Program Files (x86)/NSIS/makensis.exe" ]; then
+    (cd "${REPO_ROOT}/installer" && wine "/mnt/c/Program Files (x86)/NSIS/makensis.exe" tacita.nsi)
+else
+    echo "WARNING: NSIS not found. Installer not built."
+    echo "To build installer on Windows: makensis installer/tacita.nsi"
+    echo "Or on Linux with wine: wine 'C:\\Program Files (x86)\\NSIS\\makensis.exe' installer/tacita.nsi"
+fi
+
+# Build framework-dependent for installer (~10-15 MB, needs .NET 8)
+echo "Building framework-dependent for installer..."
+"${DOTNET}" publish "${REPO_ROOT}/src/Tacita.App/Tacita.App.csproj" \
+    -c Release \
+    -o "${REPO_ROOT}/publish-fd" \
+    --self-contained false \
+    -r win-x64 \
+    /p:Version="${VERSION}" \
+    /p:PublishTrimmed=false \
+    /p:DebugType=None \
+    /p:DebugSymbols=false
+
+echo "Preparing framework-dependent installer files..."
+rm -rf "${REPO_ROOT}/publish"
+mkdir -p "${REPO_ROOT}/publish"
+cp -r "${REPO_ROOT}/publish-fd/"* "${REPO_ROOT}/publish/"
+cp "${REPO_ROOT}/LICENSE" "${REPO_ROOT}/publish/"
+
+# Build NSIS installer (framework-dependent)
+echo "Building NSIS installer (framework-dependent)..."
+if command -v makensis &> /dev/null; then
+    (cd "${REPO_ROOT}/installer" && makensis -DAPP_FD=1 tacita.nsi)
+elif command -v wine &> /dev/null && [ -f "/mnt/c/Program Files (x86)/NSIS/makensis.exe" ]; then
+    (cd "${REPO_ROOT}/installer" && wine "/mnt/c/Program Files (x86)/NSIS/makensis.exe" -DAPP_FD=1 tacita.nsi)
+else
+    echo "WARNING: NSIS not found. Framework-dependent installer not built."
+fi
+
+# Cleanup
+rm -rf "${REPO_ROOT}/publish-sc"
+rm -rf "${REPO_ROOT}/publish-fd"
+
+echo ""
+echo "=== Build complete ==="
+echo "Portable:           dist/Tacita-${VERSION}-portable-win-x64.zip"
+echo "Single-file (FD):   dist/Tacita-${VERSION}-single-fd.exe"
+echo "Single-file (SC):   dist/Tacita-${VERSION}-single-sc.exe"
+echo "Installer (FD):     dist/Tacita-Setup-${VERSION}-fd.exe  (needs .NET 8)"
+echo "Installer (SC):     dist/Tacita-Setup-${VERSION}-sc.exe  (self-contained)"
+ls -lh "${REPO_ROOT}/dist/"
