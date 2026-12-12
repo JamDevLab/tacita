@@ -1,0 +1,152 @@
+# CLAUDE.md — Tacita project guide for AI agents
+
+## Project overview
+
+Tacita is a Windows system-wide microphone mute tool. It lives in the tray, toggles the default capture endpoint mute state, and reports the **real** device state (not a cached flag).
+
+**Key principles:**
+- Device is the only truth (read back after every write)
+- React, don't poll (COM callbacks for device/mute changes)
+- Verify writes (log errors instead of displaying success)
+
+## Architecture
+
+```
+src/Tacita.Core/          # Platform-independent logic
+  ├── MuteCoordinator.cs      # Core state machine (toggle, push-to-talk, enforce, read-back)
+  ├── MuteCoordinatorOptions.cs
+  ├── MuteSnapshot.cs / MicState.cs
+  ├── IMicTarget.cs           # IMicTarget, IMicTargetFactory, ITacitaLog seams
+  └── HotkeyBinding.cs        # Parser/validator for hotkey strings
+
+src/Tacita.App/           # Windows-specific tray app
+  ├── TrayContext.cs          # Main coordinator (tray, hotkeys, settings, IPC)
+  ├── EndpointAudio.cs        # NAudio wrapper: IMicTarget impl, device callbacks
+  ├── Settings.cs / SettingsStore.cs  # Settings model + JSON persistence
+  ├── HotkeyWindow.cs         # RegisterHotKey message-only window
+  ├── SettingsForm.cs         # Settings dialog (multi-hotkey, device, sounds)
+  ├── FeedbackTone.cs         # Synthesised + custom .wav playback
+  ├── TrayIcons.cs            # Runtime-drawn tray icons
+  ├── UiDispatcher.cs         # Marshals COM callbacks to the UI thread
+  ├── Autostart.cs, FileLog.cs, SingleInstanceIpc.cs
+  ├── Win32.cs                # P/Invoke signatures
+  └── Program.cs              # Entry point, single-instance IPC
+
+tests/Tacita.Core.Tests/  # 66 xUnit tests (run on Linux & Windows)
+```
+
+## Build & test commands
+
+```bash
+# Build all distributions (Linux + Wine + NSIS)
+./build-release.sh
+
+# Build only
+dotnet build Tacita.sln -c Release
+
+# Test (66 tests, platform-independent)
+dotnet test Tacita.sln -c Release
+
+# Single-file portable (needs .NET 8 on target)
+dotnet publish src/Tacita.App/Tacita.App.csproj -c Release -r win-x64 \
+  --self-contained false -p:PublishSingleFile=true -o publish
+
+# Self-contained single file (no runtime needed)
+dotnet publish src/Tacita.App/Tacita.App.csproj -c Release -r win-x64 \
+  --self-contained true -p:PublishSingleFile=true \
+  -p:IncludeNativeLibrariesForSelfExtract=true \
+  -p:EnableCompressionInSingleFile=true -o publish
+
+# Framework-dependent installer (~458 KB)
+makensis -DAPP_FD=1 installer/tacita.nsi
+
+# Self-contained installer (~62 MB)
+makensis installer/tacita.nsi
+```
+
+## Distribution matrix
+
+| Artifact | Size | Runtime | Installer |
+|----------|------|---------|-----------|
+| `Tacita-<ver>-portable-win-x64.zip` | 260 KB | .NET 8 | No |
+| `Tacita-<ver>-single-fd.exe` | 593 KB | .NET 8 | No |
+| `Tacita-<ver>-single-sc.exe` | 64 MB | None | No |
+| `Tacita-Setup-<ver>-fd.exe` | 458 KB | .NET 8 | Yes |
+| `Tacita-Setup-<ver>-sc.exe` | 62 MB | None | Yes |
+
+## Settings model (`%APPDATA%\Tacita\settings.json`)
+
+```json
+{
+  "hotkeys": ["Ctrl+Alt+M"],
+  "deviceId": "",
+  "mode": "toggle",
+  "enforceMute": true,
+  "playSound": true,
+  "soundStyle": "tone",
+  "customMuteSound": "",
+  "customUnmuteSound": "",
+  "startWithWindows": false
+}
+```
+
+- `hotkeys`: array of strings like `Ctrl+Alt+M`, `NumpadDivide`, `F13`, `Shift+Space`
+- `deviceId`: empty = system default, or Core Audio endpoint ID
+- `mode`: `toggle` or `pushToTalk`
+- `soundStyle`: `tone`, `chirp`, `blip`, `click`, or `custom`
+
+## Hotkey parsing rules
+
+`HotkeyBinding.TryParse` accepts:
+- Modifiers: `Ctrl`, `Alt`, `Shift`, `Win` (case-insensitive)
+- Keys: `A`-`Z`, `0`-`9`, `F1`-`F24`, `Space`, `Tab`, `Insert`, `Home`, `End`, `PageUp`, `PageDown`, `Pause`, `ScrollLock`, `Escape`, `Backspace`, `Enter`, `Delete`, `PrintScreen`, `NumLock`
+- Numpad: `Numpad0`-`Numpad9`, `NumpadAdd`, `NumpadSubtract`, `NumpadMultiply`, `NumpadDivide`, `NumpadDecimal`
+- Media: `VolumeMute`, `VolumeUp`, `VolumeDown`, `MediaNext`, `MediaPrevious`, `MediaStop`, `MediaPlayPause`
+
+Standalone (no modifier) allowed only for: F1-F24, numpad, Pause, ScrollLock, media/volume keys. Letters/numbers/Space require a modifier.
+
+## Testing
+
+Manual tests: see `TESTING.md` (43 checks + failure cases).
+
+Unit tests (run on Linux):
+```bash
+dotnet test tests/Tacita.Core.Tests/Tacita.Core.Tests.csproj -c Release
+```
+
+Focus areas for regression:
+1. Hotkey registration failure → detailed Windows error code
+2. Mode switch (toggle ↔ push-to-talk) → immediate behavior change
+3. Device selection → follows Windows default, reapplies intent
+4. Enforce mute → throttled, never fights deliberate app mute
+5. Sound feedback → only on real state change, never at startup
+6. Single instance IPC → second exe toggles first instance
+7. Cleanup on exit → mic opened, hotkeys unregistered, COM released
+
+## Icons
+
+- `assets/tacita.ico` — embedded in all executables (generated by `tools/make_icons.py`)
+- Tray icons drawn at runtime (mint/red/grey circles with microphone glyph)
+- To regenerate: `python3 tools/make_icons.py a` (or `b`, `c` for candidates)
+
+## Local toolchain
+
+`dotnet` is not on PATH; the repo-local SDK lives in `.tools/dotnet` (gitignored):
+`export DOTNET_ROOT=$PWD/.tools/dotnet PATH=$PWD/.tools/dotnet:$PATH`
+
+## Dependencies
+
+- `NAudio.Wasapi` 2.2.1 (Core Audio wrapper)
+- .NET 8 (Windows Forms, `EnableWindowsTargeting`)
+
+## Common pitfalls
+
+- **Trimming breaks Windows Forms** — do not enable `PublishTrimmed` for this project
+- **RegisterHotKey fails silently** — always check return value + `Marshal.GetLastWin32Error()`
+- **COM callbacks on wrong thread** — `TrayContext` marshals to the UI thread via `UiDispatcher`
+- **Push-to-talk release detection** — polls `GetAsyncKeyState` every 25 ms, not a keyboard hook
+- **Settings dialog height** — must fit all controls (currently 580px client height)
+
+## License
+
+Apache-2.0 (see `LICENSE`). No CLA required.
