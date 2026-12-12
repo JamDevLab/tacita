@@ -20,7 +20,7 @@ internal sealed class Settings
 
     public bool PlaySound { get; set; } = true;
 
-    public string SoundStyle { get; set; } = FeedbackTone.StyleTone;
+    public string SoundStyle { get; set; } = FeedbackTone.DefaultStyle;
 
     /// <summary>Path to custom .wav file for mute sound. Empty = built-in style.</summary>
     public string CustomMuteSound { get; set; } = string.Empty;

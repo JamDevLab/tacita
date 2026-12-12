@@ -1,33 +1,38 @@
 using System.Media;
-using System.Text;
+using Tacita.Core;
 
 namespace Tacita.App;
 
 /// <summary>
-/// Short feedback tones generated at runtime: falling for mute, rising for unmute.
-/// Several styles are available, all synthesised in memory, so no audio files ship
-/// next to the exe and there is nothing to lose or break. Also supports custom .wav files.
+/// Short feedback sounds for mute and unmute. The built-in styles are synthesised in memory
+/// by <see cref="ToneSynth"/>, so no audio files ship next to the exe. Mute always moves down,
+/// unmute always moves up, so the direction tells you the state without looking.
+/// Custom .wav files are supported as well.
 /// </summary>
 internal sealed class FeedbackTone : IDisposable
 {
+    public const string StyleChime = "chime";
+    public const string StylePop = "pop";
+    public const string StylePulse = "pulse";
     public const string StyleTone = "tone";
-    public const string StyleChirp = "chirp";
-    public const string StyleBlip = "blip";
     public const string StyleClick = "click";
     public const string StyleCustom = "custom";
+
+    /// <summary>Used for new installs and for unknown or retired style names (chirp, blip).</summary>
+    public const string DefaultStyle = StyleChime;
 
     /// <summary>Style names in display order, paired with the label used in the UI.</summary>
     public static readonly (string Id, string Label)[] Styles =
     {
-        (StyleTone, "Tone (soft sweep)"),
-        (StyleChirp, "Chirp (short, bright)"),
-        (StyleBlip, "Blip (two notes)"),
+        (StyleChime, "Chime (two soft bell notes)"),
+        (StylePop, "Pop (water drop)"),
+        (StylePulse, "Pulse (three quick notes)"),
+        (StyleTone, "Soft sweep"),
         (StyleClick, "Click (subtle)"),
         (StyleCustom, "Custom .wav files..."),
     };
 
     private readonly Dictionary<string, ToneSet> _cache = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, CustomSoundSet> _customCache = new(StringComparer.OrdinalIgnoreCase);
     private bool _disposed;
 
     public static string Normalize(string? style)
@@ -43,7 +48,7 @@ internal sealed class FeedbackTone : IDisposable
             }
         }
 
-        return StyleTone;
+        return DefaultStyle;
     }
 
     public void PlayMuted(string style, string? customMutePath = null) =>
@@ -61,15 +66,21 @@ internal sealed class FeedbackTone : IDisposable
 
         var normalized = Normalize(style);
 
-        if (normalized == StyleCustom && !string.IsNullOrWhiteSpace(customPath) && File.Exists(customPath))
+        if (normalized == StyleCustom)
         {
-            PlayCustom(customPath);
-            return;
+            if (!string.IsNullOrWhiteSpace(customPath) && File.Exists(customPath))
+            {
+                PlayCustom(customPath);
+                return;
+            }
+
+            // A missing custom file falls back to the default instead of staying silent.
+            normalized = DefaultStyle;
         }
 
-        var set = GetSet(normalized);
         try
         {
+            var set = GetSet(normalized);
             (muted ? set.MutedPlayer : set.UnmutedPlayer).Play();
         }
         catch
@@ -78,7 +89,7 @@ internal sealed class FeedbackTone : IDisposable
         }
     }
 
-    private void PlayCustom(string path)
+    private static void PlayCustom(string path)
     {
         try
         {
@@ -98,85 +109,43 @@ internal sealed class FeedbackTone : IDisposable
             return existing;
         }
 
-        var (mutedSegments, unmutedSegments) = Definition(style);
-        var set = new ToneSet(BuildWave(mutedSegments), BuildWave(unmutedSegments));
+        var (muted, unmuted) = Definition(style);
+        var set = new ToneSet(ToneSynth.BuildWav(muted), ToneSynth.BuildWav(unmuted));
         _cache[style] = set;
         return set;
     }
 
-    private static (ToneSegment[] Muted, ToneSegment[] Unmuted) Definition(string style) => style switch
+    private static (ToneNote[] Muted, ToneNote[] Unmuted) Definition(string style) => style switch
     {
-        StyleChirp => (
-            new[] { Seg(1100, 700, 55, 0.20) },
-            new[] { Seg(700, 1100, 55, 0.20) }),
-        StyleBlip => (
-            new[] { Seg(760, 760, 40, 0.18), Seg(0, 0, 18, 0), Seg(540, 540, 52, 0.18) },
-            new[] { Seg(540, 540, 40, 0.18), Seg(0, 0, 18, 0), Seg(760, 760, 52, 0.18) }),
+        // Two bell-like notes a fourth apart (G5 / D5), the second one rings a bit longer.
+        StyleChime => (
+            new[] { Bell(0, 784), Bell(95, 587.33) },
+            new[] { Bell(0, 587.33), Bell(95, 784) }),
+
+        // One short note that glides, like a drop landing (down) or rising (up).
+        StylePop => (
+            new[] { new ToneNote(0, 520, 260, 90, 0.40, 35, 0.15) },
+            new[] { new ToneNote(0, 300, 760, 90, 0.40, 35, 0.15) }),
+
+        // C major arpeggio: C5 E5 G5 going up for unmute, G5 E5 C5 going down for mute.
+        StylePulse => (
+            new[] { Pluck(0, 783.99), Pluck(60, 659.25), Pluck(120, 523.25) },
+            new[] { Pluck(0, 523.25), Pluck(60, 659.25), Pluck(120, 783.99) }),
+
         StyleClick => (
-            new[] { Seg(340, 260, 32, 0.28) },
-            new[] { Seg(420, 520, 32, 0.28) }),
+            new[] { new ToneNote(0, 340, 260, 32, 0.28, 12) },
+            new[] { new ToneNote(0, 420, 520, 32, 0.28, 12) }),
+
         _ => (
-            new[] { Seg(760, 470, 90, 0.22) },
-            new[] { Seg(470, 760, 90, 0.22) }),
+            new[] { new ToneNote(0, 760, 470, 110, 0.22, 60, 0.1) },
+            new[] { new ToneNote(0, 470, 760, 110, 0.22, 60, 0.1) }),
     };
 
-    private static ToneSegment Seg(double startHz, double endHz, int milliseconds, double amplitude) =>
-        new(startHz, endHz, milliseconds, amplitude);
+    private static ToneNote Bell(double offsetMs, double hz) =>
+        new(offsetMs, hz, hz, 300, 0.30, 75, 0.30, 0.08);
 
-    private static MemoryStream BuildWave(ToneSegment[] segments)
-    {
-        const int sampleRate = 44100;
-
-        var sampleCount = 0;
-        foreach (var segment in segments)
-        {
-            sampleCount += sampleRate * segment.Milliseconds / 1000;
-        }
-
-        var dataSize = sampleCount * sizeof(short);
-        var stream = new MemoryStream(44 + dataSize);
-
-        using (var writer = new BinaryWriter(stream, Encoding.ASCII, leaveOpen: true))
-        {
-            writer.Write("RIFF"u8);
-            writer.Write(36 + dataSize);
-            writer.Write("WAVE"u8);
-            writer.Write("fmt "u8);
-            writer.Write(16);                          // size of the format chunk
-            writer.Write((short)1);                    // PCM
-            writer.Write((short)1);                    // mono
-            writer.Write(sampleRate);
-            writer.Write(sampleRate * sizeof(short));  // byte rate
-            writer.Write((short)sizeof(short));        // block align
-            writer.Write((short)16);                   // bits per sample
-            writer.Write("data"u8);
-            writer.Write(dataSize);
-
-            foreach (var segment in segments)
-            {
-                var count = sampleRate * segment.Milliseconds / 1000;
-                if (count == 0)
-                {
-                    continue;
-                }
-
-                var fadeSamples = Math.Max(1, sampleRate / 250); // 4 ms fade to avoid clicks
-                for (var i = 0; i < count; i++)
-                {
-                    var progress = (double)i / count;
-                    var frequency = segment.StartHz + ((segment.EndHz - segment.StartHz) * progress);
-                    var envelope = Math.Min(
-                        1.0,
-                        Math.Min(i / (double)fadeSamples, (count - 1 - i) / (double)fadeSamples));
-                    var value = Math.Sin(2 * Math.PI * frequency * i / sampleRate) * segment.Amplitude * envelope;
-                    writer.Write((short)(value * short.MaxValue));
-                }
-            }
-        }
-
-        stream.Position = 0;
-        return stream;
-    }
+    private static ToneNote Pluck(double offsetMs, double hz) =>
+        new(offsetMs, hz, hz, 120, 0.22, 35, 0.20);
 
     public void Dispose()
     {
@@ -192,28 +161,20 @@ internal sealed class FeedbackTone : IDisposable
             set.Dispose();
         }
 
-        foreach (var set in _customCache.Values)
-        {
-            set.Dispose();
-        }
-
         _cache.Clear();
-        _customCache.Clear();
     }
-
-    private readonly record struct ToneSegment(double StartHz, double EndHz, int Milliseconds, double Amplitude);
 
     private sealed class ToneSet : IDisposable
     {
         private readonly MemoryStream _mutedStream;
         private readonly MemoryStream _unmutedStream;
 
-        public ToneSet(MemoryStream mutedStream, MemoryStream unmutedStream)
+        public ToneSet(byte[] muted, byte[] unmuted)
         {
-            _mutedStream = mutedStream;
-            _unmutedStream = unmutedStream;
-            MutedPlayer = Create(mutedStream);
-            UnmutedPlayer = Create(unmutedStream);
+            _mutedStream = new MemoryStream(muted);
+            _unmutedStream = new MemoryStream(unmuted);
+            MutedPlayer = Create(_mutedStream);
+            UnmutedPlayer = Create(_unmutedStream);
         }
 
         public SoundPlayer MutedPlayer { get; }
@@ -242,17 +203,5 @@ internal sealed class FeedbackTone : IDisposable
             _mutedStream.Dispose();
             _unmutedStream.Dispose();
         }
-    }
-
-    private sealed class CustomSoundSet : IDisposable
-    {
-        public SoundPlayer Player { get; }
-
-        public CustomSoundSet(string path)
-        {
-            Player = new SoundPlayer(path);
-        }
-
-        public void Dispose() => Player.Dispose();
     }
 }
