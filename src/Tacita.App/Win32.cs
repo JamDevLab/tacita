@@ -25,4 +25,11 @@ internal static class Win32
 
     [DllImport("user32.dll", SetLastError = true)]
     public static extern bool DestroyIcon(IntPtr handle);
+
+    // Used by the settings dialog to follow the Windows dark mode (title bar and controls).
+    [DllImport("dwmapi.dll")]
+    public static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
+
+    [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+    public static extern int SetWindowTheme(IntPtr window, string? subAppName, string? subIdList);
 }

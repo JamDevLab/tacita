@@ -7,9 +7,16 @@ using Tacita.Core;
 
 namespace Tacita.App;
 
-/// <summary>Settings dialog with multiple hotkeys, device selection, and custom sounds.</summary>
+/// <summary>
+/// Settings dialog: cards for hotkeys, behaviour and sound. Follows the Windows light/dark
+/// app theme. Layout is table based (no pixel positions), so it scales with DPI and font.
+/// </summary>
 internal sealed class SettingsForm : Form
 {
+    private const string CapturePlaceholder = "Click here, then press a key combination";
+
+    private readonly Theme _theme = Theme.Detect();
+    private readonly List<Control> _cards = new();
     private readonly ListBox _hotkeysList;
     private readonly TextBox _hotkeyInput;
     private readonly Label _hotkeyHint;
@@ -20,12 +27,14 @@ internal sealed class SettingsForm : Form
     private readonly CheckBox _enforceBox;
     private readonly CheckBox _soundBox;
     private readonly ComboBox _soundStyleBox;
-    private readonly Button _previewButton;
+    private readonly Button _previewMuteButton;
+    private readonly Button _previewUnmuteButton;
     private readonly ComboBox _deviceBox;
     private readonly Button _browseMuteSound;
     private readonly Button _browseUnmuteSound;
     private readonly TextBox _muteSoundPath;
     private readonly TextBox _unmuteSoundPath;
+    private readonly Control[] _customRows;
     private readonly CheckBox _startupBox;
     private readonly FeedbackTone _preview = new();
     private readonly IReadOnlyList<(string Id, string Name)> _devices;
@@ -52,56 +61,56 @@ internal sealed class SettingsForm : Form
         MinimizeBox = false;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(520, 580);
         AutoScaleMode = AutoScaleMode.Font;
+        AutoSize = true;
+        AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        Font = new Font("Segoe UI", 9.5f);
+        BackColor = _theme.Background;
+        ForeColor = _theme.Text;
         Icon = TrayIcons.App;
 
-        int y = 20;
-        const int labelX = 16;
-        const int controlX = 160;
-        const int controlWidth = 340;
-        const int spacing = 34;
+        var root = new TableLayoutPanel
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 1,
+            Padding = new Padding(16, 16, 16, 12),
+            BackColor = _theme.Background,
+        };
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 540));
 
-        // --- Hotkeys section ---
-        var hotkeysLabel = new Label { Text = "Hotkeys", Location = new Point(labelX, y), AutoSize = true };
-        y += 24;
-
+        // --- Hotkeys card ---
+        var hotkeysCard = NewCard("Hotkeys");
         _hotkeysList = new ListBox
         {
-            Location = new Point(controlX, y),
-            Width = controlWidth - 80,
-            Height = 80,
+            Dock = DockStyle.Fill,
+            Height = 76,
             SelectionMode = SelectionMode.One,
+            BorderStyle = BorderStyle.None,
+            BackColor = _theme.Input,
+            ForeColor = _theme.Text,
+            IntegralHeight = false,
+            Margin = new Padding(0, 0, 8, 6),
         };
         foreach (var hk in hotkeys)
         {
             _hotkeysList.Items.Add(hk);
         }
+        _hotkeysList.SelectedIndexChanged += (_, _) => UpdateHotkeyButtons();
 
-        _addHotkeyButton = new Button
-        {
-            Text = "Add",
-            Location = new Point(controlX + controlWidth - 70, y),
-            Size = new Size(70, 26),
-        };
-        _addHotkeyButton.Click += (_, _) => AddHotkey();
-
-        _removeHotkeyButton = new Button
-        {
-            Text = "Remove",
-            Location = new Point(controlX + controlWidth - 70, y + 30),
-            Size = new Size(70, 26),
-        };
+        _removeHotkeyButton = NewButton("Remove");
+        _removeHotkeyButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _removeHotkeyButton.Click += (_, _) => RemoveHotkey();
-
-        y += 85;
 
         _hotkeyInput = new TextBox
         {
-            Location = new Point(controlX, y),
-            Width = controlWidth,
+            Dock = DockStyle.Fill,
             ReadOnly = true,
-            Text = "Click and press a key combination...",
+            BorderStyle = BorderStyle.FixedSingle,
+            BackColor = _theme.Input,
+            ForeColor = _theme.Subtle,
+            Text = CapturePlaceholder,
+            Margin = new Padding(0, 3, 8, 3),
         };
         _hotkeyInput.KeyDown += OnHotkeyKeyDown;
         _hotkeyInput.Enter += (_, _) =>
@@ -115,37 +124,39 @@ internal sealed class SettingsForm : Form
         {
             if (string.IsNullOrEmpty(_capturedHotkey))
             {
-                _hotkeyInput.Text = "Click and press a key combination...";
+                _hotkeyInput.Text = CapturePlaceholder;
             }
         };
 
-        _hotkeyHint = new Label
-        {
-            Location = new Point(controlX, y + 30),
-            Size = new Size(controlWidth, 50),
-            Text = "Single keys: F1-F24, numpad (0-9, /, *, -, +, .), Pause, ScrollLock, media keys.\nUse modifiers (Ctrl/Alt/Shift/Win) for letters, numbers, Space, etc.",
-            ForeColor = SystemColors.GrayText,
-        };
+        _addHotkeyButton = NewButton("Add");
+        _addHotkeyButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        _addHotkeyButton.Click += (_, _) => AddHotkey();
 
-        y += 85;
+        _hotkeyHint = NewHint(
+            "Single keys work for F1-F24, the numpad, Pause, ScrollLock and media keys. " +
+            "Letters, digits and Space need Ctrl, Alt, Shift or Win.");
 
-        // --- Microphone selection ---
-        var deviceLabel = new Label { Text = "Microphone", Location = new Point(labelX, y), AutoSize = true };
-        _deviceBox = new ComboBox
-        {
-            Location = new Point(controlX, y - 2),
-            Width = controlWidth,
-            DropDownStyle = ComboBoxStyle.DropDownList,
-        };
+        hotkeysCard.Controls.Add(_hotkeysList, 0, 1);
+        hotkeysCard.SetColumnSpan(_hotkeysList, 2);
+        hotkeysCard.Controls.Add(_removeHotkeyButton, 2, 1);
+        hotkeysCard.Controls.Add(_hotkeyInput, 0, 2);
+        hotkeysCard.SetColumnSpan(_hotkeyInput, 2);
+        hotkeysCard.Controls.Add(_addHotkeyButton, 2, 2);
+        hotkeysCard.Controls.Add(_hotkeyHint, 0, 3);
+        hotkeysCard.SetColumnSpan(_hotkeyHint, 3);
+
+        // --- Behaviour card ---
+        var behaviourCard = NewCard("Microphone and behaviour");
+        _deviceBox = NewCombo();
         _deviceBox.Items.Add("(System default)");
-        foreach (var (id, name) in _devices)
+        foreach (var (_, name) in _devices)
         {
             _deviceBox.Items.Add(name);
         }
-        int deviceIndex = 0;
+        var deviceIndex = 0;
         if (!string.IsNullOrWhiteSpace(deviceId))
         {
-            for (int i = 0; i < _devices.Count; i++)
+            for (var i = 0; i < _devices.Count; i++)
             {
                 if (_devices[i].Id == deviceId)
                 {
@@ -156,16 +167,7 @@ internal sealed class SettingsForm : Form
         }
         _deviceBox.SelectedIndex = deviceIndex;
 
-        y += spacing;
-
-        // --- Mode ---
-        var modeLabel = new Label { Text = "Mode", Location = new Point(labelX, y), AutoSize = true };
-        _modeBox = new ComboBox
-        {
-            Location = new Point(controlX, y - 2),
-            Width = controlWidth,
-            DropDownStyle = ComboBoxStyle.DropDownList,
-        };
+        _modeBox = NewCombo();
         _modeBox.Items.AddRange(new object[]
         {
             "Toggle mute on each press",
@@ -174,46 +176,26 @@ internal sealed class SettingsForm : Form
         _modeBox.SelectedIndex =
             string.Equals(mode, Settings.ModePushToTalk, StringComparison.OrdinalIgnoreCase) ? 1 : 0;
         _modeBox.SelectedIndexChanged += (_, _) => UpdateModeHint();
+        _modeHint = NewHint(string.Empty);
 
-        _modeHint = new Label
-        {
-            Location = new Point(controlX, y + 24),
-            Size = new Size(controlWidth, 32),
-            ForeColor = SystemColors.GrayText,
-        };
+        _enforceBox = NewCheck("Re-apply mute when another app unmutes the microphone", enforceMute);
+        _startupBox = NewCheck("Start with Windows", startWithWindows);
 
-        y += 58;
+        AddRow(behaviourCard, 1, "Microphone", _deviceBox);
+        AddRow(behaviourCard, 2, "Mode", _modeBox);
+        behaviourCard.Controls.Add(_modeHint, 1, 3);
+        behaviourCard.SetColumnSpan(_modeHint, 2);
+        behaviourCard.Controls.Add(_enforceBox, 0, 4);
+        behaviourCard.SetColumnSpan(_enforceBox, 3);
+        behaviourCard.Controls.Add(_startupBox, 0, 5);
+        behaviourCard.SetColumnSpan(_startupBox, 3);
 
-        // --- Enforce mute ---
-        _enforceBox = new CheckBox
-        {
-            Text = "Re-apply mute when another app unmutes the microphone",
-            Location = new Point(labelX, y),
-            AutoSize = true,
-            Checked = enforceMute,
-        };
-
-        y += 28;
-
-        // --- Sound ---
-        _soundBox = new CheckBox
-        {
-            Text = "Play a sound on mute and unmute",
-            Location = new Point(labelX, y),
-            AutoSize = true,
-            Checked = playSound,
-        };
+        // --- Sound card ---
+        var soundCard = NewCard("Sound");
+        _soundBox = NewCheck("Play a sound on mute and unmute", playSound);
         _soundBox.CheckedChanged += (_, _) => UpdateSoundControls();
 
-        y += 28;
-
-        var soundStyleLabel = new Label { Text = "Style", Location = new Point(36, y), AutoSize = true };
-        _soundStyleBox = new ComboBox
-        {
-            Location = new Point(controlX, y - 2),
-            Width = 220,
-            DropDownStyle = ComboBoxStyle.DropDownList,
-        };
+        _soundStyleBox = NewCombo();
         foreach (var entry in FeedbackTone.Styles)
         {
             _soundStyleBox.Items.Add(entry.Label);
@@ -231,111 +213,61 @@ internal sealed class SettingsForm : Form
         {
             _soundStyleBox.SelectedIndex = 0;
         }
+        _soundStyleBox.SelectedIndexChanged += (_, _) => UpdateSoundControls();
 
-        _previewButton = new Button
+        _previewMuteButton = NewButton("Play mute");
+        _previewMuteButton.Margin = new Padding(0, 0, 6, 0);
+        _previewUnmuteButton = NewButton("Play unmute");
+        _previewUnmuteButton.Margin = new Padding(0);
+        var previewFlow = new FlowLayoutPanel
         {
-            Text = "Preview",
-            Location = new Point(390, y - 2),
-            Size = new Size(100, 26),
-        };
-        _previewButton.Click += (_, _) => _preview.PlayUnmuted(SoundStyle);
-
-        y += 34;
-
-        // --- Custom mute sound ---
-        var muteSoundLabel = new Label { Text = "Mute sound (.wav)", Location = new Point(36, y), AutoSize = true };
-        _muteSoundPath = new TextBox
-        {
-            Location = new Point(controlX, y - 2),
-            Width = controlWidth - 80,
-            ReadOnly = true,
-            Text = customMuteSound,
-        };
-        _browseMuteSound = new Button
-        {
-            Text = "Browse...",
-            Location = new Point(controlX + controlWidth - 70, y - 2),
-            Size = new Size(70, 26),
-        };
-        _browseMuteSound.Click += (_, _) => BrowseSoundFile(_muteSoundPath, "mute");
-
-        y += 34;
-
-        // --- Custom unmute sound ---
-        var unmuteSoundLabel = new Label { Text = "Unmute sound (.wav)", Location = new Point(36, y), AutoSize = true };
-        _unmuteSoundPath = new TextBox
-        {
-            Location = new Point(controlX, y - 2),
-            Width = controlWidth - 80,
-            ReadOnly = true,
-            Text = customUnmuteSound,
-        };
-        _browseUnmuteSound = new Button
-        {
-            Text = "Browse...",
-            Location = new Point(controlX + controlWidth - 70, y - 2),
-            Size = new Size(70, 26),
-        };
-        _browseUnmuteSound.Click += (_, _) => BrowseSoundFile(_unmuteSoundPath, "unmute");
-
-        y += 38;
-
-        // --- Start with Windows ---
-        _startupBox = new CheckBox
-        {
-            Text = "Start with Windows",
-            Location = new Point(labelX, y),
             AutoSize = true,
-            Checked = startWithWindows,
+            WrapContents = false,
+            Margin = new Padding(8, 0, 0, 0),
+            BackColor = _theme.Card,
         };
+        previewFlow.Controls.Add(_previewMuteButton);
+        previewFlow.Controls.Add(_previewUnmuteButton);
 
-        y += 38;
+        _muteSoundPath = NewPathBox(customMuteSound);
+        _browseMuteSound = NewButton("Browse...");
+        _browseMuteSound.Click += (_, _) => BrowseSoundFile(_muteSoundPath, "mute");
+        _unmuteSoundPath = NewPathBox(customUnmuteSound);
+        _browseUnmuteSound = NewButton("Browse...");
+        _browseUnmuteSound.Click += (_, _) => BrowseSoundFile(_unmuteSoundPath, "unmute");
+        _previewMuteButton.Click += (_, _) => _preview.PlayMuted(SoundStyle, _muteSoundPath.Text);
+        _previewUnmuteButton.Click += (_, _) => _preview.PlayUnmuted(SoundStyle, _unmuteSoundPath.Text);
 
-        // --- OK / Cancel ---
-        var ok = new Button
-        {
-            Text = "OK",
-            Location = new Point(330, y),
-            Size = new Size(80, 28),
-        };
+        soundCard.Controls.Add(_soundBox, 0, 1);
+        soundCard.SetColumnSpan(_soundBox, 3);
+        AddRow(soundCard, 2, "Style", _soundStyleBox, previewFlow);
+        var muteLabel = AddRow(soundCard, 3, "Mute sound", _muteSoundPath, _browseMuteSound);
+        var unmuteLabel = AddRow(soundCard, 4, "Unmute sound", _unmuteSoundPath, _browseUnmuteSound);
+        _customRows = new Control[] { muteLabel, _muteSoundPath, _browseMuteSound, unmuteLabel, _unmuteSoundPath, _browseUnmuteSound };
+
+        // --- Buttons ---
+        var ok = NewButton("OK", primary: true);
         ok.Click += (_, _) => ValidateAndClose();
-
-        var cancel = new Button
+        var cancel = NewButton("Cancel");
+        cancel.DialogResult = DialogResult.Cancel;
+        cancel.Margin = new Padding(8, 0, 0, 0);
+        var buttons = new FlowLayoutPanel
         {
-            Text = "Cancel",
-            DialogResult = DialogResult.Cancel,
-            Location = new Point(420, y),
-            Size = new Size(80, 28),
+            AutoSize = true,
+            Dock = DockStyle.Right,
+            FlowDirection = FlowDirection.RightToLeft,
+            WrapContents = false,
+            Margin = new Padding(0, 4, 0, 0),
+            BackColor = _theme.Background,
         };
+        buttons.Controls.Add(cancel);
+        buttons.Controls.Add(ok);
 
-        Controls.AddRange(new Control[]
-        {
-            hotkeysLabel,
-            _hotkeysList,
-            _addHotkeyButton,
-            _removeHotkeyButton,
-            _hotkeyInput,
-            _hotkeyHint,
-            deviceLabel,
-            _deviceBox,
-            modeLabel,
-            _modeBox,
-            _modeHint,
-            _enforceBox,
-            _soundBox,
-            soundStyleLabel,
-            _soundStyleBox,
-            _previewButton,
-            muteSoundLabel,
-            _muteSoundPath,
-            _browseMuteSound,
-            unmuteSoundLabel,
-            _unmuteSoundPath,
-            _browseUnmuteSound,
-            _startupBox,
-            ok,
-            cancel,
-        });
+        root.Controls.Add(hotkeysCard);
+        root.Controls.Add(behaviourCard);
+        root.Controls.Add(soundCard);
+        root.Controls.Add(buttons);
+        Controls.Add(root);
 
         AcceptButton = ok;
         CancelButton = cancel;
@@ -380,7 +312,7 @@ internal sealed class SettingsForm : Form
         _soundStyleBox.SelectedIndex >= 0 &&
         _soundStyleBox.SelectedIndex < FeedbackTone.Styles.Length
             ? FeedbackTone.Styles[_soundStyleBox.SelectedIndex].Id
-            : FeedbackTone.StyleTone;
+            : FeedbackTone.DefaultStyle;
 
     public string CustomMuteSound => _muteSoundPath.Text;
 
@@ -408,11 +340,16 @@ internal sealed class SettingsForm : Form
     {
         var enabled = _soundBox.Checked;
         _soundStyleBox.Enabled = enabled;
-        _previewButton.Enabled = enabled;
-        _muteSoundPath.Enabled = enabled;
-        _browseMuteSound.Enabled = enabled;
-        _unmuteSoundPath.Enabled = enabled;
-        _browseUnmuteSound.Enabled = enabled;
+        _previewMuteButton.Enabled = enabled;
+        _previewUnmuteButton.Enabled = enabled;
+
+        // The file pickers only matter for the custom style; hiding them keeps the dialog short.
+        var custom = SoundStyle == FeedbackTone.StyleCustom;
+        foreach (var control in _customRows)
+        {
+            control.Visible = custom;
+            control.Enabled = enabled;
+        }
     }
 
     private void UpdateHotkeyButtons()
@@ -426,7 +363,7 @@ internal sealed class SettingsForm : Form
         if (string.IsNullOrWhiteSpace(text))
         {
             _hotkeyHint.Text = "Please press a key combination first.";
-            _hotkeyHint.ForeColor = Color.Firebrick;
+            _hotkeyHint.ForeColor = _theme.Error;
             return;
         }
 
@@ -434,15 +371,16 @@ internal sealed class SettingsForm : Form
         {
             _hotkeysList.Items.Add(text);
             _capturedHotkey = "";
-            _hotkeyInput.Text = "Click and press a key combination...";
+            _hotkeyInput.Text = CapturePlaceholder;
+            _hotkeyInput.ForeColor = _theme.Subtle;
             _hotkeyHint.Text = "Added. Press another key for more hotkeys, or OK to save.";
-            _hotkeyHint.ForeColor = SystemColors.GrayText;
+            _hotkeyHint.ForeColor = _theme.Subtle;
             UpdateHotkeyButtons();
         }
         else
         {
             _hotkeyHint.Text = error;
-            _hotkeyHint.ForeColor = Color.Firebrick;
+            _hotkeyHint.ForeColor = _theme.Error;
         }
     }
 
@@ -460,7 +398,7 @@ internal sealed class SettingsForm : Form
         if (_hotkeysList.Items.Count == 0)
         {
             _hotkeyHint.Text = "At least one hotkey is required. Press a key combination and click Add.";
-            _hotkeyHint.ForeColor = Color.Firebrick;
+            _hotkeyHint.ForeColor = _theme.Error;
             return;
         }
 
@@ -505,7 +443,7 @@ internal sealed class SettingsForm : Form
         if (IsModifierKey(e.KeyCode))
         {
             _hotkeyHint.Text = $"{DescribeModifiers(e)} ... press a real key.";
-            _hotkeyHint.ForeColor = SystemColors.GrayText;
+            _hotkeyHint.ForeColor = _theme.Subtle;
             return;
         }
 
@@ -531,14 +469,207 @@ internal sealed class SettingsForm : Form
         if (!HotkeyBinding.Validate(candidate, out var error))
         {
             _hotkeyHint.Text = error;
-            _hotkeyHint.ForeColor = Color.Firebrick;
+            _hotkeyHint.ForeColor = _theme.Error;
             return;
         }
 
         _hotkeyInput.Text = candidate.ToString();
+        _hotkeyInput.ForeColor = _theme.Text;
         _capturedHotkey = candidate.ToString();
         _hotkeyHint.Text = "Click 'Add' to add this hotkey, or press another key.";
-        _hotkeyHint.ForeColor = SystemColors.GrayText;
+        _hotkeyHint.ForeColor = _theme.Subtle;
+    }
+
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        ApplyNativeTheme();
+    }
+
+    /// <summary>Dark title bar and dark scrollbars/combos. Cosmetic: failures are ignored.</summary>
+    private void ApplyNativeTheme()
+    {
+        if (!_theme.IsDark)
+        {
+            return;
+        }
+
+        try
+        {
+            var on = 1;
+            // 20 = DWMWA_USE_IMMERSIVE_DARK_MODE (Windows 10 20H1 and later).
+            Win32.DwmSetWindowAttribute(Handle, 20, ref on, sizeof(int));
+            foreach (var combo in new[] { _deviceBox, _modeBox, _soundStyleBox })
+            {
+                Win32.SetWindowTheme(combo.Handle, "DarkMode_CFD", null);
+            }
+
+            Win32.SetWindowTheme(_hotkeysList.Handle, "DarkMode_Explorer", null);
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
+        {
+            // Older Windows: keep the light chrome.
+        }
+    }
+
+    private TableLayoutPanel NewCard(string title)
+    {
+        var card = new TableLayoutPanel
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Dock = DockStyle.Top,
+            ColumnCount = 3,
+            Padding = new Padding(14, 10, 14, 12),
+            Margin = new Padding(0, 0, 0, 12),
+            BackColor = _theme.Card,
+        };
+        card.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110));
+        card.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        card.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+
+        var header = new Label
+        {
+            Text = title.ToUpperInvariant(),
+            AutoSize = true,
+            Font = new Font(Font.FontFamily, 8.5f, FontStyle.Bold),
+            ForeColor = _theme.Accent,
+            Margin = new Padding(0, 0, 0, 8),
+        };
+        card.Controls.Add(header, 0, 0);
+        card.SetColumnSpan(header, 3);
+        _cards.Add(card);
+        return card;
+    }
+
+    private Label AddRow(TableLayoutPanel card, int row, string label, Control main, Control? trailing = null)
+    {
+        var caption = new Label
+        {
+            Text = label,
+            AutoSize = true,
+            Anchor = AnchorStyles.Left,
+            ForeColor = _theme.Text,
+            Margin = new Padding(0, 6, 0, 6),
+        };
+        main.Dock = DockStyle.Fill;
+        card.Controls.Add(caption, 0, row);
+        if (trailing is null)
+        {
+            card.Controls.Add(main, 1, row);
+            card.SetColumnSpan(main, 2);
+        }
+        else
+        {
+            card.Controls.Add(main, 1, row);
+            trailing.Anchor = AnchorStyles.Right;
+            card.Controls.Add(trailing, 2, row);
+        }
+
+        return caption;
+    }
+
+    private Label NewHint(string text) => new()
+    {
+        Text = text,
+        AutoSize = true,
+        MaximumSize = new Size(480, 0),
+        ForeColor = _theme.Subtle,
+        Margin = new Padding(0, 2, 0, 2),
+    };
+
+    private CheckBox NewCheck(string text, bool isChecked) => new()
+    {
+        Text = text,
+        AutoSize = true,
+        Checked = isChecked,
+        ForeColor = _theme.Text,
+        Margin = new Padding(0, 6, 0, 2),
+    };
+
+    private ComboBox NewCombo() => new()
+    {
+        DropDownStyle = ComboBoxStyle.DropDownList,
+        FlatStyle = FlatStyle.Flat,
+        BackColor = _theme.Input,
+        ForeColor = _theme.Text,
+        Margin = new Padding(0, 3, 0, 3),
+    };
+
+    private TextBox NewPathBox(string text) => new()
+    {
+        Text = text,
+        ReadOnly = true,
+        BorderStyle = BorderStyle.FixedSingle,
+        BackColor = _theme.Input,
+        ForeColor = _theme.Text,
+        Margin = new Padding(0, 3, 8, 3),
+    };
+
+    private Button NewButton(string text, bool primary = false)
+    {
+        var button = new Button
+        {
+            Text = text,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            MinimumSize = new Size(80, 30),
+            Padding = new Padding(8, 0, 8, 0),
+            FlatStyle = FlatStyle.Flat,
+            UseVisualStyleBackColor = false,
+            Cursor = Cursors.Hand,
+            BackColor = primary ? _theme.Accent : _theme.Input,
+            ForeColor = primary ? _theme.OnAccent : _theme.Text,
+            Margin = new Padding(0),
+        };
+        button.FlatAppearance.BorderColor = primary ? _theme.Accent : _theme.Border;
+        button.FlatAppearance.MouseOverBackColor = primary ? _theme.AccentHover : _theme.Hover;
+        return button;
+    }
+
+    /// <summary>Colour set that follows the Windows "choose your default app mode" setting.</summary>
+    private sealed record Theme(
+        bool IsDark,
+        Color Background,
+        Color Card,
+        Color Input,
+        Color Text,
+        Color Subtle,
+        Color Border,
+        Color Hover,
+        Color Accent,
+        Color AccentHover,
+        Color OnAccent,
+        Color Error)
+    {
+        public static Theme Detect()
+        {
+            var light = true;
+            try
+            {
+                var value = Microsoft.Win32.Registry.GetValue(
+                    @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+                    "AppsUseLightTheme",
+                    1);
+                light = value is not int flag || flag != 0;
+            }
+            catch
+            {
+                // Unreadable registry: assume light.
+            }
+
+            var accent = Color.FromArgb(61, 220, 151);
+            var onAccent = Color.FromArgb(13, 23, 20);
+            return light
+                ? new Theme(false, Color.FromArgb(240, 243, 242), Color.White, Color.FromArgb(246, 248, 247),
+                    Color.FromArgb(24, 30, 28), Color.FromArgb(98, 108, 104), Color.FromArgb(206, 213, 210),
+                    Color.FromArgb(228, 234, 232), Color.FromArgb(18, 150, 98), Color.FromArgb(14, 125, 82),
+                    Color.White, Color.FromArgb(192, 48, 54))
+                : new Theme(true, Color.FromArgb(24, 26, 27), Color.FromArgb(34, 37, 39), Color.FromArgb(22, 24, 25),
+                    Color.FromArgb(234, 238, 236), Color.FromArgb(150, 160, 156), Color.FromArgb(62, 67, 65),
+                    Color.FromArgb(48, 53, 51), accent, Color.FromArgb(90, 235, 175),
+                    onAccent, Color.FromArgb(255, 110, 115));
+        }
     }
 
     private static bool IsModifierKey(Keys key) =>
