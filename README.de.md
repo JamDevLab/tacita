@@ -57,7 +57,7 @@ Dann `Strg+Alt+M` (Standard) drücken oder auf das Symbol klicken. Details unter
 | Aktion | Ergebnis |
 | --- | --- |
 | `Strg+Alt+M` (Standard-Tastenkürzel) | Stummschaltung umschalten |
-| Linksklick auf das Symbol | Umschalten (wartet die Doppelklick-Zeit ab, siehe Konfiguration) |
+| Linksklick auf das Symbol | Umschalten |
 | Doppelklick auf das Symbol | Einstellungen öffnen |
 | Rechtsklick auf das Symbol | Menü: Status, Umschalten, Einstellungen, Erzwingen, Push-to-Talk, Autostart, Protokoll, Info, Beenden |
 | `Tacita.exe` erneut starten | Schaltet in der laufenden Instanz um |

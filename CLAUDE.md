@@ -90,6 +90,7 @@ makensis installer/tacita.nsi
   "startupState": "last",
   "playSound": true,
   "showOverlay": false,
+  "overlayPosition": "bottom",
   "soundStyle": "pulse",
   "soundVolume": 100,
   "customMuteSound": "",
@@ -154,7 +155,7 @@ Version lives in `src/Tacita.App/Tacita.App.csproj` (`<Version>`); `build-releas
 
 ## Common pitfalls
 
-- **NotifyIcon.MouseUp reports `Clicks = 0`**: use `MouseClick` / `MouseDoubleClick` for tray clicks. A single click only starts `_clickTimer` (double-click time); the double click cancels it, so it never toggles.
+- **NotifyIcon.MouseUp reports `Clicks = 0`**: use `MouseClick` / `MouseDoubleClick` for tray clicks. A double click raises `MouseClick` for its first click too, so `OnTrayDoubleClick` toggles back silently (`_suppressSound`) before opening the settings.
 - **Trimming breaks Windows Forms** — do not enable `PublishTrimmed` for this project
 - **RegisterHotKey fails silently** — always check return value + `Marshal.GetLastWin32Error()`
 - **COM callbacks on wrong thread** — `TrayContext` marshals to the UI thread via `UiDispatcher`

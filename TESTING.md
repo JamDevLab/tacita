@@ -14,7 +14,7 @@ The audio backend cannot run on Linux, so these checks have to happen on a Windo
 | 1 | Look at the tray icon | Matches the current microphone state in Windows Settings > Sound |
 | 2 | Press `Ctrl+Alt+M` | Icon turns red, Windows Sound shows the microphone muted |
 | 3 | Press `Ctrl+Alt+M` again | Icon turns mint, microphone open |
-| 4 | Left click the tray icon | Toggles once, after the double-click time (about 0.5 s) |
+| 4 | Left click the tray icon | Toggles immediately |
 | 5 | Mute in Windows Sound Settings (outside Tacita) | Tray icon turns red within a fraction of a second |
 | 6 | Mute with Tacita, then unmute in Windows Sound Settings | Icon turns red again instantly (enforce mute on) |
 | 7 | Turn off *Enforce mute*, repeat 6 | Icon stays mint and shows the truth, no fighting |
@@ -70,11 +70,11 @@ Run these once in light mode and once in dark mode (Windows Settings > Personali
 4. Style = *Custom .wav files...*: the two file rows appear (and the dialog grows). Any other style hides them.
 5. Untick *Play a sound*: style and both play buttons are disabled.
 6. Left click the tray icon: the microphone toggles once.
-7. Double click the tray icon: the settings open and the microphone does not change at all: no toggle, no sound, no overlay.
+7. Double click the tray icon: the settings open and the microphone ends in the state it had before (the undo is silent: no second sound, no overlay).
 8. Dark mode: the *Remove* button with nothing selected is readable (dimmed, not invisible); the tray menu is dark and its check marks are mint.
-9. Tick *Show a short on-screen notice*, press OK, mute and unmute: a pill appears at the bottom centre for about a second and fades. Clicking through it works; it does not steal focus from a running app.
+9. Tick *Show a short on-screen notice*, press OK, mute and unmute: a pill appears for about a second and fades. Clicking through it works; it does not steal focus from a running app. Toggle ten times quickly (hotkey): no flicker or leftover pill. Change *Notice position* to each entry: the pill appears there.
 10. *On start* = *Muted*: exit, start Tacita again: the microphone is muted. *Unmuted* with a muted device: it opens. *Same as last time*: mute, exit, start: still muted; unmute, exit, start: open. In push to talk it always starts muted.
-11. Tray menu > *About Tacita...*: the three links open in the browser.
+11. Tray menu > *About Tacita...* and the link at the bottom of the settings: the links open in the browser.
 
 ## What to report
 

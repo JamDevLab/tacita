@@ -57,7 +57,7 @@ Then press `Ctrl+Alt+M` (default) or click the tray icon. Details in [Configurat
 | Action | Result |
 | --- | --- |
 | `Ctrl+Alt+M` (default hotkey) | Toggle mute |
-| Left click on the tray icon | Toggle mute (waits for the double-click time, see below) |
+| Left click on the tray icon | Toggle mute |
 | Double click on the tray icon | Open the settings |
 | Right click on the tray icon | Menu: status, toggle, settings, enforce mute, push to talk, autostart, log, about, exit |
 | Start `Tacita.exe` again | Toggle mute in the running instance |

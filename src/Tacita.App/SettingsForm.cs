@@ -38,6 +38,7 @@ internal sealed class SettingsForm : Form
     private readonly TextBox _unmuteSoundPath;
     private readonly Control[] _customRows;
     private readonly CheckBox _overlayBox;
+    private readonly ComboBox _overlayPositionBox;
     private readonly CheckBox _startupBox;
     private readonly FeedbackTone _preview = new();
     private readonly IReadOnlyList<(string Id, string Name)> _devices;
@@ -55,6 +56,7 @@ internal sealed class SettingsForm : Form
         string customUnmuteSound,
         int soundVolume,
         bool showOverlay,
+        string overlayPosition,
         string startupState,
         IReadOnlyList<(string Id, string Name)> devices,
         bool startWithWindows)
@@ -201,6 +203,15 @@ internal sealed class SettingsForm : Form
         _enforceBox = NewCheck("Re-apply mute when another app unmutes the microphone", enforceMute);
         _overlayBox = NewCheck("Show a short on-screen notice when the state changes", showOverlay);
         _startupBox = NewCheck("Start with Windows", startWithWindows);
+        _overlayPositionBox = NewCombo();
+        foreach (var entry in MuteOverlay.Positions)
+        {
+            _overlayPositionBox.Items.Add(entry.Label);
+        }
+        _overlayPositionBox.SelectedIndex = Math.Max(0, Array.FindIndex(
+            MuteOverlay.Positions, p => p.Id == MuteOverlay.NormalizePosition(overlayPosition)));
+        _overlayBox.CheckedChanged += (_, _) => _overlayPositionBox.Enabled = _overlayBox.Checked;
+        _overlayPositionBox.Enabled = _overlayBox.Checked;
 
         AddRow(behaviourCard, 1, "Microphone", _deviceBox);
         AddRow(behaviourCard, 2, "Mode", _modeBox);
@@ -211,7 +222,8 @@ internal sealed class SettingsForm : Form
         behaviourCard.SetColumnSpan(_enforceBox, 3);
         behaviourCard.Controls.Add(_overlayBox, 0, 6);
         behaviourCard.SetColumnSpan(_overlayBox, 3);
-        behaviourCard.Controls.Add(_startupBox, 0, 7);
+        AddRow(behaviourCard, 7, "Notice position", _overlayPositionBox);
+        behaviourCard.Controls.Add(_startupBox, 0, 8);
         behaviourCard.SetColumnSpan(_startupBox, 3);
 
         // --- Sound card ---
@@ -294,7 +306,7 @@ internal sealed class SettingsForm : Form
         var buttons = new FlowLayoutPanel
         {
             AutoSize = true,
-            Dock = DockStyle.Right,
+            Anchor = AnchorStyles.Right,
             FlowDirection = FlowDirection.RightToLeft,
             WrapContents = false,
             Margin = new Padding(0, 4, 0, 0),
@@ -306,7 +318,37 @@ internal sealed class SettingsForm : Form
         root.Controls.Add(hotkeysCard);
         root.Controls.Add(behaviourCard);
         root.Controls.Add(soundCard);
-        root.Controls.Add(buttons);
+
+        // Footer: About on the left, OK / Cancel on the right.
+        var about = new LinkLabel
+        {
+            Text = "About Tacita...",
+            AutoSize = true,
+            Anchor = AnchorStyles.Left,
+            LinkColor = _theme.Accent,
+            ActiveLinkColor = _theme.AccentHover,
+            VisitedLinkColor = _theme.Accent,
+            LinkBehavior = LinkBehavior.HoverUnderline,
+            BackColor = _theme.Background,
+        };
+        about.LinkClicked += (_, _) =>
+        {
+            using var dialog = new AboutForm();
+            dialog.ShowDialog(this);
+        };
+        var footer = new TableLayoutPanel
+        {
+            AutoSize = true,
+            ColumnCount = 2,
+            Dock = DockStyle.Fill,
+            Margin = new Padding(0, 4, 0, 0),
+            BackColor = _theme.Background,
+        };
+        footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        footer.Controls.Add(about, 0, 0);
+        footer.Controls.Add(buttons, 1, 0);
+        root.Controls.Add(footer);
         Controls.Add(root);
 
         AcceptButton = ok;
@@ -368,6 +410,8 @@ internal sealed class SettingsForm : Form
     };
 
     public bool ShowOverlay => _overlayBox.Checked;
+
+    public string OverlayPosition => MuteOverlay.Positions[Math.Max(0, _overlayPositionBox.SelectedIndex)].Id;
 
     public bool StartWithWindows => _startupBox.Checked;
 

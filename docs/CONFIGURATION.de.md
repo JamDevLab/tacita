@@ -12,7 +12,7 @@ Einzelne Tasten gehen nur für Tasten, die keinen Text schreiben: `F1`-`F24`, Zi
 
 ## Tray-Symbol
 
-Linksklick schaltet das Mikrofon um, Doppelklick öffnet die Einstellungen. Um beides zu unterscheiden, wirkt der einfache Klick erst nach der Windows-Doppelklick-Zeit (standardmäßig 500 ms, einstellbar in den Windows-Mauseinstellungen). Zum sofortigen Stummschalten nimm das Tastenkürzel.
+Linksklick schaltet das Mikrofon sofort um. Doppelklick öffnet die Einstellungen: Der erste Klick schaltet um, danach macht Tacita das lautlos rückgängig (kein Sound, keine Einblendung) und öffnet den Dialog.
 
 ## Push-to-Talk
 
@@ -32,7 +32,7 @@ Aktiviere **Play a sound on mute and unmute** und wähle einen **Style**: Pulse 
 
 ## Einblendung
 
-**Show a short on-screen notice** zeigt „Microphone muted“ oder „Microphone on“ etwa eine Sekunde lang unten in der Mitte. Sie nimmt keinen Fokus, Klicks gehen durch, und über exklusiven Vollbild-Spielen erscheint sie nicht (randloses Fenster geht).
+**Show a short on-screen notice** zeigt „Microphone muted“ oder „Microphone on“ etwa eine Sekunde lang. **Notice position** setzt sie unten oder oben mittig, in die Mitte oder in eine der vier Ecken des Bildschirms mit dem Mauszeiger. Sie nimmt keinen Fokus, Klicks gehen durch, und über exklusiven Vollbild-Spielen erscheint sie nicht (randloses Fenster geht).
 
 ## settings.json
 
@@ -45,6 +45,7 @@ Aktiviere **Play a sound on mute and unmute** und wähle einen **Style**: Pulse 
   "startupState": "last",
   "playSound": true,
   "showOverlay": false,
+  "overlayPosition": "bottom",
   "soundStyle": "pulse",
   "soundVolume": 100,
   "customMuteSound": "",
@@ -63,6 +64,7 @@ Aktiviere **Play a sound on mute and unmute** und wähle einen **Style**: Pulse 
 * `soundVolume`: 0 bis 100, Lautstärke der eingebauten Sounds. Standard `100`.
 * `customMuteSound`, `customUnmuteSound`: vollständige Pfade zu `.wav`-Dateien, genutzt bei `soundStyle` = `custom`.
 * `showOverlay`: Einblendung anzeigen. Standard `false`.
+* `overlayPosition`: `bottom` (Standard), `top`, `center`, `bottomLeft`, `bottomRight`, `topLeft` oder `topRight`.
 * `startWithWindows`: Autostart-Eintrag im Run-Schlüssel des Benutzers.
 
 ## Protokoll

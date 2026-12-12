@@ -12,7 +12,7 @@ Single keys are accepted for keys that cannot type text: `F1`-`F24`, the numpad 
 
 ## Tray icon
 
-A left click toggles the microphone, a double click opens the settings. To tell the two apart, the single click acts after the Windows double-click time (500 ms by default, see Windows Settings > Bluetooth & devices > Mouse). For instant muting use the hotkey.
+A left click toggles the microphone immediately. A double click opens the settings: the first click toggles, then Tacita undoes that silently (no sound, no notice) and opens the dialog.
 
 ## Push to talk
 
@@ -32,7 +32,7 @@ Enable **Play a sound on mute and unmute** and pick a **Style**: Pulse (default)
 
 ## On-screen notice
 
-**Show a short on-screen notice** displays "Microphone muted" or "Microphone on" at the bottom centre for about a second. It never takes focus, clicks pass through, and it does not appear above exclusive-fullscreen games (borderless windowed is fine).
+**Show a short on-screen notice** displays "Microphone muted" or "Microphone on" for about a second. **Notice position** puts it at the bottom or top centre, the centre or one of the four corners of the screen with the mouse cursor. It never takes focus, clicks pass through, and it does not appear above exclusive-fullscreen games (borderless windowed is fine).
 
 ## settings.json
 
@@ -45,6 +45,7 @@ Enable **Play a sound on mute and unmute** and pick a **Style**: Pulse (default)
   "startupState": "last",
   "playSound": true,
   "showOverlay": false,
+  "overlayPosition": "bottom",
   "soundStyle": "pulse",
   "soundVolume": 100,
   "customMuteSound": "",
@@ -63,6 +64,7 @@ Enable **Play a sound on mute and unmute** and pick a **Style**: Pulse (default)
 * `soundVolume`: 0 to 100, volume of the built-in sounds. Default `100`.
 * `customMuteSound`, `customUnmuteSound`: full paths to `.wav` files, used when `soundStyle` is `custom`.
 * `showOverlay`: show the on-screen notice. Default `false`.
+* `overlayPosition`: `bottom` (default), `top`, `center`, `bottomLeft`, `bottomRight`, `topLeft` or `topRight`.
 * `startWithWindows`: autostart entry in the user Run key.
 
 ## Log

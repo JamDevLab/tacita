@@ -22,6 +22,19 @@ internal sealed class MuteOverlay : Form
 
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = FadeStepMs };
     private readonly Font _font = new("Segoe UI Semibold", 13f);
+    public const string DefaultPosition = "bottom";
+
+    public static readonly (string Id, string Label)[] Positions =
+    {
+        ("bottom", "Bottom centre"),
+        ("top", "Top centre"),
+        ("center", "Centre"),
+        ("bottomLeft", "Bottom left"),
+        ("bottomRight", "Bottom right"),
+        ("topLeft", "Top left"),
+        ("topRight", "Top right"),
+    };
+
     private string _text = string.Empty;
     private Color _dot = Color.White;
     private DateTime _fadeStart;
@@ -50,22 +63,41 @@ internal sealed class MuteOverlay : Form
         }
     }
 
+    public static string NormalizePosition(string? id) =>
+        Array.Find(Positions, p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase)).Id ?? DefaultPosition;
+
     /// <summary>Shows the notice on the screen that holds the mouse cursor.</summary>
-    public void ShowState(MicState state)
+    public void ShowState(MicState state, string position)
     {
         var muted = state == MicState.Muted;
         _text = muted ? "Microphone muted" : "Microphone on";
         _dot = muted ? Color.FromArgb(255, 90, 95) : Color.FromArgb(61, 220, 151);
 
+        // Resizing, re-clipping and moving on every call made fast toggling flicker, so
+        // only touch the window when something about its shape actually changed.
         var textSize = TextRenderer.MeasureText(_text, _font);
-        Size = new Size(textSize.Width + 66, 48);
-        using (var path = RoundedRect(new Rectangle(Point.Empty, Size), 24))
+        var size = new Size(textSize.Width + 66, 48);
+        if (size != Size)
         {
+            Size = size;
+            using var path = RoundedRect(new Rectangle(Point.Empty, Size), 24);
             Region = new Region(path);
         }
 
         var area = Screen.FromPoint(Cursor.Position).WorkingArea;
-        Location = new Point(area.Left + ((area.Width - Width) / 2), area.Bottom - Height - 72);
+        const int margin = 72;
+        var id = NormalizePosition(position);
+        var x = id.EndsWith("Left", StringComparison.Ordinal) ? area.Left + margin
+            : id.EndsWith("Right", StringComparison.Ordinal) ? area.Right - Width - margin
+            : area.Left + ((area.Width - Width) / 2);
+        var y = id.StartsWith("top", StringComparison.Ordinal) ? area.Top + margin
+            : id == "center" ? area.Top + ((area.Height - Height) / 2)
+            : area.Bottom - Height - margin;
+        var location = new Point(x, y);
+        if (location != Location)
+        {
+            Location = location;
+        }
 
         Opacity = 0.96;
         _fadeStart = DateTime.UtcNow.AddMilliseconds(VisibleMs);
@@ -75,6 +107,7 @@ internal sealed class MuteOverlay : Form
         }
 
         Invalidate();
+        Update();
         _timer.Start();
     }
 

@@ -11,7 +11,7 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 - Lautstärkeregler für die eingebauten Sounds; die eingebauten Sounds sind außerdem lauter.
 - Abspiel-Knöpfe für den Stumm- und den An-Sound, auch für eigene Dateien.
 - Option für den Startzustand: entmutet, stumm oder wie zuletzt.
-- Einblendung (optional), wenn sich der Mikrofon-Zustand ändert.
+- Einblendung (optional), wenn sich der Mikrofon-Zustand ändert; die Position ist wählbar (Mitte oder Ecken, oben oder unten).
 - Doppelklick auf das Tray-Symbol öffnet die Einstellungen.
 - Info-Dialog mit Version, Repository, Lizenz und Dank an Drittkomponenten.
 - Dunkler Modus für Einstellungen und Tray-Menü.
@@ -21,7 +21,7 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 ### Geändert
 - Einstellungsfenster neu gestaltet: Karten, flache Knöpfe, Tabellenlayout, das mit der DPI skaliert. Die Dateiauswahl für eigene Sounds erscheint nur beim Stil „Custom“.
 - Neues Programmsymbol: ein großes Mikrofon mit Stumm-Strich.
-- Der einfache Klick auf das Tray-Symbol wartet die Windows-Doppelklick-Zeit ab, damit ein Doppelklick nie zuerst stummschaltet.
+- Einstellungen: Link *About Tacita...* unten im Dialog.
 - README gekürzt; Konfiguration und Entwicklung stehen jetzt unter `docs/`.
 - Die Sound-Stile `chirp`, `blip`, `sonar`, `thump`, `tone` und `click` entfallen (zu leise); gespeicherte Einstellungen fallen auf `pulse` zurück.
 
