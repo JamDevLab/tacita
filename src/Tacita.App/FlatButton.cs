@@ -21,13 +21,22 @@ internal sealed class FlatButton : Button
         Text = text;
         AutoSize = true;
         AutoSizeMode = AutoSizeMode.GrowAndShrink;
-        MinimumSize = new Size(80, 30);
+        MinimumSize = new Size(80, 0);
         Padding = new Padding(8, 0, 8, 0);
         Margin = new Padding(0);
         Cursor = Cursors.Hand;
         FlatStyle = FlatStyle.Flat;
         FlatAppearance.BorderSize = 0;
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
+    }
+
+    /// <summary>Fixed height in pixels, so buttons line up with the combo boxes and text boxes next to them. 0 = by text.</summary>
+    public int FixedHeight { get; set; }
+
+    public override Size GetPreferredSize(Size proposedSize)
+    {
+        var size = base.GetPreferredSize(proposedSize);
+        return new Size(Math.Max(size.Width, MinimumSize.Width), FixedHeight > 0 ? FixedHeight : Math.Max(size.Height, 30));
     }
 
     protected override void OnMouseEnter(EventArgs e)
@@ -106,11 +115,13 @@ internal sealed class FlatButton : Button
         e.Graphics.Clear(Parent?.BackColor ?? _theme.Card);
 
         var bounds = new Rectangle(0, 0, Width - 1, Height - 1);
+        e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        using (var path = MuteOverlay.RoundedRect(bounds, 8))
         using (var fillBrush = new SolidBrush(fill))
         using (var pen = new Pen(Focused && Enabled ? _theme.Accent : border))
         {
-            e.Graphics.FillRectangle(fillBrush, bounds);
-            e.Graphics.DrawRectangle(pen, bounds);
+            e.Graphics.FillPath(fillBrush, path);
+            e.Graphics.DrawPath(pen, path);
         }
 
         TextRenderer.DrawText(

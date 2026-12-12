@@ -17,6 +17,7 @@ internal sealed class SettingsForm : Form
     private const string CapturePlaceholder = "Click here, then press a key combination";
 
     private readonly Theme _theme = Theme.Detect();
+    private readonly int _controlHeight;
     private readonly List<Control> _cards = new();
     private readonly ListBox _hotkeysList;
     private readonly TextBox _hotkeyInput;
@@ -90,6 +91,12 @@ internal sealed class SettingsForm : Form
         BackColor = _theme.Background;
         ForeColor = _theme.Text;
         Icon = TrayIcons.App;
+
+        // Buttons take the exact height of a combo box in this font, so a row never looks uneven.
+        using (var probe = new ComboBox { Font = Font, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat })
+        {
+            _controlHeight = probe.Height;
+        }
 
         var root = new TableLayoutPanel
         {
@@ -252,6 +259,9 @@ internal sealed class SettingsForm : Form
         behaviourCard.Controls.Add(_startupBox, 0, 9);
         behaviourCard.SetColumnSpan(_startupBox, 3);
         _remoteStatus = NewHint(string.Empty);
+        _remoteStatus.TextAlign = ContentAlignment.MiddleLeft;
+        _remoteStatus.ForeColor = _theme.Text;
+        _remoteStatus.Margin = new Padding(0, 3, 0, 3);
         var remoteButton = NewButton("Configure...");
         remoteButton.Click += (_, _) => EditRemote();
         AddRow(behaviourCard, 10, "Remote control", _remoteStatus, remoteButton);
@@ -339,7 +349,7 @@ internal sealed class SettingsForm : Form
         ok.Click += (_, _) => ValidateAndSave();
         var cancel = NewButton("Close");
         cancel.DialogResult = DialogResult.Cancel;
-        cancel.Margin = new Padding(8, 0, 0, 0);
+        cancel.Margin = new Padding(8, 3, 0, 3);
         var buttons = new FlowLayoutPanel
         {
             AutoSize = true,
@@ -715,15 +725,14 @@ internal sealed class SettingsForm : Form
 
     private TableLayoutPanel NewCard(string title)
     {
-        var card = new TableLayoutPanel
+        var card = new RoundedCard(_theme)
         {
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
             Dock = DockStyle.Top,
             ColumnCount = 3,
-            Padding = new Padding(14, 10, 14, 12),
+            Padding = new Padding(16, 12, 16, 14),
             Margin = new Padding(0, 0, 0, 12),
-            BackColor = _theme.Card,
         };
         card.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110));
         card.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -807,7 +816,8 @@ internal sealed class SettingsForm : Form
         Margin = new Padding(0, 3, 8, 3),
     };
 
-    private FlatButton NewButton(string text, bool primary = false) => new(text, _theme, primary);
+    private FlatButton NewButton(string text, bool primary = false) =>
+        new(text, _theme, primary) { FixedHeight = _controlHeight, Margin = new Padding(0, 3, 0, 3) };
 
     private static bool IsModifierKey(Keys key) =>
         key is Keys.ControlKey or Keys.LControlKey or Keys.RControlKey

@@ -7,15 +7,18 @@ namespace Tacita.App;
 /// <summary>
 /// Small dialog for the optional HTTP remote control. Kept apart from the main settings so
 /// that window stays short; the choices only take effect when the settings are saved.
+/// Same look as the settings: one rounded card, no disabled controls (they are hard to read in dark mode).
 /// </summary>
 internal sealed class RemoteForm : Form
 {
     private readonly Theme _theme = Theme.Detect();
+    private readonly int _controlHeight;
     private readonly CheckBox _enabled;
     private readonly CheckBox _lan;
     private readonly CheckBox _unmute;
-    private readonly NumericUpDown _port;
+    private readonly TextBox _port;
     private readonly TextBox _token;
+    private readonly Label _error;
 
     public RemoteForm(RemoteSettings current)
     {
@@ -33,79 +36,96 @@ internal sealed class RemoteForm : Form
         ForeColor = _theme.Text;
         Icon = TrayIcons.App;
 
-        var table = new TableLayoutPanel
+        using (var probe = new TextBox { Font = Font, BorderStyle = BorderStyle.FixedSingle })
+        {
+            _controlHeight = probe.Height;
+        }
+
+        var card = new RoundedCard(_theme)
         {
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Dock = DockStyle.Top,
             ColumnCount = 3,
-            Padding = new Padding(16, 14, 16, 12),
+            Padding = new Padding(16, 12, 16, 14),
+            Margin = new Padding(0, 0, 0, 12),
+        };
+        card.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 70));
+        card.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        card.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+
+        var header = new Label
+        {
+            Text = "REMOTE CONTROL",
+            AutoSize = true,
+            Font = new Font(Font.FontFamily, 8.5f, FontStyle.Bold),
+            ForeColor = _theme.Accent,
+            Margin = new Padding(0, 0, 0, 8),
+        };
+        Wide(card, header, 0);
+
+        _enabled = Check("Allow control over HTTP", current.Enabled);
+        _lan = Check("Reachable from other devices on the network", current.AllowLan);
+        _unmute = Check("Allow remote unmute", current.AllowUnmute);
+
+        Wide(card, _enabled, 1);
+        Wide(card, Hint("Off by default. Tacita restarts to apply a change."), 2);
+        Wide(card, _lan, 3);
+        Wide(card, Hint("Without this, only programs on this PC can connect."), 4);
+        Wide(card, _unmute, 5);
+        Wide(card, Hint("Muting always works. Unmuting lets anyone with the token open the microphone."), 6);
+
+        _port = Box(current.Port.ToString());
+        _port.MaxLength = 5;
+        _port.Width = 90;
+        _port.Dock = DockStyle.Left;
+        _port.KeyPress += (_, e) => e.Handled = !char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar);
+
+        _token = Box(current.Token);
+        _token.ReadOnly = true;
+        _token.Dock = DockStyle.Fill;
+        _token.Margin = new Padding(0, 3, 8, 3);
+
+        var copy = Button("Copy");
+        copy.Click += (_, _) => Clipboard.SetText(_token.Text);
+        var renew = Button("New");
+        renew.Click += (_, _) => _token.Text = RemoteApi.NewToken();
+        var tokenButtons = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            WrapContents = false,
+            Margin = new Padding(0),
+            Anchor = AnchorStyles.Right,
             BackColor = _theme.Card,
         };
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 80));
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 300));
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-
-        _enabled = Check("Allow control over HTTP (off by default, applied after a restart)", current.Enabled);
-        _lan = Check("Reachable from other devices on the network, not only this PC", current.AllowLan);
-        _unmute = Check("Allow remote unmute (anyone with the token could open the microphone)", current.AllowUnmute);
-
-        _port = new NumericUpDown
-        {
-            Minimum = 1024,
-            Maximum = 65535,
-            Value = Math.Clamp(current.Port, 1024, 65535),
-            BackColor = _theme.Input,
-            ForeColor = _theme.Text,
-            BorderStyle = BorderStyle.FixedSingle,
-            Width = 100,
-            Margin = new Padding(0, 4, 0, 4),
-        };
-
-        _token = new TextBox
-        {
-            Text = current.Token,
-            ReadOnly = true,
-            BorderStyle = BorderStyle.FixedSingle,
-            BackColor = _theme.Input,
-            ForeColor = _theme.Text,
-            Dock = DockStyle.Fill,
-            Margin = new Padding(0, 4, 8, 4),
-        };
-        var copy = new FlatButton("Copy", _theme, false) { Margin = new Padding(0, 0, 6, 0) };
-        copy.Click += (_, _) => Clipboard.SetText(_token.Text);
-        var renew = new FlatButton("New", _theme, false) { Margin = new Padding(0) };
-        renew.Click += (_, _) => _token.Text = RemoteApi.NewToken();
-        var tokenButtons = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = _theme.Card, Margin = new Padding(0) };
+        copy.Margin = new Padding(0, 3, 6, 3);
         tokenButtons.Controls.Add(copy);
         tokenButtons.Controls.Add(renew);
 
-        var hint = new Label
-        {
-            Text = "Send the token as \"Authorization: Bearer <token>\".\r\n"
-                + "GET /state returns {\"muted\":true}. POST /mute, /unmute and /toggle change it.\r\n"
-                + "Over the network the connection is not encrypted, use it in a network you trust.",
-            AutoSize = true,
-            MaximumSize = new Size(480, 0),
-            ForeColor = _theme.Subtle,
-            Margin = new Padding(0, 8, 0, 4),
-        };
+        Row(card, 7, "Port", _port, null);
+        Row(card, 8, "Token", _token, tokenButtons);
 
-        AddWide(table, _enabled, 0);
-        AddWide(table, _lan, 1);
-        AddWide(table, _unmute, 2);
-        AddRow(table, 3, "Port", _port, null);
-        AddRow(table, 4, "Token", _token, tokenButtons);
-        AddWide(table, hint, 5);
+        Wide(card, Hint(
+            "Send the token as \"Authorization: Bearer <token>\". GET /state returns {\"muted\":true}; "
+            + "POST /mute, /unmute and /toggle change it. Over the network the connection is not encrypted, "
+            + "so use it only in a network you trust."), 9);
 
-        var ok = new FlatButton("OK", _theme, true) { DialogResult = DialogResult.OK };
-        var cancel = new FlatButton("Cancel", _theme, false) { DialogResult = DialogResult.Cancel, Margin = new Padding(8, 0, 0, 0) };
+        _error = Hint(string.Empty);
+        _error.ForeColor = _theme.Error;
+        Wide(card, _error, 10);
+
+        var ok = Button("OK", primary: true);
+        ok.Click += (_, _) => TryAccept();
+        var cancel = Button("Cancel");
+        cancel.DialogResult = DialogResult.Cancel;
+        cancel.Margin = new Padding(8, 3, 0, 3);
         var buttons = new FlowLayoutPanel
         {
             AutoSize = true,
             FlowDirection = FlowDirection.RightToLeft,
             WrapContents = false,
             Anchor = AnchorStyles.Right,
-            Margin = new Padding(0, 10, 0, 0),
+            Margin = new Padding(0),
             BackColor = _theme.Background,
         };
         buttons.Controls.Add(cancel);
@@ -116,17 +136,16 @@ internal sealed class RemoteForm : Form
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
             ColumnCount = 1,
-            Padding = new Padding(12),
+            Padding = new Padding(16, 16, 16, 12),
             BackColor = _theme.Background,
         };
-        root.Controls.Add(table);
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 500));
+        root.Controls.Add(card);
         root.Controls.Add(buttons);
         Controls.Add(root);
 
         AcceptButton = ok;
         CancelButton = cancel;
-        _enabled.CheckedChanged += (_, _) => UpdateEnabled();
-        UpdateEnabled();
     }
 
     /// <summary>The values as edited; the caller decides whether to keep them.</summary>
@@ -135,7 +154,7 @@ internal sealed class RemoteForm : Form
         Enabled = _enabled.Checked,
         AllowLan = _lan.Checked,
         AllowUnmute = _unmute.Checked,
-        Port = (int)_port.Value,
+        Port = int.TryParse(_port.Text, out var port) ? port : RemoteSettings.DefaultPort,
         Token = _token.Text,
     };
 
@@ -150,6 +169,7 @@ internal sealed class RemoteForm : Form
         try
         {
             var on = 1;
+            // 20 = DWMWA_USE_IMMERSIVE_DARK_MODE (Windows 10 20H1 and later).
             Win32.DwmSetWindowAttribute(Handle, 20, ref on, sizeof(int));
         }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
@@ -158,9 +178,15 @@ internal sealed class RemoteForm : Form
         }
     }
 
-    private void UpdateEnabled()
+    private void TryAccept()
     {
-        _lan.Enabled = _unmute.Enabled = _port.Enabled = _enabled.Checked;
+        if (!int.TryParse(_port.Text, out var port) || port < 1024 || port > 65535)
+        {
+            _error.Text = "The port must be a number from 1024 to 65535.";
+            return;
+        }
+
+        DialogResult = DialogResult.OK;
     }
 
     private CheckBox Check(string text, bool isChecked) => new()
@@ -169,32 +195,54 @@ internal sealed class RemoteForm : Form
         AutoSize = true,
         Checked = isChecked,
         ForeColor = _theme.Text,
-        Margin = new Padding(0, 6, 0, 2),
+        Margin = new Padding(0, 6, 0, 0),
     };
 
-    private static void AddWide(TableLayoutPanel table, Control control, int row)
+    private Label Hint(string text) => new()
     {
-        table.Controls.Add(control, 0, row);
-        table.SetColumnSpan(control, 3);
+        Text = text,
+        AutoSize = true,
+        MaximumSize = new Size(440, 0),
+        ForeColor = _theme.Subtle,
+        Margin = new Padding(22, 0, 0, 2),
+    };
+
+    private TextBox Box(string text) => new()
+    {
+        Text = text,
+        BorderStyle = BorderStyle.FixedSingle,
+        BackColor = _theme.Input,
+        ForeColor = _theme.Text,
+        Margin = new Padding(0, 3, 0, 3),
+    };
+
+    private FlatButton Button(string text, bool primary = false) =>
+        new(text, _theme, primary) { FixedHeight = _controlHeight, Margin = new Padding(0, 3, 0, 3) };
+
+    private static void Wide(TableLayoutPanel card, Control control, int row)
+    {
+        card.Controls.Add(control, 0, row);
+        card.SetColumnSpan(control, 3);
     }
 
-    private void AddRow(TableLayoutPanel table, int row, string label, Control main, Control? trailing)
+    private void Row(TableLayoutPanel card, int row, string label, Control main, Control? trailing)
     {
-        table.Controls.Add(new Label
+        card.Controls.Add(new Label
         {
             Text = label,
             AutoSize = true,
             Anchor = AnchorStyles.Left,
             ForeColor = _theme.Text,
+            Margin = new Padding(0, 6, 0, 6),
         }, 0, row);
-        table.Controls.Add(main, 1, row);
+        card.Controls.Add(main, 1, row);
         if (trailing is null)
         {
-            table.SetColumnSpan(main, 2);
+            card.SetColumnSpan(main, 2);
         }
         else
         {
-            table.Controls.Add(trailing, 2, row);
+            card.Controls.Add(trailing, 2, row);
         }
     }
 }
