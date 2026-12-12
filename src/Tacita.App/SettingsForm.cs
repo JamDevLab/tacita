@@ -24,6 +24,7 @@ internal sealed class SettingsForm : Form
     private readonly FlatButton _removeHotkeyButton;
     private readonly ComboBox _modeBox;
     private readonly Label _modeHint;
+    private readonly ComboBox _startBox;
     private readonly CheckBox _enforceBox;
     private readonly CheckBox _soundBox;
     private readonly ComboBox _soundStyleBox;
@@ -52,6 +53,7 @@ internal sealed class SettingsForm : Form
         string customMuteSound,
         string customUnmuteSound,
         bool showOverlay,
+        string startupState,
         IReadOnlyList<(string Id, string Name)> devices,
         bool startWithWindows)
     {
@@ -180,6 +182,20 @@ internal sealed class SettingsForm : Form
         _modeBox.SelectedIndexChanged += (_, _) => UpdateModeHint();
         _modeHint = NewHint(string.Empty);
 
+        _startBox = NewCombo();
+        _startBox.Items.AddRange(new object[]
+        {
+            "Same as last time",
+            "Unmuted",
+            "Muted",
+        });
+        _startBox.SelectedIndex = startupState switch
+        {
+            Settings.StartUnmuted => 1,
+            Settings.StartMuted => 2,
+            _ => 0,
+        };
+
         _enforceBox = NewCheck("Re-apply mute when another app unmutes the microphone", enforceMute);
         _overlayBox = NewCheck("Show a short on-screen notice when the state changes", showOverlay);
         _startupBox = NewCheck("Start with Windows", startWithWindows);
@@ -188,11 +204,12 @@ internal sealed class SettingsForm : Form
         AddRow(behaviourCard, 2, "Mode", _modeBox);
         behaviourCard.Controls.Add(_modeHint, 1, 3);
         behaviourCard.SetColumnSpan(_modeHint, 2);
-        behaviourCard.Controls.Add(_enforceBox, 0, 4);
+        AddRow(behaviourCard, 4, "On start", _startBox);
+        behaviourCard.Controls.Add(_enforceBox, 0, 5);
         behaviourCard.SetColumnSpan(_enforceBox, 3);
-        behaviourCard.Controls.Add(_overlayBox, 0, 5);
+        behaviourCard.Controls.Add(_overlayBox, 0, 6);
         behaviourCard.SetColumnSpan(_overlayBox, 3);
-        behaviourCard.Controls.Add(_startupBox, 0, 6);
+        behaviourCard.Controls.Add(_startupBox, 0, 7);
         behaviourCard.SetColumnSpan(_startupBox, 3);
 
         // --- Sound card ---
@@ -323,6 +340,13 @@ internal sealed class SettingsForm : Form
 
     public string CustomUnmuteSound => _unmuteSoundPath.Text;
 
+    public string StartupState => _startBox.SelectedIndex switch
+    {
+        1 => Settings.StartUnmuted,
+        2 => Settings.StartMuted,
+        _ => Settings.StartLast,
+    };
+
     public bool ShowOverlay => _overlayBox.Checked;
 
     public bool StartWithWindows => _startupBox.Checked;
@@ -339,7 +363,7 @@ internal sealed class SettingsForm : Form
     private void UpdateModeHint()
     {
         _modeHint.Text = Mode == Settings.ModePushToTalk
-            ? "The microphone is muted while idle and opens only while the hotkey is held."
+            ? "The microphone is muted while idle and opens only while the hotkey is held. It always starts muted; \"On start\" is ignored."
             : "Each press flips the microphone between muted and open.";
     }
 
@@ -506,7 +530,7 @@ internal sealed class SettingsForm : Form
             var on = 1;
             // 20 = DWMWA_USE_IMMERSIVE_DARK_MODE (Windows 10 20H1 and later).
             Win32.DwmSetWindowAttribute(Handle, 20, ref on, sizeof(int));
-            foreach (var combo in new[] { _deviceBox, _modeBox, _soundStyleBox })
+            foreach (var combo in new[] { _deviceBox, _modeBox, _startBox, _soundStyleBox })
             {
                 Win32.SetWindowTheme(combo.Handle, "DarkMode_CFD", null);
             }

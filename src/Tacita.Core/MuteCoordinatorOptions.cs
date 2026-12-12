@@ -1,5 +1,18 @@
 namespace Tacita.Core;
 
+/// <summary>What the microphone should be when the coordinator starts.</summary>
+public enum StartState
+{
+    /// <summary>Keep whatever the device reports (muted or open).</summary>
+    Adopt,
+
+    /// <summary>Mute the microphone.</summary>
+    Muted,
+
+    /// <summary>Open the microphone, even if the device is currently muted.</summary>
+    Unmuted,
+}
+
 /// <summary>Behaviour switches for <see cref="MuteCoordinator"/>.</summary>
 public sealed record MuteCoordinatorOptions
 {
@@ -9,8 +22,8 @@ public sealed record MuteCoordinatorOptions
     /// </summary>
     public bool EnforceMute { get; init; } = true;
 
-    /// <summary>Start muted instead of adopting the current device state.</summary>
-    public bool StartMuted { get; init; }
+    /// <summary>State to apply at start. The default adopts the current device state.</summary>
+    public StartState Start { get; init; } = StartState.Adopt;
 
     /// <summary>Minimum time between enforced writes, to avoid a write storm with a fighting app.</summary>
     public TimeSpan MinEnforceInterval { get; init; } = TimeSpan.FromMilliseconds(250);

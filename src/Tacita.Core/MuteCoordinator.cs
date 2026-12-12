@@ -67,10 +67,13 @@ public sealed class MuteCoordinator : IDisposable
         {
             AcquireTarget();
             RefreshActual();
-            _desired = _options.StartMuted
-                ? MicState.Muted
-                : (_actual == MicState.Unknown ? MicState.Unmuted : _actual);
-            ApplyDesired(force: _options.StartMuted);
+            _desired = _options.Start switch
+            {
+                StartState.Muted => MicState.Muted,
+                StartState.Unmuted => MicState.Unmuted,
+                _ => _actual == MicState.Unknown ? MicState.Unmuted : _actual,
+            };
+            ApplyDesired(force: _options.Start != StartState.Adopt);
             _log.Info($"Started: desired={_desired}, actual={_actual}, device={_target?.DisplayName ?? "none"}.");
             return BuildSnapshot();
         });

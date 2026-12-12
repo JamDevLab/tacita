@@ -14,6 +14,17 @@ internal sealed class Settings
     /// <summary>Selected microphone device ID. Empty = system default.</summary>
     public string DeviceId { get; set; } = string.Empty;
 
+    /// <summary>Startup behaviour values for <see cref="StartupState"/>.</summary>
+    public const string StartUnmuted = "unmuted";
+    public const string StartMuted = "muted";
+    public const string StartLast = "last";
+
+    /// <summary>How the microphone should be right after Tacita starts: unmuted, muted or last.</summary>
+    public string StartupState { get; set; } = StartLast;
+
+    /// <summary>Last known state (true = muted), used by "last". Null until a state was seen.</summary>
+    public bool? LastMuted { get; set; }
+
     public string Mode { get; set; } = ModeToggle;
 
     public bool EnforceMute { get; set; } = true;

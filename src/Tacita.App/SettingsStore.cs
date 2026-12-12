@@ -51,6 +51,11 @@ internal sealed class SettingsStore
                 settings.Mode = Settings.ModePushToTalk;
             }
 
+            if (settings.StartupState is not (Settings.StartMuted or Settings.StartUnmuted))
+            {
+                settings.StartupState = Settings.StartLast;
+            }
+
             settings.SoundStyle = FeedbackTone.Normalize(settings.SoundStyle);
             return settings;
         }

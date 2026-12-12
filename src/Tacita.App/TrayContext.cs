@@ -47,7 +47,22 @@ internal sealed class TrayContext : ApplicationContext
         _coordinator = new MuteCoordinator(
             _factory,
             log,
-            new MuteCoordinatorOptions { EnforceMute = _settings.EnforceMute });
+            new MuteCoordinatorOptions
+            {
+                EnforceMute = _settings.EnforceMute,
+                Start = _settings.StartupState switch
+                {
+                    Settings.StartMuted => StartState.Muted,
+                    Settings.StartUnmuted => StartState.Unmuted,
+                    // "last": without a remembered state, keep what the device reports.
+                    _ => _settings.LastMuted switch
+                    {
+                        true => StartState.Muted,
+                        false => StartState.Unmuted,
+                        null => StartState.Adopt,
+                    },
+                },
+            });
 
         _coordinator.Changed += (_, snapshot) => _ui.Post(() => ApplySnapshot(snapshot));
         _factory.VolumeChanged += (_, _) => _ui.Post(_coordinator.OnExternalChange);
@@ -343,6 +358,7 @@ internal sealed class TrayContext : ApplicationContext
             _settings.CustomMuteSound,
             _settings.CustomUnmuteSound,
             _settings.ShowOverlay,
+            _settings.StartupState,
             _factory.GetCaptureDevices(),
             Autostart.IsEnabled());
 
@@ -359,6 +375,7 @@ internal sealed class TrayContext : ApplicationContext
         _settings.PlaySound = form.PlaySound;
         _settings.SoundStyle = form.SoundStyle;
         _settings.ShowOverlay = form.ShowOverlay;
+        _settings.StartupState = form.StartupState;
         _settings.CustomMuteSound = form.CustomMuteSound;
         _settings.CustomUnmuteSound = form.CustomUnmuteSound;
 
@@ -470,6 +487,7 @@ internal sealed class TrayContext : ApplicationContext
 
         var previous = _lastAudibleState;
         _lastAudibleState = snapshot.Effective;
+        RememberState(snapshot.Effective == MicState.Muted);
 
         if (_suppressSound || snapshot.Effective == previous)
         {
@@ -499,6 +517,21 @@ internal sealed class TrayContext : ApplicationContext
             _overlay ??= new MuteOverlay();
             _overlay.ShowState(snapshot.Effective);
         }
+    }
+
+    /// <summary>
+    /// Stores the real state for the "last state" startup option. Skipped in push to talk, where
+    /// the state flips on every key press and the app always starts muted anyway.
+    /// </summary>
+    private void RememberState(bool muted)
+    {
+        if (IsPushToTalk || _settings.LastMuted == muted)
+        {
+            return;
+        }
+
+        _settings.LastMuted = muted;
+        _store.Save(_settings);
     }
 
     private void SetEnforcement(bool enabled)

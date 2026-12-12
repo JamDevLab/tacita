@@ -281,20 +281,41 @@ public sealed class MuteCoordinatorTests
         Assert.False(h.Coordinator.Snapshot.HasError);
     }
 
-    [Fact]
-    public void StartMuted_mutes_on_start()
+    [Theory]
+    [InlineData(StartState.Muted, false, true)]
+    [InlineData(StartState.Muted, true, true)]
+    [InlineData(StartState.Unmuted, true, false)]
+    [InlineData(StartState.Unmuted, false, false)]
+    [InlineData(StartState.Adopt, true, true)]
+    [InlineData(StartState.Adopt, false, false)]
+    public void Start_applies_the_requested_state(StartState start, bool deviceMuted, bool expectedMuted)
     {
-        var target = new FakeTarget();
+        var target = new FakeTarget { Muted = deviceMuted };
         var factory = new FakeFactory { Target = target };
         using var coordinator = new MuteCoordinator(
             factory,
             new NullLog(),
-            new MuteCoordinatorOptions { StartMuted = true, UnmuteOnDispose = false });
+            new MuteCoordinatorOptions { Start = start, UnmuteOnDispose = false });
 
         coordinator.Start();
 
-        Assert.True(target.Muted);
-        Assert.Equal(MicState.Muted, coordinator.Snapshot.Desired);
+        Assert.Equal(expectedMuted, target.Muted);
+        Assert.Equal(expectedMuted ? MicState.Muted : MicState.Unmuted, coordinator.Snapshot.Desired);
+        Assert.Equal(expectedMuted ? MicState.Muted : MicState.Unmuted, coordinator.Snapshot.Actual);
+    }
+
+    [Fact]
+    public void Adopt_does_not_write_to_the_device()
+    {
+        var target = new FakeTarget { Muted = true };
+        using var coordinator = new MuteCoordinator(
+            new FakeFactory { Target = target },
+            new NullLog(),
+            new MuteCoordinatorOptions { UnmuteOnDispose = false });
+
+        coordinator.Start();
+
+        Assert.Equal(0, target.Writes);
     }
 
     [Fact]
