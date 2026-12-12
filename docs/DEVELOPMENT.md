@@ -4,7 +4,7 @@
 
 ## Build and test
 
-You need the .NET 8 SDK. The core and its 78 xUnit tests are platform independent and run on Linux and Windows:
+You need the .NET 8 SDK. The core and its 79 xUnit tests are platform independent and run on Linux and Windows:
 
 ```bash
 dotnet build Tacita.sln -c Release

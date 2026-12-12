@@ -7,7 +7,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ## [Unreleased]
 
 ### Added
-- Five more sounds (glass, marimba, sonar, walkie, thump) next to chime (new default), pop and pulse. Mute always falls, unmute always rises.
+- More sounds (glass, marimba, walkie) next to chime, pop and pulse (new default, first in the list). Mute always falls, unmute always rises.
+- Volume slider for the built-in sounds, and the built-in sounds are louder.
 - Play buttons for both the mute and the unmute sound, also for custom files.
 - Start state option: start unmuted, muted or as last time.
 - On-screen notice (opt-in) when the microphone state changes.
@@ -22,7 +23,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - New app icon: a large microphone with a mute slash.
 - The single click on the tray icon waits for the Windows double-click time so a double click never mutes first.
 - README shortened; configuration and development details moved to `docs/`.
-- Sound styles `chirp` and `blip` were removed; saved settings fall back to `chime`.
+- Sound styles `chirp`, `blip`, `sonar`, `thump`, `tone` and `click` were removed (too quiet); saved settings fall back to `pulse`.
 
 ### Fixed
 - Left click on the tray icon did nothing: `NotifyIcon.MouseUp` always reports `Clicks = 0`. It now uses `MouseClick`.

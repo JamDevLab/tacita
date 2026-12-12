@@ -57,6 +57,7 @@ internal sealed class SettingsStore
             }
 
             settings.SoundStyle = FeedbackTone.Normalize(settings.SoundStyle);
+            settings.SoundVolume = Math.Clamp(settings.SoundVolume, 0, 100);
             return settings;
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)

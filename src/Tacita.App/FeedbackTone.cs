@@ -16,34 +16,49 @@ internal sealed class FeedbackTone : IDisposable
     public const string StylePulse = "pulse";
     public const string StyleGlass = "glass";
     public const string StyleMarimba = "marimba";
-    public const string StyleSonar = "sonar";
     public const string StyleWalkie = "walkie";
-    public const string StyleThump = "thump";
-    public const string StyleTone = "tone";
-    public const string StyleClick = "click";
     public const string StyleCustom = "custom";
 
-    /// <summary>Used for new installs and for unknown or retired style names (chirp, blip).</summary>
-    public const string DefaultStyle = StyleChime;
+    /// <summary>Used for new installs and for unknown or retired style names.</summary>
+    public const string DefaultStyle = StylePulse;
 
     /// <summary>Style names in display order, paired with the label used in the UI.</summary>
     public static readonly (string Id, string Label)[] Styles =
     {
+        (StylePulse, "Pulse (three quick notes)"),
         (StyleChime, "Chime (two soft bell notes)"),
         (StylePop, "Pop (water drop)"),
-        (StylePulse, "Pulse (three quick notes)"),
         (StyleGlass, "Glass (bright ping)"),
         (StyleMarimba, "Marimba (wooden)"),
-        (StyleSonar, "Sonar (long ping)"),
         (StyleWalkie, "Walkie (radio beeps)"),
-        (StyleThump, "Thump (low, soft)"),
-        (StyleTone, "Soft sweep"),
-        (StyleClick, "Click (subtle)"),
         (StyleCustom, "Custom .wav files..."),
     };
 
     private readonly Dictionary<string, ToneSet> _cache = new(StringComparer.OrdinalIgnoreCase);
     private bool _disposed;
+    private int _volume = 100;
+
+    /// <summary>Volume of the built-in sounds, 0 to 100. Custom .wav files play as recorded.</summary>
+    public int Volume
+    {
+        get => _volume;
+        set
+        {
+            value = Math.Clamp(value, 0, 100);
+            if (value == _volume)
+            {
+                return;
+            }
+
+            _volume = value;
+            foreach (var set in _cache.Values)
+            {
+                set.Dispose();
+            }
+
+            _cache.Clear();
+        }
+    }
 
     public static string Normalize(string? style)
     {
@@ -120,7 +135,7 @@ internal sealed class FeedbackTone : IDisposable
         }
 
         var (muted, unmuted) = Definition(style);
-        var set = new ToneSet(ToneSynth.BuildWav(muted), ToneSynth.BuildWav(unmuted));
+        var set = new ToneSet(ToneSynth.BuildWav(muted, _volume / 100.0), ToneSynth.BuildWav(unmuted, _volume / 100.0));
         _cache[style] = set;
         return set;
     }
@@ -134,10 +149,10 @@ internal sealed class FeedbackTone : IDisposable
 
         // One short note that glides, like a drop landing (down) or rising (up).
         StylePop => (
-            new[] { new ToneNote(0, 520, 260, 90, 0.40, 35, 0.15) },
-            new[] { new ToneNote(0, 300, 760, 90, 0.40, 35, 0.15) }),
+            new[] { new ToneNote(0, 520, 260, 90, 0.75, 35, 0.15) },
+            new[] { new ToneNote(0, 300, 760, 90, 0.75, 35, 0.15) }),
 
-        // C major arpeggio: C5 E5 G5 going up for unmute, G5 E5 C5 going down for mute.
+        // Pulse (default): C major arpeggio, C5 E5 G5 up for unmute, G5 E5 C5 down for mute.
         StylePulse => (
             new[] { Pluck(0, 783.99), Pluck(60, 659.25), Pluck(120, 523.25) },
             new[] { Pluck(0, 523.25), Pluck(60, 659.25), Pluck(120, 783.99) }),
@@ -149,41 +164,23 @@ internal sealed class FeedbackTone : IDisposable
 
         // Short wooden notes (A4 / E4) with a fast decay.
         StyleMarimba => (
-            new[] { new ToneNote(0, 440, 440, 140, 0.34, 38, 0.10, 0.28), new ToneNote(85, 329.6, 329.6, 180, 0.34, 48, 0.10, 0.28) },
-            new[] { new ToneNote(0, 329.6, 329.6, 140, 0.34, 38, 0.10, 0.28), new ToneNote(85, 440, 440, 180, 0.34, 48, 0.10, 0.28) }),
-
-        // One long, soft ping that bends a little.
-        StyleSonar => (
-            new[] { new ToneNote(0, 900, 640, 420, 0.30, 110, 0.18) },
-            new[] { new ToneNote(0, 640, 900, 420, 0.30, 110, 0.18) }),
+            new[] { new ToneNote(0, 440, 440, 140, 0.65, 38, 0.10, 0.28), new ToneNote(85, 329.6, 329.6, 180, 0.65, 48, 0.10, 0.28) },
+            new[] { new ToneNote(0, 329.6, 329.6, 140, 0.65, 38, 0.10, 0.28), new ToneNote(85, 440, 440, 180, 0.65, 48, 0.10, 0.28) }),
 
         // Two short radio-style beeps; odd harmonics give the slightly square sound.
-        StyleWalkie => (
-            new[] { new ToneNote(0, 1600, 1600, 55, 0.20, 0, 0, 0.33), new ToneNote(85, 1200, 1200, 55, 0.20, 0, 0, 0.33) },
-            new[] { new ToneNote(0, 1200, 1200, 55, 0.20, 0, 0, 0.33), new ToneNote(85, 1600, 1600, 55, 0.20, 0, 0, 0.33) }),
-
-        // Soft low thump: a short, quickly falling or rising sine.
-        StyleThump => (
-            new[] { new ToneNote(0, 190, 95, 170, 0.55, 55, 0.12) },
-            new[] { new ToneNote(0, 95, 190, 170, 0.55, 55, 0.12) }),
-
-        StyleClick => (
-            new[] { new ToneNote(0, 340, 260, 32, 0.28, 12) },
-            new[] { new ToneNote(0, 420, 520, 32, 0.28, 12) }),
-
         _ => (
-            new[] { new ToneNote(0, 760, 470, 110, 0.22, 60, 0.1) },
-            new[] { new ToneNote(0, 470, 760, 110, 0.22, 60, 0.1) }),
+            new[] { new ToneNote(0, 1600, 1600, 55, 0.40, 0, 0, 0.33), new ToneNote(85, 1200, 1200, 55, 0.40, 0, 0, 0.33) },
+            new[] { new ToneNote(0, 1200, 1200, 55, 0.40, 0, 0, 0.33), new ToneNote(85, 1600, 1600, 55, 0.40, 0, 0, 0.33) }),
     };
 
     private static ToneNote Bell(double offsetMs, double hz) =>
-        new(offsetMs, hz, hz, 300, 0.30, 75, 0.30, 0.08);
+        new(offsetMs, hz, hz, 300, 0.60, 75, 0.30, 0.08);
 
     private static ToneNote Glass(double offsetMs, double hz) =>
-        new(offsetMs, hz, hz, 260, 0.22, 60, 0.45, 0.22);
+        new(offsetMs, hz, hz, 260, 0.45, 60, 0.45, 0.22);
 
     private static ToneNote Pluck(double offsetMs, double hz) =>
-        new(offsetMs, hz, hz, 120, 0.22, 35, 0.20);
+        new(offsetMs, hz, hz, 120, 0.50, 35, 0.20);
 
     public void Dispose()
     {

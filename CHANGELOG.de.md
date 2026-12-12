@@ -7,7 +7,8 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 ## [Unreleased]
 
 ### Neu
-- Fünf weitere Sounds (Glass, Marimba, Sonar, Walkie, Thump) neben Chime (neuer Standard), Pop und Pulse. Stumm klingt immer fallend, an immer steigend.
+- Weitere Sounds (Glass, Marimba, Walkie) neben Chime, Pop und Pulse (neuer Standard, steht oben). Stumm klingt immer fallend, an immer steigend.
+- Lautstärkeregler für die eingebauten Sounds; die eingebauten Sounds sind außerdem lauter.
 - Abspiel-Knöpfe für den Stumm- und den An-Sound, auch für eigene Dateien.
 - Option für den Startzustand: entmutet, stumm oder wie zuletzt.
 - Einblendung (optional), wenn sich der Mikrofon-Zustand ändert.
@@ -22,7 +23,7 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 - Neues Programmsymbol: ein großes Mikrofon mit Stumm-Strich.
 - Der einfache Klick auf das Tray-Symbol wartet die Windows-Doppelklick-Zeit ab, damit ein Doppelklick nie zuerst stummschaltet.
 - README gekürzt; Konfiguration und Entwicklung stehen jetzt unter `docs/`.
-- Die Sound-Stile `chirp` und `blip` entfallen; gespeicherte Einstellungen fallen auf `chime` zurück.
+- Die Sound-Stile `chirp`, `blip`, `sonar`, `thump`, `tone` und `click` entfallen (zu leise); gespeicherte Einstellungen fallen auf `pulse` zurück.
 
 ### Behoben
 - Linksklick auf das Tray-Symbol tat nichts: `NotifyIcon.MouseUp` meldet immer `Clicks = 0`. Jetzt wird `MouseClick` genutzt.

@@ -23,7 +23,8 @@ public static class ToneSynth
     private const double AttackMs = 4;
     private const double MaxReleaseMs = 12;
 
-    public static byte[] BuildWav(IReadOnlyList<ToneNote> notes)
+    /// <param name="gain">Linear volume factor applied to the mix (1 = as written); the result is still clamped.</param>
+    public static byte[] BuildWav(IReadOnlyList<ToneNote> notes, double gain = 1.0)
     {
         ArgumentNullException.ThrowIfNull(notes);
         if (notes.Count == 0)
@@ -46,6 +47,11 @@ public static class ToneSynth
         foreach (var note in notes)
         {
             Render(note, mix);
+        }
+
+        for (var i = 0; i < mix.Length; i++)
+        {
+            mix[i] *= gain;
         }
 
         return ToWav(mix);

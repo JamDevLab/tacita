@@ -35,7 +35,7 @@ src/Tacita.App/           # Windows-specific tray app
   ├── Win32.cs                # P/Invoke signatures
   └── Program.cs              # Entry point, single-instance IPC
 
-tests/Tacita.Core.Tests/  # 78 xUnit tests (run on Linux & Windows)
+tests/Tacita.Core.Tests/  # 79 xUnit tests (run on Linux & Windows)
 ```
 
 ## Build & test commands
@@ -47,7 +47,7 @@ tests/Tacita.Core.Tests/  # 78 xUnit tests (run on Linux & Windows)
 # Build only
 dotnet build Tacita.sln -c Release
 
-# Test (78 tests, platform-independent)
+# Test (79 tests, platform-independent)
 dotnet test Tacita.sln -c Release
 
 # Single-file portable (needs .NET 8 on target)
@@ -90,7 +90,8 @@ makensis installer/tacita.nsi
   "startupState": "last",
   "playSound": true,
   "showOverlay": false,
-  "soundStyle": "chime",
+  "soundStyle": "pulse",
+  "soundVolume": 100,
   "customMuteSound": "",
   "customUnmuteSound": "",
   "startWithWindows": false
@@ -101,7 +102,7 @@ makensis installer/tacita.nsi
 - `deviceId`: empty = system default, or Core Audio endpoint ID
 - `mode`: `toggle` or `pushToTalk`
 - `startupState`: `last` (default; uses `lastMuted`, written by the app), `unmuted` or `muted`; maps to `StartState` in Core
-- `soundStyle`: `chime` (default), `pop`, `pulse`, `glass`, `marimba`, `sonar`, `walkie`, `thump`, `tone`, `click`, or `custom`
+- `soundStyle`: `pulse` (default), `chime`, `pop`, `glass`, `marimba`, `walkie`, or `custom`; `soundVolume` 0-100 scales the built-ins only
 
 ## Hotkey parsing rules
 

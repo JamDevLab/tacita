@@ -28,7 +28,7 @@ Stelle **Mode** auf *Push to talk*. Das Mikrofon ist sofort stumm, öffnet sich,
 
 ## Sounds
 
-Aktiviere **Play a sound on mute and unmute** und wähle einen **Style**: Chime, Pop, Pulse, Glass, Marimba, Sonar, Walkie, Thump, Soft sweep oder Click. Sie werden im Speicher erzeugt, die App bringt keine Audiodateien mit. Mit **Play mute** und **Play unmute** hörst du sie an. Bei *Custom .wav files...* erscheinen zwei Dateiauswahlen; fehlt eine Datei, wird Chime gespielt.
+Aktiviere **Play a sound on mute and unmute** und wähle einen **Style**: Pulse (Standard), Chime, Pop, Glass, Marimba oder Walkie. **Volume** regelt die eingebauten Sounds (eigene `.wav`-Dateien laufen unverändert). Sie werden im Speicher erzeugt, die App bringt keine Audiodateien mit. Mit **Play mute** und **Play unmute** hörst du sie an. Bei *Custom .wav files...* erscheinen zwei Dateiauswahlen; fehlt eine Datei, wird Chime gespielt.
 
 ## Einblendung
 
@@ -45,7 +45,8 @@ Aktiviere **Play a sound on mute and unmute** und wähle einen **Style**: Chime,
   "startupState": "last",
   "playSound": true,
   "showOverlay": false,
-  "soundStyle": "chime",
+  "soundStyle": "pulse",
+  "soundVolume": 100,
   "customMuteSound": "",
   "customUnmuteSound": "",
   "startWithWindows": false
@@ -58,7 +59,8 @@ Aktiviere **Play a sound on mute and unmute** und wähle einen **Style**: Chime,
 * `enforceMute`: Stummschaltung erneut anwenden, wenn eine andere App das Mikrofon freigibt. Das Tray-Menü ändert denselben Wert.
 * `startupState`: `last` (Standard), `unmuted` oder `muted`. `lastMuted` schreibt Tacita selbst, um den Zustand zu merken; nicht anfassen.
 * `playSound`: Sounds bei Stumm und An abspielen.
-* `soundStyle`: `chime`, `pop`, `pulse`, `glass`, `marimba`, `sonar`, `walkie`, `thump`, `tone`, `click` oder `custom`. Unbekannte Werte (auch die entfernten `chirp` und `blip`) werden zu `chime`.
+* `soundStyle`: `pulse`, `chime`, `pop`, `glass`, `marimba`, `walkie` oder `custom`. Unbekannte Werte (auch die entfernten `sonar`, `thump`, `tone`, `click`, `chirp` und `blip`) werden zu `pulse`.
+* `soundVolume`: 0 bis 100, Lautstärke der eingebauten Sounds. Standard `100`.
 * `customMuteSound`, `customUnmuteSound`: vollständige Pfade zu `.wav`-Dateien, genutzt bei `soundStyle` = `custom`.
 * `showOverlay`: Einblendung anzeigen. Standard `false`.
 * `startWithWindows`: Autostart-Eintrag im Run-Schlüssel des Benutzers.

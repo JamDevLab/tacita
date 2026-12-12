@@ -25,7 +25,7 @@
 * **Tray click toggles**, double click opens the settings.
 * **Start state:** start unmuted, muted or as you left it.
 * **Enforce mute:** optionally re-mutes when another app unmutes the microphone (throttled, never fights a deliberate mute).
-* **Ten built-in sounds** or your own `.wav` files. Mute falls, unmute rises.
+* **Six built-in sounds** with a volume slider, or your own `.wav` files. Mute falls, unmute rises.
 * **Optional on-screen notice** after each change, off by default.
 * **Light and dark mode** for the settings and the tray menu.
 * **Microphone choice**, and Tacita opens the microphone when it exits, so you are never left silently muted.

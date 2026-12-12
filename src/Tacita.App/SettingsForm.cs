@@ -28,6 +28,7 @@ internal sealed class SettingsForm : Form
     private readonly CheckBox _enforceBox;
     private readonly CheckBox _soundBox;
     private readonly ComboBox _soundStyleBox;
+    private readonly TrackBar _volumeBar;
     private readonly FlatButton _previewMuteButton;
     private readonly FlatButton _previewUnmuteButton;
     private readonly ComboBox _deviceBox;
@@ -52,6 +53,7 @@ internal sealed class SettingsForm : Form
         string soundStyle,
         string customMuteSound,
         string customUnmuteSound,
+        int soundVolume,
         bool showOverlay,
         string startupState,
         IReadOnlyList<(string Id, string Name)> devices,
@@ -237,6 +239,21 @@ internal sealed class SettingsForm : Form
         }
         _soundStyleBox.SelectedIndexChanged += (_, _) => UpdateSoundControls();
 
+        _volumeBar = new TrackBar
+        {
+            Minimum = 0,
+            Maximum = 100,
+            TickFrequency = 25,
+            SmallChange = 5,
+            LargeChange = 20,
+            Value = Math.Clamp(soundVolume, 0, 100),
+            AutoSize = false,
+            Height = 32,
+            BackColor = _theme.Card,
+        };
+        _preview.Volume = _volumeBar.Value;
+        _volumeBar.ValueChanged += (_, _) => _preview.Volume = _volumeBar.Value;
+
         _previewMuteButton = NewButton("Play mute");
         _previewMuteButton.Margin = new Padding(0, 0, 6, 0);
         _previewUnmuteButton = NewButton("Play unmute");
@@ -263,8 +280,9 @@ internal sealed class SettingsForm : Form
         soundCard.Controls.Add(_soundBox, 0, 1);
         soundCard.SetColumnSpan(_soundBox, 3);
         AddRow(soundCard, 2, "Style", _soundStyleBox, previewFlow);
-        var muteLabel = AddRow(soundCard, 3, "Mute sound", _muteSoundPath, _browseMuteSound);
-        var unmuteLabel = AddRow(soundCard, 4, "Unmute sound", _unmuteSoundPath, _browseUnmuteSound);
+        AddRow(soundCard, 3, "Volume", _volumeBar);
+        var muteLabel = AddRow(soundCard, 4, "Mute sound", _muteSoundPath, _browseMuteSound);
+        var unmuteLabel = AddRow(soundCard, 5, "Unmute sound", _unmuteSoundPath, _browseUnmuteSound);
         _customRows = new Control[] { muteLabel, _muteSoundPath, _browseMuteSound, unmuteLabel, _unmuteSoundPath, _browseUnmuteSound };
 
         // --- Buttons ---
@@ -336,6 +354,8 @@ internal sealed class SettingsForm : Form
             ? FeedbackTone.Styles[_soundStyleBox.SelectedIndex].Id
             : FeedbackTone.DefaultStyle;
 
+    public int SoundVolume => _volumeBar.Value;
+
     public string CustomMuteSound => _muteSoundPath.Text;
 
     public string CustomUnmuteSound => _unmuteSoundPath.Text;
@@ -371,6 +391,7 @@ internal sealed class SettingsForm : Form
     {
         var enabled = _soundBox.Checked;
         _soundStyleBox.Enabled = enabled;
+        _volumeBar.Enabled = enabled;
         _previewMuteButton.Enabled = enabled;
         _previewUnmuteButton.Enabled = enabled;
 

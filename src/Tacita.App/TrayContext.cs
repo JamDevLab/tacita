@@ -37,7 +37,7 @@ internal sealed class TrayContext : ApplicationContext
         _store = new SettingsStore(log);
         _settings = _store.Load();
         _ui = new UiDispatcher();
-        _tones = new FeedbackTone();
+        _tones = new FeedbackTone { Volume = _settings.SoundVolume };
 
         _factory = new SoundEndpointTargetFactory(log);
         if (!string.IsNullOrWhiteSpace(_settings.DeviceId))
@@ -359,6 +359,7 @@ internal sealed class TrayContext : ApplicationContext
             _settings.SoundStyle,
             _settings.CustomMuteSound,
             _settings.CustomUnmuteSound,
+            _settings.SoundVolume,
             _settings.ShowOverlay,
             _settings.StartupState,
             _factory.GetCaptureDevices(),
@@ -376,6 +377,8 @@ internal sealed class TrayContext : ApplicationContext
         _enforceItem.Checked = form.EnforceMute;
         _settings.PlaySound = form.PlaySound;
         _settings.SoundStyle = form.SoundStyle;
+        _settings.SoundVolume = form.SoundVolume;
+        _tones.Volume = form.SoundVolume;
         _settings.ShowOverlay = form.ShowOverlay;
         _settings.StartupState = form.StartupState;
         _settings.CustomMuteSound = form.CustomMuteSound;

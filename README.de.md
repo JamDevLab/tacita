@@ -25,7 +25,7 @@
 * **Klick auf das Symbol schaltet um**, Doppelklick öffnet die Einstellungen.
 * **Startzustand:** entmutet, stumm oder wie zuletzt.
 * **Stummschaltung erzwingen:** schaltet wieder stumm, wenn eine andere App das Mikrofon freigibt (gedrosselt, kämpft nie gegen eine bewusste Stummschaltung).
-* **Zehn eingebaute Sounds** oder eigene `.wav`-Dateien. Stumm klingt fallend, an klingt steigend.
+* **Sechs eingebaute Sounds** mit Lautstärkeregler oder eigene `.wav`-Dateien. Stumm klingt fallend, an klingt steigend.
 * **Optionale Einblendung** nach jeder Änderung, standardmäßig aus.
 * **Heller und dunkler Modus** für Einstellungen und Tray-Menü.
 * **Mikrofonauswahl**, und Tacita öffnet das Mikrofon beim Beenden, damit du nie unbemerkt stumm bleibst.

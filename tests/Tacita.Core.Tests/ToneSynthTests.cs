@@ -61,6 +61,16 @@ public class ToneSynthTests
     }
 
     [Fact]
+    public void Gain_scales_the_peak()
+    {
+        var note = new[] { new ToneNote(0, 440, 440, 100, 0.4) };
+        var full = Samples(ToneSynth.BuildWav(note)).Max(s => Math.Abs((int)s));
+        var half = Samples(ToneSynth.BuildWav(note, 0.5)).Max(s => Math.Abs((int)s));
+
+        Assert.InRange(half, (full / 2) - 2, (full / 2) + 2);
+    }
+
+    [Fact]
     public void Decay_makes_the_tail_quieter_than_the_start()
     {
         var samples = Samples(ToneSynth.BuildWav(new[] { new ToneNote(0, 800, 800, 300, 0.5, 40) }));

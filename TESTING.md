@@ -66,7 +66,7 @@ Run these once in light mode and once in dark mode (Windows Settings > Personali
 
 1. Open Settings from the tray menu. All three cards are fully visible, nothing is cut off or overlaps, the title bar matches the theme.
 2. Set the DPI scale to 150 % and open Settings again: text and buttons are not clipped.
-3. Style = *Chime*, click **Play mute**: two notes falling. **Play unmute**: two notes rising. Repeat for *Pop*, *Pulse*, *Soft sweep*, *Click*.
+3. Style = *Pulse*, click **Play mute**: three notes falling. **Play unmute**: three notes rising. Repeat for the other styles, then drag **Volume** to 0 (silent), 50 and 100 and play again.
 4. Style = *Custom .wav files...*: the two file rows appear (and the dialog grows). Any other style hides them.
 5. Untick *Play a sound*: style and both play buttons are disabled.
 6. Left click the tray icon: the microphone toggles once.

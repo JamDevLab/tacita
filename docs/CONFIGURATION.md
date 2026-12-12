@@ -28,7 +28,7 @@ Set **Mode** to *Push to talk*. The microphone is muted as soon as the mode is a
 
 ## Sounds
 
-Enable **Play a sound on mute and unmute** and pick a **Style**: Chime, Pop, Pulse, Glass, Marimba, Sonar, Walkie, Thump, Soft sweep or Click. They are synthesised in memory, no audio files ship with the app. Use **Play mute** and **Play unmute** to listen. With *Custom .wav files...* two file pickers appear; a missing file falls back to Chime.
+Enable **Play a sound on mute and unmute** and pick a **Style**: Pulse (default), Chime, Pop, Glass, Marimba or Walkie. **Volume** scales the built-in sounds (custom `.wav` files play as recorded). They are synthesised in memory, no audio files ship with the app. Use **Play mute** and **Play unmute** to listen. With *Custom .wav files...* two file pickers appear; a missing file falls back to Chime.
 
 ## On-screen notice
 
@@ -45,7 +45,8 @@ Enable **Play a sound on mute and unmute** and pick a **Style**: Chime, Pop, Pul
   "startupState": "last",
   "playSound": true,
   "showOverlay": false,
-  "soundStyle": "chime",
+  "soundStyle": "pulse",
+  "soundVolume": 100,
   "customMuteSound": "",
   "customUnmuteSound": "",
   "startWithWindows": false
@@ -58,7 +59,8 @@ Enable **Play a sound on mute and unmute** and pick a **Style**: Chime, Pop, Pul
 * `enforceMute`: re-apply mute when another app unmutes the microphone. The tray menu changes the same value.
 * `startupState`: `last` (default), `unmuted` or `muted`. `lastMuted` is written by Tacita to remember the state; leave it alone.
 * `playSound`: play the mute and unmute sounds.
-* `soundStyle`: `chime`, `pop`, `pulse`, `glass`, `marimba`, `sonar`, `walkie`, `thump`, `tone`, `click` or `custom`. Unknown values (including the retired `chirp` and `blip`) fall back to `chime`.
+* `soundStyle`: `pulse`, `chime`, `pop`, `glass`, `marimba`, `walkie` or `custom`. Unknown values (including the retired `sonar`, `thump`, `tone`, `click`, `chirp` and `blip`) fall back to `pulse`.
+* `soundVolume`: 0 to 100, volume of the built-in sounds. Default `100`.
 * `customMuteSound`, `customUnmuteSound`: full paths to `.wav` files, used when `soundStyle` is `custom`.
 * `showOverlay`: show the on-screen notice. Default `false`.
 * `startWithWindows`: autostart entry in the user Run key.
