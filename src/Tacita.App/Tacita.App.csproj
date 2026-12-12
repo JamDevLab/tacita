@@ -7,7 +7,7 @@
     <RootNamespace>Tacita.App</RootNamespace>
     <AssemblyName>Tacita</AssemblyName>
     <ApplicationIcon>$(MSBuildThisFileDirectory)../../assets/tacita.ico</ApplicationIcon>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 

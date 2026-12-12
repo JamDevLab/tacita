@@ -6,6 +6,11 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-12
+
+### Geändert
+- Kürzere Namen der Sound-Stile (Pulse, Chime, Pop, Glass, Marimba, Walkie, Eigene Dateien...), damit sie ins Dropdown passen, auch auf Deutsch.
+
 ## [1.2.0] - 2026-12-12
 
 ### Hinzugefügt
@@ -92,7 +97,8 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 ### Neu
 - Erste Version: globales Tastenkürzel (Standard `Ctrl+Alt+M`), Tray-Symbol mit dem echten Gerätezustand (Mint, Rot, Grau), Linksklick schaltet um, Menü per Rechtsklick, xUnit-Tests.
 
-[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/JamDevLab/tacita/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/JamDevLab/tacita/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/JamDevLab/tacita/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/JamDevLab/tacita/releases/tag/v1.0.0
