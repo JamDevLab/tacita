@@ -98,7 +98,12 @@ internal sealed class FlatSlider : Control
 
     protected override void OnMouseWheel(MouseEventArgs e)
     {
-        // Same reasoning as FlatCombo: scrolling the dialog must not move the slider.
+        // Same as FlatCombo: only reached while the slider has focus.
+        if (Enabled)
+        {
+            Value += e.Delta > 0 ? 5 : -5;
+        }
+
         if (e is HandledMouseEventArgs handled)
         {
             handled.Handled = true;

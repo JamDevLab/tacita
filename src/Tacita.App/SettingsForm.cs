@@ -85,37 +85,39 @@ internal sealed class SettingsForm : Form
         ShowInTaskbar = true;
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.Font;
-        AutoSize = true;
-        AutoSizeMode = AutoSizeMode.GrowAndShrink;
         Font = new Font("Segoe UI", 9.5f);
         BackColor = _theme.Background;
         ForeColor = _theme.Text;
         Icon = TrayIcons.App;
 
         // Buttons take the exact height of a combo box in this font, so a row never looks uneven.
-        _controlHeight = TextRenderer.MeasureText("Ag", Font).Height + 12;
+        _controlHeight = TextRenderer.MeasureText("Ag", Font).Height + 10;
 
         var root = new TableLayoutPanel
         {
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
             ColumnCount = 1,
-            Padding = new Padding(16, 16, 16, 12),
+            Dock = DockStyle.Top,
+            Padding = new Padding(12, 12, 12, 0),
             BackColor = _theme.Background,
         };
-        root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 540));
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 520));
 
         // --- Hotkeys card ---
         var hotkeysCard = NewCard("Hotkeys");
         _hotkeysList = new ListBox
         {
-            Dock = DockStyle.Fill,
-            Height = 76,
             SelectionMode = SelectionMode.One,
             BorderStyle = BorderStyle.None,
             BackColor = _theme.Input,
             ForeColor = _theme.Text,
             IntegralHeight = false,
+        };
+        var hotkeysFrame = new FlatFrame(_theme, _hotkeysList)
+        {
+            Dock = DockStyle.Fill,
+            Height = 62,
             Margin = new Padding(0, 0, 8, 6),
         };
         foreach (var hk in hotkeys)
@@ -159,8 +161,8 @@ internal sealed class SettingsForm : Form
             "Single keys work for F1-F24, the numpad, Pause, ScrollLock and media keys. " +
             "Letters, digits and Space need Ctrl, Alt, Shift or Win.");
 
-        hotkeysCard.Controls.Add(_hotkeysList, 0, 1);
-        hotkeysCard.SetColumnSpan(_hotkeysList, 2);
+        hotkeysCard.Controls.Add(hotkeysFrame, 0, 1);
+        hotkeysCard.SetColumnSpan(hotkeysFrame, 2);
         hotkeysCard.Controls.Add(_removeHotkeyButton, 2, 1);
         hotkeysCard.Controls.Add(_hotkeyInput, 0, 2);
         hotkeysCard.SetColumnSpan(_hotkeyInput, 2);
@@ -357,8 +359,8 @@ internal sealed class SettingsForm : Form
         {
             AutoSize = true,
             ColumnCount = 2,
-            Dock = DockStyle.Fill,
-            Margin = new Padding(0, 4, 0, 0),
+            Dock = DockStyle.Bottom,
+            Padding = new Padding(14, 6, 14, 10),
             BackColor = _theme.Background,
         };
         footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -386,8 +388,22 @@ internal sealed class SettingsForm : Form
         about.Controls.Add(appLink);
         about.Controls.Add(rest);
         footer.Controls.Add(about, 0, 0);
-        root.Controls.Add(footer);
-        Controls.Add(root);
+
+        // The cards scroll when the screen is too short; the footer with Save and Close stays in view.
+        var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = _theme.Background };
+        scroll.Controls.Add(root);
+        Controls.Add(scroll);
+        Controls.Add(footer);
+
+        var preferred = root.GetPreferredSize(Size.Empty);
+        var footerHeight = footer.GetPreferredSize(new Size(preferred.Width, 0)).Height;
+        var total = preferred.Height + footerHeight + 4;
+        var chrome = SystemInformation.CaptionHeight + (SystemInformation.FrameBorderSize.Height * 2) + 8;
+        var available = Screen.FromPoint(Cursor.Position).WorkingArea.Height - chrome;
+        var needsScroll = total > available;
+        ClientSize = new Size(
+            preferred.Width + (needsScroll ? SystemInformation.VerticalScrollBarWidth : 0),
+            Math.Min(total, available));
 
         AcceptButton = ok;
         CancelButton = cancel;
@@ -712,8 +728,8 @@ internal sealed class SettingsForm : Form
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
             Dock = DockStyle.Top,
             ColumnCount = 3,
-            Padding = new Padding(16, 12, 16, 14),
-            Margin = new Padding(0, 0, 0, 12),
+            Padding = new Padding(14, 10, 14, 10),
+            Margin = new Padding(0, 0, 0, 8),
         };
         card.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110));
         card.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -725,7 +741,7 @@ internal sealed class SettingsForm : Form
             AutoSize = true,
             Font = new Font(Font.FontFamily, 8.5f, FontStyle.Bold),
             ForeColor = _theme.Accent,
-            Margin = new Padding(0, 0, 0, 8),
+            Margin = new Padding(0, 0, 0, 4),
         };
         card.Controls.Add(header, 0, 0);
         card.SetColumnSpan(header, 3);
@@ -741,7 +757,7 @@ internal sealed class SettingsForm : Form
             AutoSize = true,
             Anchor = AnchorStyles.Left,
             ForeColor = _theme.Text,
-            Margin = new Padding(0, 6, 0, 6),
+            Margin = new Padding(0, 4, 0, 4),
         };
         main.Dock = DockStyle.Fill;
         card.Controls.Add(caption, 0, row);
@@ -775,7 +791,7 @@ internal sealed class SettingsForm : Form
         AutoSize = true,
         Checked = isChecked,
         ForeColor = _theme.Text,
-        Margin = new Padding(0, 6, 0, 2),
+        Margin = new Padding(0, 4, 0, 2),
     };
 
     private FlatCombo NewCombo() => new(_theme, _controlHeight)

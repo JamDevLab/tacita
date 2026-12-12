@@ -134,7 +134,13 @@ internal sealed class FlatCombo : Control
 
     protected override void OnMouseWheel(MouseEventArgs e)
     {
-        // Scrolling over a closed list would silently change a setting while the user scrolls the dialog.
+        // WinForms only delivers the wheel to the focused control, so scrolling the dialog does not
+        // change a setting by accident; with the combo focused the wheel steps through the entries.
+        if (Enabled && !_drop.Visible)
+        {
+            SelectedIndex += e.Delta > 0 ? -1 : 1;
+        }
+
         if (e is HandledMouseEventArgs handled)
         {
             handled.Handled = true;
