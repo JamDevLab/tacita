@@ -13,10 +13,10 @@ import { fileURLToPath } from 'node:url';
 const CONFIG = {
   name: 'Tacita',
   tag: 'System-wide microphone mute for Windows that tells you the truth.',                       // same text as in the README header
-  sub: ['One hotkey mutes every app at once.', 'Reads the real device state, never a cached flag.'],  // one or two short lines
+  sub: ['One hotkey mutes every app at once.', 'Reads the real device state, not a cached flag.'],  // one or two short lines
   foot: ['Apache-2.0', 'Windows 10/11', 'Tray app'],  // shown after "Open source ·"
   icon: 'assets/tacita-256.png',
-  colors: { bg: '#0f1514', glow: '#1c332d', text: '#e6efec', accent: '#3ddc97', muted: '#8fa39d', frame: '#34453f' },
+  colors: { bg: '#0f1514', glow: '#0f1514', text: '#e6efec', accent: '#3ddc97', muted: '#8fa39d', frame: '#34453f' },
   // phones: 1-3 phone screenshots, centre first | watches: 1-3 round watch screenshots, centre first
   // window: one screenshot in a window frame
   // terminal: text file shown in a terminal | icon: big icon and chips, only if there is nothing to show
