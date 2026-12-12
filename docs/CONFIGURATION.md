@@ -28,7 +28,7 @@ Set **Mode** to *Push to talk*. The microphone is muted as soon as the mode is a
 
 ## Sounds
 
-Enable **Play a sound on mute and unmute** and pick a **Style**: Pulse (default), Chime, Pop, Glass, Marimba or Walkie. **Volume** scales the built-in sounds (custom `.wav` files play as recorded). They are synthesised in memory, no audio files ship with the app. Use **Play mute** and **Play unmute** to listen. With *Custom .wav files...* two file pickers appear; a missing file falls back to Chime.
+Enable **Play a sound on mute and unmute** and pick a **Style**: Pulse (default), Chime, Pop, Glass, Marimba or Walkie. **Volume** scales the built-in sounds (custom `.wav` files play as recorded). They are synthesised in memory, no audio files ship with the app. Use **Play mute** and **Play unmute** to listen. With *Custom files...* two file pickers appear; a missing file falls back to Chime.
 
 ## On-screen notice
 

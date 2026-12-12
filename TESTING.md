@@ -43,8 +43,8 @@ The audio backend cannot run on Linux, so these checks have to happen on a Windo
 | 30 | Switch back to toggle mode | One press toggles again |
 | 31 | Settings > Microphone dropdown: select a specific device | That device is controlled; tooltip shows its name |
 | 32 | Change default input device in Windows Settings | Tacita follows and reapplies mute state to the new device |
-| 33 | Settings > Sound Style: *Custom .wav files...*, browse mute/unmute `.wav` | Custom sounds play on mute/unmute; built-in styles ignored |
-| 34 | Settings > Sound Style: *Custom .wav files...*, leave one file empty | Falls back to built-in for the missing sound |
+| 33 | Settings > Sound Style: *Custom files...*, browse mute/unmute `.wav` | Custom sounds play on mute/unmute; built-in styles ignored |
+| 34 | Settings > Sound Style: *Custom files...*, leave one file empty | Falls back to built-in for the missing sound |
 | 35 | Tray menu > "Push to talk" checkbox | Toggles mode immediately, hotkey behavior switches |
 | 36 | Tray menu > "Enforce mute" checkbox | Toggles enforcement immediately |
 | 36b | Tray menu > "On-screen notice" checkbox | Toggles the notice at once; the settings checkbox agrees after reopening |
@@ -75,7 +75,7 @@ Run these once in light mode and once in dark mode (Windows Settings > Personali
 1. Open Settings from the tray menu. All three cards are fully visible, nothing is cut off or overlaps, the title bar matches the theme.
 2. Set the DPI scale to 150 % and open Settings again: text and buttons are not clipped.
 3. Style = *Pulse*, click **Play mute**: three notes falling. **Play unmute**: three notes rising. Repeat for the other styles, then drag **Volume** to 0 (silent), 50 and 100 and play again.
-4. Style = *Custom .wav files...*: the two file rows appear (and the dialog grows). Any other style hides them.
+4. Style = *Custom files...*: the two file rows appear (and the dialog grows). Any other style hides them.
 5. Untick *Play a sound*: style and both play buttons are disabled.
 6. Left click the tray icon: the microphone toggles once.
 7. Double click the tray icon: the settings open and the microphone ends in the state it had before (the undo is silent: no second sound, no overlay).

@@ -25,13 +25,13 @@ internal sealed class FeedbackTone : IDisposable
     /// <summary>Style names in display order, paired with the label used in the UI.</summary>
     public static readonly (string Id, string Label)[] Styles =
     {
-        (StylePulse, "Pulse (three quick notes)"),
-        (StyleChime, "Chime (two soft bell notes)"),
-        (StylePop, "Pop (water drop)"),
-        (StyleGlass, "Glass (bright ping)"),
-        (StyleMarimba, "Marimba (wooden)"),
-        (StyleWalkie, "Walkie (radio beeps)"),
-        (StyleCustom, "Custom .wav files..."),
+        (StylePulse, "Pulse"),
+        (StyleChime, "Chime"),
+        (StylePop, "Pop"),
+        (StyleGlass, "Glass"),
+        (StyleMarimba, "Marimba"),
+        (StyleWalkie, "Walkie"),
+        (StyleCustom, "Custom files..."),
     };
 
     private readonly Dictionary<string, ToneSet> _cache = new(StringComparer.OrdinalIgnoreCase);
