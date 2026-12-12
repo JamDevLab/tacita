@@ -6,7 +6,7 @@ namespace Tacita.App;
 /// <summary>
 /// Short feedback tones generated at runtime: falling for mute, rising for unmute.
 /// Several styles are available, all synthesised in memory, so no audio files ship
-/// next to the exe and there is nothing to lose or break.
+/// next to the exe and there is nothing to lose or break. Also supports custom .wav files.
 /// </summary>
 internal sealed class FeedbackTone : IDisposable
 {
@@ -14,6 +14,7 @@ internal sealed class FeedbackTone : IDisposable
     public const string StyleChirp = "chirp";
     public const string StyleBlip = "blip";
     public const string StyleClick = "click";
+    public const string StyleCustom = "custom";
 
     /// <summary>Style names in display order, paired with the label used in the UI.</summary>
     public static readonly (string Id, string Label)[] Styles =
@@ -22,9 +23,11 @@ internal sealed class FeedbackTone : IDisposable
         (StyleChirp, "Chirp (short, bright)"),
         (StyleBlip, "Blip (two notes)"),
         (StyleClick, "Click (subtle)"),
+        (StyleCustom, "Custom .wav files..."),
     };
 
     private readonly Dictionary<string, ToneSet> _cache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, CustomSoundSet> _customCache = new(StringComparer.OrdinalIgnoreCase);
     private bool _disposed;
 
     public static string Normalize(string? style)
@@ -43,18 +46,28 @@ internal sealed class FeedbackTone : IDisposable
         return StyleTone;
     }
 
-    public void PlayMuted(string style) => Play(style, muted: true);
+    public void PlayMuted(string style, string? customMutePath = null) =>
+        Play(style, muted: true, customPath: customMutePath);
 
-    public void PlayUnmuted(string style) => Play(style, muted: false);
+    public void PlayUnmuted(string style, string? customUnmutePath = null) =>
+        Play(style, muted: false, customPath: customUnmutePath);
 
-    private void Play(string style, bool muted)
+    private void Play(string style, bool muted, string? customPath)
     {
         if (_disposed)
         {
             return;
         }
 
-        var set = GetSet(Normalize(style));
+        var normalized = Normalize(style);
+
+        if (normalized == StyleCustom && !string.IsNullOrWhiteSpace(customPath) && File.Exists(customPath))
+        {
+            PlayCustom(customPath);
+            return;
+        }
+
+        var set = GetSet(normalized);
         try
         {
             (muted ? set.MutedPlayer : set.UnmutedPlayer).Play();
@@ -62,6 +75,19 @@ internal sealed class FeedbackTone : IDisposable
         catch
         {
             // No audio device, or the shell is shutting down. Sound is optional feedback.
+        }
+    }
+
+    private void PlayCustom(string path)
+    {
+        try
+        {
+            using var player = new SoundPlayer(path);
+            player.Play();
+        }
+        catch
+        {
+            // Invalid file or no audio device.
         }
     }
 
@@ -166,7 +192,13 @@ internal sealed class FeedbackTone : IDisposable
             set.Dispose();
         }
 
+        foreach (var set in _customCache.Values)
+        {
+            set.Dispose();
+        }
+
         _cache.Clear();
+        _customCache.Clear();
     }
 
     private readonly record struct ToneSegment(double StartHz, double EndHz, int Milliseconds, double Amplitude);
@@ -210,5 +242,17 @@ internal sealed class FeedbackTone : IDisposable
             _mutedStream.Dispose();
             _unmutedStream.Dispose();
         }
+    }
+
+    private sealed class CustomSoundSet : IDisposable
+    {
+        public SoundPlayer Player { get; }
+
+        public CustomSoundSet(string path)
+        {
+            Player = new SoundPlayer(path);
+        }
+
+        public void Dispose() => Player.Dispose();
     }
 }

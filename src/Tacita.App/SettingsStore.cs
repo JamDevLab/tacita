@@ -36,9 +36,10 @@ internal sealed class SettingsStore
 
             var json = File.ReadAllText(FilePath);
             var settings = JsonSerializer.Deserialize<Settings>(json, JsonOptions) ?? new Settings();
-            if (string.IsNullOrWhiteSpace(settings.Hotkey))
+
+            if (settings.Hotkeys == null || settings.Hotkeys.Count == 0)
             {
-                settings.Hotkey = HotkeyBinding.Default.ToString();
+                settings.Hotkeys = new List<string> { HotkeyBinding.Default.ToString() };
             }
 
             if (!string.Equals(settings.Mode, Settings.ModePushToTalk, StringComparison.OrdinalIgnoreCase))

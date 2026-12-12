@@ -71,6 +71,7 @@ internal sealed class SoundEndpointTargetFactory : IMicTargetFactory, IDisposabl
     private readonly ITacitaLog _log;
     private readonly MMDeviceEnumerator _enumerator;
     private readonly NotificationClient _client;
+    private string? _preferredDeviceId;
     private bool _disposed;
 
     public SoundEndpointTargetFactory(ITacitaLog log)
@@ -94,6 +95,11 @@ internal sealed class SoundEndpointTargetFactory : IMicTargetFactory, IDisposabl
         }
     }
 
+    public void SetPreferredDevice(string? deviceId)
+    {
+        _preferredDeviceId = string.IsNullOrWhiteSpace(deviceId) ? null : deviceId;
+    }
+
     /// <summary>Raised on a COM thread when another app changes the endpoint volume or mute state.</summary>
     public event EventHandler? VolumeChanged;
 
@@ -102,6 +108,31 @@ internal sealed class SoundEndpointTargetFactory : IMicTargetFactory, IDisposabl
 
     public IMicTarget? Create()
     {
+        // Try preferred device first
+        if (!string.IsNullOrWhiteSpace(_preferredDeviceId))
+        {
+            try
+            {
+                var device = _enumerator.GetDevice(_preferredDeviceId);
+                if (device.DataFlow == DataFlow.Capture && device.State == DeviceState.Active)
+                {
+                    var target = new EndpointAudioTarget(device);
+                    target.ExternalChange += (_, _) => VolumeChanged?.Invoke(this, EventArgs.Empty);
+                    _log.Info($"Controlling preferred capture device '{target.DisplayName}'.");
+                    return target;
+                }
+                else
+                {
+                    _log.Warn($"Preferred device {_preferredDeviceId} not available, falling back to default.");
+                }
+            }
+            catch (Exception ex)
+            {
+                _log.Warn($"Could not open preferred device {_preferredDeviceId}: {ex.Message}");
+            }
+        }
+
+        // Fall back to default roles
         foreach (var role in CaptureRoles)
         {
             MMDevice device;
@@ -122,6 +153,26 @@ internal sealed class SoundEndpointTargetFactory : IMicTargetFactory, IDisposabl
         }
 
         return null;
+    }
+
+    /// <summary>Returns all active capture devices for the settings UI.</summary>
+    public IReadOnlyList<(string Id, string Name)> GetCaptureDevices()
+    {
+        var list = new List<(string, string)>();
+        try
+        {
+            var devices = _enumerator.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active);
+            foreach (var device in devices)
+            {
+                list.Add((device.ID, device.FriendlyName));
+                device.Dispose();
+            }
+        }
+        catch (Exception ex)
+        {
+            _log.Warn($"Could not enumerate capture devices: {ex.Message}");
+        }
+        return list;
     }
 
     internal void NotifyDeviceChanged()

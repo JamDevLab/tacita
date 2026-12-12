@@ -19,6 +19,7 @@ internal sealed class TrayContext : ApplicationContext
     private readonly NotifyIcon _tray;
     private readonly ToolStripMenuItem _statusItem;
     private readonly ToolStripMenuItem _toggleItem;
+    private readonly ToolStripMenuItem _pushToTalkItem;
     private readonly ToolStripMenuItem _enforceItem;
     private readonly ToolStripMenuItem _startupItem;
     private readonly HotkeyWindow _hotkey;
@@ -36,6 +37,11 @@ internal sealed class TrayContext : ApplicationContext
         _tones = new FeedbackTone();
 
         _factory = new SoundEndpointTargetFactory(log);
+        if (!string.IsNullOrWhiteSpace(_settings.DeviceId))
+        {
+            _factory.SetPreferredDevice(_settings.DeviceId);
+        }
+
         _coordinator = new MuteCoordinator(
             _factory,
             log,
@@ -60,6 +66,13 @@ internal sealed class TrayContext : ApplicationContext
         };
         _enforceItem.Click += (_, _) => SetEnforcement(_enforceItem.Checked);
 
+        _pushToTalkItem = new ToolStripMenuItem("Push to talk")
+        {
+            CheckOnClick = true,
+            Checked = IsPushToTalk,
+        };
+        _pushToTalkItem.Click += (_, _) => SetPushToTalk(_pushToTalkItem.Checked);
+
         _startupItem = new ToolStripMenuItem("Start with Windows") { CheckOnClick = true };
         _startupItem.Checked = Autostart.IsEnabled();
         _startupItem.Click += (_, _) => SetAutostart(_startupItem.Checked);
@@ -78,6 +91,7 @@ internal sealed class TrayContext : ApplicationContext
             settingsItem,
             new ToolStripSeparator(),
             _enforceItem,
+            _pushToTalkItem,
             _startupItem,
             logItem,
             new ToolStripSeparator(),
@@ -96,7 +110,7 @@ internal sealed class TrayContext : ApplicationContext
         _hotkey = new HotkeyWindow { TrackRelease = IsPushToTalk };
         _hotkey.Pressed += (_, _) => OnHotkeyPressed();
         _hotkey.Released += (_, _) => _coordinator.EndPushToTalk();
-        RegisterHotkeyAtStartup();
+        RegisterHotkeysAtStartup();
 
         // The state the app starts in is not a user action, so it gets no tone. The
         // dispatcher invokes synchronously on this thread, hence a flag instead of
@@ -196,19 +210,29 @@ internal sealed class TrayContext : ApplicationContext
         }
     }
 
-    private void RegisterHotkeyAtStartup()
+    private void RegisterHotkeysAtStartup()
     {
-        if (!HotkeyBinding.TryParse(_settings.Hotkey, out var binding, out var error))
+        var bindings = new List<HotkeyBinding>();
+        foreach (var hotkeyStr in _settings.Hotkeys)
         {
-            _log.Warn($"Invalid hotkey '{_settings.Hotkey}': {error} Falling back to {HotkeyBinding.Default}.");
-            binding = HotkeyBinding.Default;
-            _settings.Hotkey = binding.ToString();
+            if (HotkeyBinding.TryParse(hotkeyStr, out var binding, out _))
+            {
+                bindings.Add(binding);
+            }
+        }
+
+        if (bindings.Count == 0)
+        {
+            bindings.Add(HotkeyBinding.Default);
+            _settings.Hotkeys = new List<string> { HotkeyBinding.Default.ToString() };
             _store.Save(_settings);
         }
 
-        if (TryApplyHotkey(binding, out var failure))
+        if (TryApplyHotkeys(bindings, out var failure))
         {
-            _log.Info($"Hotkey registered: {binding}.");
+            var primary = bindings[0];
+            _log.Info($"Hotkeys registered: {string.Join(", ", bindings)}.");
+            UpdateHotkeyDisplay(primary);
             return;
         }
 
@@ -217,41 +241,50 @@ internal sealed class TrayContext : ApplicationContext
         Notify("Tacita", $"{failure} Open Settings to choose another one.", ToolTipIcon.Warning);
     }
 
-    /// <summary>Registers a new hotkey and keeps the previous one on failure.</summary>
-    private bool TryApplyHotkey(HotkeyBinding binding, out string error)
+    /// <summary>Registers multiple hotkeys and keeps the previous ones on failure.</summary>
+    private bool TryApplyHotkeys(IReadOnlyList<HotkeyBinding> bindings, out string error)
     {
-        var previous = _hotkey.RegisteredBinding;
+        var previous = _hotkey.RegisteredBindings.ToList();
 
-        if (_hotkey.TryRegister(binding))
+        if (_hotkey.TryRegister(bindings, out error))
         {
-            UpdateHotkeyDisplay(binding);
-            error = string.Empty;
+            var primary = bindings[0];
+            UpdateHotkeyDisplay(primary);
             return true;
         }
 
-        if (previous is { } old)
+        // Rollback
+        _hotkey.TryRegister(previous, out _);
+        if (previous.Count > 0)
         {
-            _hotkey.TryRegister(old);
-            UpdateHotkeyDisplay(old);
+            UpdateHotkeyDisplay(previous[0]);
         }
 
-        error = $"The hotkey {binding} is already used by another program.";
         return false;
     }
 
     private void UpdateHotkeyDisplay(HotkeyBinding binding)
     {
-        _toggleItem.ShortcutKeyDisplayString = IsPushToTalk ? $"{binding} (hold)" : binding.ToString();
+        var display = IsPushToTalk ? $"{binding} (hold)" : binding.ToString();
+        if (_hotkey.RegisteredBindings.Count > 1)
+        {
+            display += $" +{_hotkey.RegisteredBindings.Count - 1} more";
+        }
+        _toggleItem.ShortcutKeyDisplayString = display;
     }
 
     private void OpenSettings()
     {
         using var form = new SettingsForm(
-            _settings.Hotkey,
+            _settings.Hotkeys,
+            _settings.DeviceId,
             _settings.Mode,
             _settings.EnforceMute,
             _settings.PlaySound,
             _settings.SoundStyle,
+            _settings.CustomMuteSound,
+            _settings.CustomUnmuteSound,
+            _factory.GetCaptureDevices(),
             Autostart.IsEnabled());
 
         if (form.ShowDialog() != DialogResult.OK)
@@ -266,6 +299,16 @@ internal sealed class TrayContext : ApplicationContext
         _enforceItem.Checked = form.EnforceMute;
         _settings.PlaySound = form.PlaySound;
         _settings.SoundStyle = form.SoundStyle;
+        _settings.CustomMuteSound = form.CustomMuteSound;
+        _settings.CustomUnmuteSound = form.CustomUnmuteSound;
+
+        var deviceChanged = !string.Equals(_settings.DeviceId, form.DeviceId, StringComparison.OrdinalIgnoreCase);
+        if (deviceChanged)
+        {
+            _settings.DeviceId = form.DeviceId;
+            _factory.SetPreferredDevice(_settings.DeviceId);
+            _log.Info($"Microphone changed to: {form.DeviceId}");
+        }
 
         _hotkey.TrackRelease = IsPushToTalk;
 
@@ -288,22 +331,38 @@ internal sealed class TrayContext : ApplicationContext
             }
         }
 
-        if (form.Binding.ToString() != _settings.Hotkey)
+        var newHotkeyStrings = form.Hotkeys.ToList();
+        if (!newHotkeyStrings.SequenceEqual(_settings.Hotkeys))
         {
-            if (TryApplyHotkey(form.Binding, out var error))
+            var newBindings = new List<HotkeyBinding>();
+            foreach (var hk in newHotkeyStrings)
             {
-                _settings.Hotkey = form.Binding.ToString();
-                _log.Info($"Hotkey changed to {form.Binding}.");
+                if (HotkeyBinding.TryParse(hk, out var binding, out _) && binding.IsValid)
+                {
+                    newBindings.Add(binding);
+                }
+            }
+
+            if (newBindings.Count == 0)
+            {
+                newBindings.Add(HotkeyBinding.Default);
+                newHotkeyStrings = new List<string> { HotkeyBinding.Default.ToString() };
+            }
+
+            if (TryApplyHotkeys(newBindings, out var error))
+            {
+                _settings.Hotkeys = newHotkeyStrings;
+                _log.Info($"Hotkeys changed to: {string.Join(", ", newHotkeyStrings)}.");
             }
             else
             {
                 _log.Warn(error);
-                Notify("Hotkey not registered", $"{error} The previous hotkey stays active.", ToolTipIcon.Warning);
+                Notify("Hotkey not registered", $"{error} The previous hotkeys stay active.", ToolTipIcon.Warning);
             }
         }
-        else if (_hotkey.RegisteredBinding is { } registered)
+        else if (_hotkey.RegisteredBindings.Count > 0)
         {
-            UpdateHotkeyDisplay(registered);
+            UpdateHotkeyDisplay(_hotkey.RegisteredBindings[0]);
         }
 
         try
@@ -371,6 +430,33 @@ internal sealed class TrayContext : ApplicationContext
     {
         _settings.EnforceMute = enabled;
         _coordinator.EnforceMute = enabled;
+        _store.Save(_settings);
+    }
+
+    private void SetPushToTalk(bool enabled)
+    {
+        var mode = enabled ? Settings.ModePushToTalk : Settings.ModeToggle;
+        if (string.Equals(_settings.Mode, mode, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _settings.Mode = mode;
+        _hotkey.TrackRelease = enabled;
+
+        if (enabled)
+        {
+            _coordinator.EndPushToTalk();
+            _coordinator.SetMuted(true);
+            _log.Info("Push-to-talk enabled; the microphone is muted while idle.");
+            _toggleItem.Text = "Toggle mute (manual)";
+        }
+        else
+        {
+            _log.Info("Push-to-talk disabled; the hotkey toggles the microphone again.");
+            _toggleItem.Text = "Toggle mute";
+        }
+
         _store.Save(_settings);
     }
 

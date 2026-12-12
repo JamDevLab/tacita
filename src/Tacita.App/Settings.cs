@@ -8,7 +8,11 @@ internal sealed class Settings
     /// <summary>The microphone is muted while idle and open only while the hotkey is held.</summary>
     public const string ModePushToTalk = "pushToTalk";
 
-    public string Hotkey { get; set; } = "Ctrl+Alt+M";
+    /// <summary>List of hotkeys; the first one is the primary. Empty list falls back to Ctrl+Alt+M.</summary>
+    public List<string> Hotkeys { get; set; } = new() { "Ctrl+Alt+M" };
+
+    /// <summary>Selected microphone device ID. Empty = system default.</summary>
+    public string DeviceId { get; set; } = string.Empty;
 
     public string Mode { get; set; } = ModeToggle;
 
@@ -17,4 +21,10 @@ internal sealed class Settings
     public bool PlaySound { get; set; } = true;
 
     public string SoundStyle { get; set; } = FeedbackTone.StyleTone;
+
+    /// <summary>Path to custom .wav file for mute sound. Empty = built-in style.</summary>
+    public string CustomMuteSound { get; set; } = string.Empty;
+
+    /// <summary>Path to custom .wav file for unmute sound. Empty = built-in style.</summary>
+    public string CustomUnmuteSound { get; set; } = string.Empty;
 }

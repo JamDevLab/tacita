@@ -1,18 +1,20 @@
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Tacita.Core;
 
 namespace Tacita.App;
 
 /// <summary>
-/// Message-only window that owns the global hotkey. RegisterHotKey is used instead of a
+/// Message-only window that owns global hotkeys. RegisterHotKey is used instead of a
 /// low-level keyboard hook, so games with anti-cheat do not flag the app.
 /// </summary>
 internal sealed class HotkeyWindow : NativeWindow, IDisposable
 {
-    private const int HotkeyId = 0x7AC1;
+    private const int BaseHotkeyId = 0x7AC1;
 
     private readonly System.Windows.Forms.Timer _releaseTimer;
-    private bool _registered;
+    private readonly Dictionary<int, HotkeyBinding> _bindings = new();
     private bool _disposed;
 
     public HotkeyWindow()
@@ -40,54 +42,72 @@ internal sealed class HotkeyWindow : NativeWindow, IDisposable
     /// </summary>
     public bool TrackRelease { get; set; }
 
-    /// <summary>The binding that is currently registered, or null.</summary>
-    public HotkeyBinding? RegisteredBinding { get; private set; }
+    /// <summary>The primary binding that is currently registered, or null.</summary>
+    public HotkeyBinding? RegisteredBinding => _bindings.Values.FirstOrDefault();
 
-    public bool TryRegister(HotkeyBinding binding)
+    /// <summary>All currently registered bindings.</summary>
+    public IReadOnlyList<HotkeyBinding> RegisteredBindings => _bindings.Values.ToList();
+
+    /// <summary>Registers multiple hotkeys. The first one is the primary.</summary>
+    public bool TryRegister(IReadOnlyList<HotkeyBinding> bindings, out string error)
     {
-        if (_disposed)
+        error = string.Empty;
+        if (_disposed || bindings == null || bindings.Count == 0)
         {
+            error = "No hotkeys provided.";
             return false;
         }
 
-        Unregister();
+        UnregisterAll();
 
-        if (!Win32.RegisterHotKey(Handle, HotkeyId, binding.Modifiers | Win32.ModNoRepeat, binding.VirtualKey))
+        for (int i = 0; i < bindings.Count; i++)
         {
-            return false;
+            var binding = bindings[i];
+            int id = BaseHotkeyId + i;
+
+            if (!Win32.RegisterHotKey(Handle, id, binding.Modifiers | Win32.ModNoRepeat, binding.VirtualKey))
+            {
+                int err = Marshal.GetLastWin32Error();
+                // Rollback on failure
+                UnregisterAll();
+                error = $"Failed to register hotkey '{binding}' (Windows error 0x{err:X} / {err}). The key may be in use by another program.";
+                return false;
+            }
+
+            _bindings[id] = binding;
         }
 
-        _registered = true;
-        RegisteredBinding = binding;
         return true;
     }
 
-    public void Unregister()
+    public void UnregisterAll()
     {
         _releaseTimer.Stop();
 
-        if (!_registered)
+        foreach (var id in _bindings.Keys)
         {
-            return;
+            Win32.UnregisterHotKey(Handle, id);
         }
 
-        Win32.UnregisterHotKey(Handle, HotkeyId);
-        _registered = false;
-        RegisteredBinding = null;
+        _bindings.Clear();
     }
 
     protected override void WndProc(ref Message message)
     {
-        if (message.Msg == Win32.WmHotkey && message.WParam.ToInt32() == HotkeyId)
+        if (message.Msg == Win32.WmHotkey)
         {
-            if (TrackRelease)
+            int id = message.WParam.ToInt32();
+            if (_bindings.TryGetValue(id, out _))
             {
-                _releaseTimer.Stop();
-                _releaseTimer.Start();
-            }
+                if (TrackRelease)
+                {
+                    _releaseTimer.Stop();
+                    _releaseTimer.Start();
+                }
 
-            Pressed?.Invoke(this, EventArgs.Empty);
-            return;
+                Pressed?.Invoke(this, EventArgs.Empty);
+                return;
+            }
         }
 
         base.WndProc(ref message);
@@ -95,19 +115,28 @@ internal sealed class HotkeyWindow : NativeWindow, IDisposable
 
     private void OnReleaseTick(object? sender, EventArgs e)
     {
-        if (RegisteredBinding is not { } binding)
+        if (_bindings.Count == 0)
         {
             _releaseTimer.Stop();
             return;
         }
 
-        if (IsBindingDown(binding))
+        // Check if any registered binding is still held down
+        bool anyDown = false;
+        foreach (var binding in _bindings.Values)
         {
-            return;
+            if (IsBindingDown(binding))
+            {
+                anyDown = true;
+                break;
+            }
         }
 
-        _releaseTimer.Stop();
-        Released?.Invoke(this, EventArgs.Empty);
+        if (!anyDown)
+        {
+            _releaseTimer.Stop();
+            Released?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     private static bool IsBindingDown(HotkeyBinding binding)
@@ -150,7 +179,7 @@ internal sealed class HotkeyWindow : NativeWindow, IDisposable
         }
 
         _disposed = true;
-        Unregister();
+        UnregisterAll();
         _releaseTimer.Dispose();
 
         if (Handle != IntPtr.Zero)
