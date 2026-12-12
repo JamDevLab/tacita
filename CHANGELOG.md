@@ -6,6 +6,18 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-12
+
+### Added
+- German user interface, including the tray menu. It follows the Windows display language; `language` in `settings.json` forces `en` or `de`.
+- Tray menu entry *On-screen notice* to switch the notice on or off.
+- Mouse wheel and keyboard control on the dropdowns and the volume slider.
+
+### Changed
+- Settings window redesigned: drop-downs, volume slider and text fields are drawn in the app theme (rounded, dark mode), all controls share one height, the layout is more compact and scrolls on small screens.
+- The on-screen notice now defaults to the top left corner (still off by default). Existing settings keep their value.
+- The remote control dialog follows the same design and works in dark mode.
+
 ## [1.1.0] - 2026-12-12
 
 ### Added
@@ -80,7 +92,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ### Added
 - First version: global hotkey (default `Ctrl+Alt+M`), tray icon with the real device state (mint, red, grey), left click toggles, menu on right click, xUnit tests.
 
-[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/JamDevLab/tacita/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/JamDevLab/tacita/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/JamDevLab/tacita/releases/tag/v1.0.0
 [0.3.0]: https://github.com/JamDevLab/tacita/commits/main

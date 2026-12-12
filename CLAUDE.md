@@ -32,6 +32,7 @@ src/Tacita.App/           # Windows-specific tray app
   ├── Theme.cs, FlatButton.cs, MenuTheme.cs      # Light/dark colours, owner-drawn button, dark tray menu
   ├── TrayIcons.cs            # Runtime-drawn tray icons
   ├── UiDispatcher.cs         # Marshals COM callbacks to the UI thread
+  ├── Loc.cs                  # English-keyed EN/DE translation (Loc.T / Loc.F); missing entries fall back to English
   ├── Autostart.cs, FileLog.cs, SingleInstanceIpc.cs
   ├── RemoteServer.cs, RemoteForm.cs  # Optional HTTP listener (TcpListener, off by default, started only at launch) and its settings dialog
   ├── Win32.cs                # P/Invoke signatures
@@ -96,6 +97,7 @@ makensis installer/tacita.nsi
   "overlayX": 0.5,
   "overlayY": 0.9,
   "overlayAnchor": "center",
+  "language": "auto",
   "soundStyle": "pulse",
   "soundVolume": 100,
   "customMuteSound": "",

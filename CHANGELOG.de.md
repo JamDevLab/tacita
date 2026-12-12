@@ -6,6 +6,18 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-12
+
+### Hinzugefügt
+- Deutsche Oberfläche, auch im Tray-Menü. Sie folgt der Windows-Anzeigesprache; `language` in `settings.json` erzwingt `en` oder `de`.
+- Tray-Menüeintrag *Einblendung*, um den Hinweis ein- oder auszuschalten.
+- Mausrad- und Tastaturbedienung bei den Dropdowns und beim Lautstärke-Regler.
+
+### Geändert
+- Einstellungsfenster neu gestaltet: Dropdowns, Lautstärke-Regler und Textfelder sind im App-Design gezeichnet (rund, Dark Mode), alle Elemente haben dieselbe Höhe, das Layout ist kompakter und scrollt auf kleinen Bildschirmen.
+- Die Einblendung sitzt standardmäßig oben links (weiterhin standardmäßig aus). Bestehende Einstellungen behalten ihren Wert.
+- Das Fernsteuerungs-Fenster folgt demselben Design und funktioniert im Dark Mode.
+
 ## [1.1.0] - 2026-12-12
 
 ### Hinzugefügt
@@ -80,7 +92,8 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 ### Neu
 - Erste Version: globales Tastenkürzel (Standard `Ctrl+Alt+M`), Tray-Symbol mit dem echten Gerätezustand (Mint, Rot, Grau), Linksklick schaltet um, Menü per Rechtsklick, xUnit-Tests.
 
-[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/JamDevLab/tacita/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/JamDevLab/tacita/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/JamDevLab/tacita/releases/tag/v1.0.0
 [0.3.0]: https://github.com/JamDevLab/tacita/commits/main

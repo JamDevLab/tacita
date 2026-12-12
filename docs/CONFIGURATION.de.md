@@ -70,6 +70,7 @@ Schutzmaßnahmen: Fernes Entmuten ist eine eigene Option, weil ein gestohlener T
   "overlayX": 0.5,
   "overlayY": 0.9,
   "overlayAnchor": "center",
+  "language": "auto",
   "soundStyle": "pulse",
   "soundVolume": 100,
   "customMuteSound": "",
@@ -97,6 +98,7 @@ Schutzmaßnahmen: Fernes Entmuten ist eine eigene Option, weil ein gestohlener T
 * `showOverlay`: Einblendung anzeigen. Standard `false`. Das Tray-Menü ändert denselben Wert.
 * `overlayPosition`: `topLeft` (Standard), `top`, `center`, `bottom`, `bottomLeft`, `bottomRight`, `topRight` oder `custom`.
 * `overlayX`, `overlayY`: bei `custom` der Punkt der Einblendung als Anteil (0 bis 1) der Arbeitsfläche des Bildschirms, damit sie Auflösungswechsel übersteht.
+* `language`: `auto` (Standard, folgt der Windows-Anzeigesprache), `en` oder `de`. Wirkt nach einem Neustart von Tacita.
 * `overlayAnchor`: bei `custom` die Kante der Einblendung, die auf diesem Punkt sitzt: `left`, `center` (Standard) oder `right`. Der Text ist bei „muted“ und „on“ unterschiedlich lang, eine linke oder rechte Verankerung hält eine Kante fest.
 * `startWithWindows`: Autostart-Eintrag im Run-Schlüssel des Benutzers.
 

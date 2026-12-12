@@ -70,6 +70,7 @@ Safeguards: remote unmute is a separate opt-in because a stolen token could othe
   "overlayX": 0.5,
   "overlayY": 0.9,
   "overlayAnchor": "center",
+  "language": "auto",
   "soundStyle": "pulse",
   "soundVolume": 100,
   "customMuteSound": "",
@@ -97,6 +98,7 @@ Safeguards: remote unmute is a separate opt-in because a stolen token could othe
 * `showOverlay`: show the on-screen notice. Default `false`. The tray menu changes the same value.
 * `overlayPosition`: `topLeft` (default), `top`, `center`, `bottom`, `bottomLeft`, `bottomRight`, `topRight` or `custom`.
 * `overlayX`, `overlayY`: with `custom`, the point for the notice as a fraction (0 to 1) of the screen's work area, so it survives resolution changes.
+* `language`: `auto` (default, follows the Windows display language), `en` or `de`. Takes effect after a restart of Tacita.
 * `overlayAnchor`: with `custom`, which edge of the notice sits at that point: `left`, `center` (default) or `right`. The text length changes between "muted" and "on", so a left or right anchor keeps one edge fixed.
 * `startWithWindows`: autostart entry in the user Run key.
 
