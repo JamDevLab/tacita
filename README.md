@@ -24,6 +24,7 @@ Tacita is built around three rules:
 
 ## Features
 
+* **Start state**: choose in the settings whether the microphone starts unmuted, muted or as it was last time.
 * **Optional on-screen notice** ("Microphone muted" / "Microphone on") for a moment after each change. Off by default, enable it in the settings. It never takes focus and clicks pass through; it does not show above exclusive-fullscreen games.
 * **Dark mode**: the settings dialog and the tray menu follow the Windows app theme.
 
@@ -103,6 +104,7 @@ Settings are stored in `%APPDATA%\Tacita\settings.json`:
   "deviceId": "",
   "mode": "toggle",
   "enforceMute": true,
+  "startupState": "last",
   "playSound": true,
   "showOverlay": false,
   "soundStyle": "chime",
@@ -116,6 +118,7 @@ Settings are stored in `%APPDATA%\Tacita\settings.json`:
 * `deviceId`: empty = system default, or a Core Audio device ID string.
 * `mode`: `toggle` or `pushToTalk`. Unknown values fall back to `toggle`.
 * `enforceMute`: re-apply mute when another app unmutes the microphone. Tray menu toggles the same value at runtime.
+* `startupState`: how the microphone is right after Tacita starts: `last` (default, restores the state it had when you last used it), `unmuted` or `muted`. Push to talk always starts muted. `lastMuted` is written by Tacita to remember that state; leave it alone.
 * `playSound`: play the mute/unmute tone. Also toggled in the settings dialog.
 * `soundStyle`: `chime`, `pop`, `pulse`, `glass`, `marimba`, `sonar`, `walkie`, `thump`, `tone`, `click`, or `custom`. Unknown values (including the retired `chirp` and `blip`) fall back to `chime`.
 * `customMuteSound` / `customUnmuteSound`: full paths to `.wav` files (used when `soundStyle` is `custom`).
@@ -166,7 +169,7 @@ sudo apt-get install nsis wine
 
 ## Tests
 
-The state machine and the hotkey parser are platform independent and covered by xUnit tests (72 tests). They run on Linux and Windows:
+The state machine and the hotkey parser are platform independent and covered by xUnit tests (78 tests). They run on Linux and Windows:
 
 ```bash
 dotnet test Tacita.sln -c Release
@@ -218,6 +221,8 @@ The script renders the mark itself with signed distance functions and a box down
 ## License
 
 Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party components (NAudio, .NET) are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The same links are in the app under **About Tacita...** in the tray menu.
+
+Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · Security reports: [SECURITY.md](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 
 Project: <https://github.com/JamDevLab/tacita> · Issues: <https://github.com/JamDevLab/tacita/issues>
 

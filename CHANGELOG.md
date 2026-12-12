@@ -17,6 +17,9 @@ All notable changes to this project will be documented in this format.
 - **Dark tray menu** that follows the Windows app theme
 - **Release workflow** (`release.yml`), `SHA256SUMS.txt`, Dependabot for Actions and NuGet; CI runs on Windows and Linux
 
+- **Start state option** — start unmuted, muted or as last time (`startupState`); push to talk still starts muted
+- **Community files** — `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue forms and pull request template
+
 ### Fixed
 - **Left click on the tray icon did nothing** — `NotifyIcon.MouseUp` always reports `Clicks = 0`, so the check never matched; now uses `MouseClick`
 - **Custom .wav sounds were never played** — the paths were saved but not passed to the player

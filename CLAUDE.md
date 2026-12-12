@@ -35,7 +35,7 @@ src/Tacita.App/           # Windows-specific tray app
   ├── Win32.cs                # P/Invoke signatures
   └── Program.cs              # Entry point, single-instance IPC
 
-tests/Tacita.Core.Tests/  # 72 xUnit tests (run on Linux & Windows)
+tests/Tacita.Core.Tests/  # 78 xUnit tests (run on Linux & Windows)
 ```
 
 ## Build & test commands
@@ -47,7 +47,7 @@ tests/Tacita.Core.Tests/  # 72 xUnit tests (run on Linux & Windows)
 # Build only
 dotnet build Tacita.sln -c Release
 
-# Test (72 tests, platform-independent)
+# Test (78 tests, platform-independent)
 dotnet test Tacita.sln -c Release
 
 # Single-file portable (needs .NET 8 on target)
@@ -87,6 +87,7 @@ makensis installer/tacita.nsi
   "deviceId": "",
   "mode": "toggle",
   "enforceMute": true,
+  "startupState": "last",
   "playSound": true,
   "showOverlay": false,
   "soundStyle": "chime",
@@ -99,6 +100,7 @@ makensis installer/tacita.nsi
 - `hotkeys`: array of strings like `Ctrl+Alt+M`, `NumpadDivide`, `F13`, `Shift+Space`
 - `deviceId`: empty = system default, or Core Audio endpoint ID
 - `mode`: `toggle` or `pushToTalk`
+- `startupState`: `last` (default; uses `lastMuted`, written by the app), `unmuted` or `muted`; maps to `StartState` in Core
 - `soundStyle`: `chime` (default), `pop`, `pulse`, `glass`, `marimba`, `sonar`, `walkie`, `thump`, `tone`, `click`, or `custom`
 
 ## Hotkey parsing rules
