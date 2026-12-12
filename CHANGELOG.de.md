@@ -6,6 +6,8 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-12
+
 ### Hinzugefügt
 - Eigene Position der Einblendung: wählbar, ob die linke Kante, die Mitte oder die rechte Kante auf dem gesetzten Punkt sitzt.
 - Kommandozeile: `Tacita.exe --mute`, `--unmute`, `--toggle` und `--status` sprechen die laufende Instanz an und beenden sich sofort; `--status` meldet über den Exit-Code.
@@ -78,6 +80,7 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 ### Neu
 - Erste Version: globales Tastenkürzel (Standard `Ctrl+Alt+M`), Tray-Symbol mit dem echten Gerätezustand (Mint, Rot, Grau), Linksklick schaltet um, Menü per Rechtsklick, xUnit-Tests.
 
-[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/JamDevLab/tacita/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/JamDevLab/tacita/releases/tag/v1.0.0
 [0.3.0]: https://github.com/JamDevLab/tacita/commits/main

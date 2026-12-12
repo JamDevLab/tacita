@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-12
+
 ### Added
 - Custom notice position: choose whether the left edge, the centre or the right edge of the notice sits at the placed point.
 - Command line: `Tacita.exe --mute`, `--unmute`, `--toggle` and `--status` talk to the running instance and exit at once; `--status` reports through the exit code.
@@ -78,6 +80,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ### Added
 - First version: global hotkey (default `Ctrl+Alt+M`), tray icon with the real device state (mint, red, grey), left click toggles, menu on right click, xUnit tests.
 
-[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/JamDevLab/tacita/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/JamDevLab/tacita/releases/tag/v1.0.0
 [0.3.0]: https://github.com/JamDevLab/tacita/commits/main
