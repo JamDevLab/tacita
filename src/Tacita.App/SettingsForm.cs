@@ -20,21 +20,22 @@ internal sealed class SettingsForm : Form
     private readonly ListBox _hotkeysList;
     private readonly TextBox _hotkeyInput;
     private readonly Label _hotkeyHint;
-    private readonly Button _addHotkeyButton;
-    private readonly Button _removeHotkeyButton;
+    private readonly FlatButton _addHotkeyButton;
+    private readonly FlatButton _removeHotkeyButton;
     private readonly ComboBox _modeBox;
     private readonly Label _modeHint;
     private readonly CheckBox _enforceBox;
     private readonly CheckBox _soundBox;
     private readonly ComboBox _soundStyleBox;
-    private readonly Button _previewMuteButton;
-    private readonly Button _previewUnmuteButton;
+    private readonly FlatButton _previewMuteButton;
+    private readonly FlatButton _previewUnmuteButton;
     private readonly ComboBox _deviceBox;
-    private readonly Button _browseMuteSound;
-    private readonly Button _browseUnmuteSound;
+    private readonly FlatButton _browseMuteSound;
+    private readonly FlatButton _browseUnmuteSound;
     private readonly TextBox _muteSoundPath;
     private readonly TextBox _unmuteSoundPath;
     private readonly Control[] _customRows;
+    private readonly CheckBox _overlayBox;
     private readonly CheckBox _startupBox;
     private readonly FeedbackTone _preview = new();
     private readonly IReadOnlyList<(string Id, string Name)> _devices;
@@ -50,6 +51,7 @@ internal sealed class SettingsForm : Form
         string soundStyle,
         string customMuteSound,
         string customUnmuteSound,
+        bool showOverlay,
         IReadOnlyList<(string Id, string Name)> devices,
         bool startWithWindows)
     {
@@ -179,6 +181,7 @@ internal sealed class SettingsForm : Form
         _modeHint = NewHint(string.Empty);
 
         _enforceBox = NewCheck("Re-apply mute when another app unmutes the microphone", enforceMute);
+        _overlayBox = NewCheck("Show a short on-screen notice when the state changes", showOverlay);
         _startupBox = NewCheck("Start with Windows", startWithWindows);
 
         AddRow(behaviourCard, 1, "Microphone", _deviceBox);
@@ -187,7 +190,9 @@ internal sealed class SettingsForm : Form
         behaviourCard.SetColumnSpan(_modeHint, 2);
         behaviourCard.Controls.Add(_enforceBox, 0, 4);
         behaviourCard.SetColumnSpan(_enforceBox, 3);
-        behaviourCard.Controls.Add(_startupBox, 0, 5);
+        behaviourCard.Controls.Add(_overlayBox, 0, 5);
+        behaviourCard.SetColumnSpan(_overlayBox, 3);
+        behaviourCard.Controls.Add(_startupBox, 0, 6);
         behaviourCard.SetColumnSpan(_startupBox, 3);
 
         // --- Sound card ---
@@ -317,6 +322,8 @@ internal sealed class SettingsForm : Form
     public string CustomMuteSound => _muteSoundPath.Text;
 
     public string CustomUnmuteSound => _unmuteSoundPath.Text;
+
+    public bool ShowOverlay => _overlayBox.Checked;
 
     public bool StartWithWindows => _startupBox.Checked;
 
@@ -606,71 +613,7 @@ internal sealed class SettingsForm : Form
         Margin = new Padding(0, 3, 8, 3),
     };
 
-    private Button NewButton(string text, bool primary = false)
-    {
-        var button = new Button
-        {
-            Text = text,
-            AutoSize = true,
-            AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            MinimumSize = new Size(80, 30),
-            Padding = new Padding(8, 0, 8, 0),
-            FlatStyle = FlatStyle.Flat,
-            UseVisualStyleBackColor = false,
-            Cursor = Cursors.Hand,
-            BackColor = primary ? _theme.Accent : _theme.Input,
-            ForeColor = primary ? _theme.OnAccent : _theme.Text,
-            Margin = new Padding(0),
-        };
-        button.FlatAppearance.BorderColor = primary ? _theme.Accent : _theme.Border;
-        button.FlatAppearance.MouseOverBackColor = primary ? _theme.AccentHover : _theme.Hover;
-        return button;
-    }
-
-    /// <summary>Colour set that follows the Windows "choose your default app mode" setting.</summary>
-    private sealed record Theme(
-        bool IsDark,
-        Color Background,
-        Color Card,
-        Color Input,
-        Color Text,
-        Color Subtle,
-        Color Border,
-        Color Hover,
-        Color Accent,
-        Color AccentHover,
-        Color OnAccent,
-        Color Error)
-    {
-        public static Theme Detect()
-        {
-            var light = true;
-            try
-            {
-                var value = Microsoft.Win32.Registry.GetValue(
-                    @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
-                    "AppsUseLightTheme",
-                    1);
-                light = value is not int flag || flag != 0;
-            }
-            catch
-            {
-                // Unreadable registry: assume light.
-            }
-
-            var accent = Color.FromArgb(61, 220, 151);
-            var onAccent = Color.FromArgb(13, 23, 20);
-            return light
-                ? new Theme(false, Color.FromArgb(240, 243, 242), Color.White, Color.FromArgb(246, 248, 247),
-                    Color.FromArgb(24, 30, 28), Color.FromArgb(98, 108, 104), Color.FromArgb(206, 213, 210),
-                    Color.FromArgb(228, 234, 232), Color.FromArgb(18, 150, 98), Color.FromArgb(14, 125, 82),
-                    Color.White, Color.FromArgb(192, 48, 54))
-                : new Theme(true, Color.FromArgb(24, 26, 27), Color.FromArgb(34, 37, 39), Color.FromArgb(22, 24, 25),
-                    Color.FromArgb(234, 238, 236), Color.FromArgb(150, 160, 156), Color.FromArgb(62, 67, 65),
-                    Color.FromArgb(48, 53, 51), accent, Color.FromArgb(90, 235, 175),
-                    onAccent, Color.FromArgb(255, 110, 115));
-        }
-    }
+    private FlatButton NewButton(string text, bool primary = false) => new(text, _theme, primary);
 
     private static bool IsModifierKey(Keys key) =>
         key is Keys.ControlKey or Keys.LControlKey or Keys.RControlKey

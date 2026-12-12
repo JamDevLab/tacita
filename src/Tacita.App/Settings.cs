@@ -20,6 +20,9 @@ internal sealed class Settings
 
     public bool PlaySound { get; set; } = true;
 
+    /// <summary>Show a short on-screen notice when the microphone state changes.</summary>
+    public bool ShowOverlay { get; set; }
+
     public string SoundStyle { get; set; } = FeedbackTone.DefaultStyle;
 
     /// <summary>Path to custom .wav file for mute sound. Empty = built-in style.</summary>

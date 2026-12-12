@@ -26,6 +26,8 @@ internal sealed class TrayContext : ApplicationContext
     private readonly FeedbackTone _tones;
     private MicState _lastAudibleState = MicState.Unknown;
     private bool _suppressSound;
+    private bool _settingsOpen;
+    private MuteOverlay? _overlay;
     private bool _exiting;
 
     public TrayContext(FileLog log)
@@ -80,6 +82,9 @@ internal sealed class TrayContext : ApplicationContext
         var logItem = new ToolStripMenuItem("Open log");
         logItem.Click += (_, _) => OpenLog();
 
+        var aboutItem = new ToolStripMenuItem("About Tacita...");
+        aboutItem.Click += (_, _) => ShowAbout();
+
         var exitItem = new ToolStripMenuItem("Exit");
         exitItem.Click += (_, _) => ExitThread();
 
@@ -94,9 +99,13 @@ internal sealed class TrayContext : ApplicationContext
             _pushToTalkItem,
             _startupItem,
             logItem,
+            aboutItem,
             new ToolStripSeparator(),
             exitItem,
         });
+        MenuTheme.Apply(_menu, Theme.Detect());
+        // The user can switch Windows between light and dark while Tacita runs.
+        _menu.Opening += (_, _) => MenuTheme.Apply(_menu, Theme.Detect());
 
         _tray = new NotifyIcon
         {
@@ -105,7 +114,8 @@ internal sealed class TrayContext : ApplicationContext
             Visible = true,
             ContextMenuStrip = _menu,
         };
-        _tray.MouseUp += OnTrayMouseUp;
+        _tray.MouseClick += OnTrayClick;
+        _tray.MouseDoubleClick += OnTrayDoubleClick;
 
         _hotkey = new HotkeyWindow { TrackRelease = IsPushToTalk };
         _hotkey.Pressed += (_, _) => OnHotkeyPressed();
@@ -167,6 +177,7 @@ internal sealed class TrayContext : ApplicationContext
                 _log.Warn($"Could not release the audio backend: {ex.Message}");
             }
 
+            _overlay?.Dispose();
             _tray.Dispose();
             _menu.Dispose();
             _ui.Dispose();
@@ -201,13 +212,42 @@ internal sealed class TrayContext : ApplicationContext
         }
     }
 
-    private void OnTrayMouseUp(object? sender, MouseEventArgs e)
+    private void OnTrayClick(object? sender, MouseEventArgs e)
     {
-        // e.Clicks == 1 avoids toggling twice on a double click.
-        if (e.Button == MouseButtons.Left && e.Clicks == 1)
+        // NotifyIcon reports Clicks = 0 in MouseUp but 1 in MouseClick, so MouseClick is the
+        // event to use. It is not raised for the second click of a double click.
+        if (e.Button == MouseButtons.Left)
         {
             _coordinator.Toggle();
         }
+    }
+
+    private void OnTrayDoubleClick(object? sender, MouseEventArgs e)
+    {
+        if (e.Button != MouseButtons.Left)
+        {
+            return;
+        }
+
+        // The first click of the double click already toggled the microphone. Undo that
+        // quietly (no tone, no overlay), then open the settings.
+        _suppressSound = true;
+        try
+        {
+            _coordinator.Toggle();
+        }
+        finally
+        {
+            _suppressSound = false;
+        }
+
+        OpenSettings();
+    }
+
+    private void ShowAbout()
+    {
+        using var about = new AboutForm();
+        about.ShowDialog();
     }
 
     private void RegisterHotkeysAtStartup()
@@ -275,6 +315,24 @@ internal sealed class TrayContext : ApplicationContext
 
     private void OpenSettings()
     {
+        if (_settingsOpen)
+        {
+            return;
+        }
+
+        _settingsOpen = true;
+        try
+        {
+            ShowSettingsDialog();
+        }
+        finally
+        {
+            _settingsOpen = false;
+        }
+    }
+
+    private void ShowSettingsDialog()
+    {
         using var form = new SettingsForm(
             _settings.Hotkeys,
             _settings.DeviceId,
@@ -284,6 +342,7 @@ internal sealed class TrayContext : ApplicationContext
             _settings.SoundStyle,
             _settings.CustomMuteSound,
             _settings.CustomUnmuteSound,
+            _settings.ShowOverlay,
             _factory.GetCaptureDevices(),
             Autostart.IsEnabled());
 
@@ -299,6 +358,7 @@ internal sealed class TrayContext : ApplicationContext
         _enforceItem.Checked = form.EnforceMute;
         _settings.PlaySound = form.PlaySound;
         _settings.SoundStyle = form.SoundStyle;
+        _settings.ShowOverlay = form.ShowOverlay;
         _settings.CustomMuteSound = form.CustomMuteSound;
         _settings.CustomUnmuteSound = form.CustomUnmuteSound;
 
@@ -411,18 +471,33 @@ internal sealed class TrayContext : ApplicationContext
         var previous = _lastAudibleState;
         _lastAudibleState = snapshot.Effective;
 
-        if (!_settings.PlaySound || _suppressSound || snapshot.Effective == previous)
+        if (_suppressSound || snapshot.Effective == previous)
         {
             return;
         }
 
-        if (snapshot.Effective == MicState.Muted)
+        var unmuted = snapshot.Effective != MicState.Muted;
+        if (unmuted && previous != MicState.Muted)
         {
-            _tones.PlayMuted(_settings.SoundStyle);
+            return;
         }
-        else if (previous == MicState.Muted)
+
+        if (_settings.PlaySound)
         {
-            _tones.PlayUnmuted(_settings.SoundStyle);
+            if (unmuted)
+            {
+                _tones.PlayUnmuted(_settings.SoundStyle, _settings.CustomUnmuteSound);
+            }
+            else
+            {
+                _tones.PlayMuted(_settings.SoundStyle, _settings.CustomMuteSound);
+            }
+        }
+
+        if (_settings.ShowOverlay)
+        {
+            _overlay ??= new MuteOverlay();
+            _overlay.ShowState(snapshot.Effective);
         }
     }
 
