@@ -54,6 +54,10 @@ Audio-Backend und Oberfläche laufen nicht unter Linux; die manuellen Prüfungen
 
 `assets/tacita.ico` steckt in der exe, die Tray-Symbole werden zur Laufzeit gezeichnet. `python3 tools/make_icons.py d` erzeugt alles neu (Varianten a bis d; `assets/preview.html` vergleicht sie in 16 bis 256 px). Der Generator zeichnet das Zeichen mit Signed-Distance-Funktionen, ein Bildeditor ist nicht nötig.
 
+## Social Preview
+
+`node tools/make-social.mjs` erzeugt `docs/social-preview.png` (1280x640, braucht Chrome; Texte und Farben stehen im Konfig-Block oben). Hochladen unter Settings > General > Social preview. Sobald es einen Screenshot der Einstellungen gibt, `variant` auf `window` stellen.
+
 ## Release
 
 1. `<Version>` in `src/Tacita.App/Tacita.App.csproj` setzen, `[Unreleased]` in `CHANGELOG.md` und `CHANGELOG.de.md` zu `## [X.Y.Z] - JJJJ-MM-TT` machen.

@@ -54,6 +54,10 @@ The audio backend and the UI cannot run on Linux; the manual checks are in [TEST
 
 `assets/tacita.ico` is embedded in the exe; the tray icons are drawn at runtime. `python3 tools/make_icons.py d` regenerates everything (variants a to d; `assets/preview.html` compares them at 16 to 256 px). The generator draws the mark with signed distance functions, so no image editor is needed.
 
+## Social preview
+
+`node tools/make-social.mjs` renders `docs/social-preview.png` (1280x640, needs Chrome; texts and colours are in the config block at the top). Upload it under Settings > General > Social preview. Switch `variant` to `window` once there is a settings screenshot.
+
 ## Releasing
 
 1. Set `<Version>` in `src/Tacita.App/Tacita.App.csproj`, move `[Unreleased]` in `CHANGELOG.md` and `CHANGELOG.de.md` to `## [X.Y.Z] - YYYY-MM-DD`.
