@@ -15,6 +15,10 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 - Ein Umschalten aus der Ferne kann das Mikrofon nicht mehr öffnen, wenn das Öffnen aus der Ferne ausgeschaltet ist.
 - Eine unlesbare `settings.json` bleibt als `settings.json.broken` erhalten, und ein Absturz beim Speichern beschädigt die Datei nicht mehr.
 - Der Uninstaller entfernt den Autostart-Eintrag und löscht keine fremden Dateien mehr, wenn Tacita in einem gemeinsam genutzten Ordner installiert wurde.
+- Ein gewähltes Mikrofon, das gerade nicht eingesteckt ist, bleibt beim Speichern der Einstellungen ausgewählt.
+- Belegt ein anderes Programm eines deiner Tastenkürzel, funktionieren die übrigen nach dem Start trotzdem.
+- Das Speichern der Einstellungen macht keine Änderung mehr rückgängig, die du bei offenem Fenster im Tray-Menü vorgenommen hast. Diese Menüpunkte sind ausgegraut, bis du das Fenster schließt.
+- Sind zwei Personen am selben PC angemeldet, erreichen Befehle wie `--toggle` das Tacita der richtigen Person.
 
 ## [1.2.1] - 2026-12-12
 

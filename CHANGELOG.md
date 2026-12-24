@@ -15,6 +15,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - A remote toggle can no longer open the microphone when remote unmute is off.
 - An unreadable `settings.json` is kept as `settings.json.broken`, and a crash while saving no longer damages the file.
 - The uninstaller removes the autostart entry and no longer deletes other files when Tacita was installed into a shared folder.
+- A chosen microphone that is unplugged stays selected when you save the settings.
+- If another program already uses one of your hotkeys, the others still work after the start.
+- Saving the settings no longer undoes a change made in the tray menu while the window was open. Those menu entries are greyed out until you close it.
+- When two people are signed in to the same PC, commands such as `--toggle` reach the Tacita of the right person.
 
 ## [1.2.1] - 2026-12-12
 

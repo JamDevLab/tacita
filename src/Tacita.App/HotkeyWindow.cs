@@ -48,8 +48,11 @@ internal sealed class HotkeyWindow : NativeWindow, IDisposable
     /// <summary>All currently registered bindings.</summary>
     public IReadOnlyList<HotkeyBinding> RegisteredBindings => _bindings.Values.ToList();
 
-    /// <summary>Registers multiple hotkeys. The first one is the primary.</summary>
-    public bool TryRegister(IReadOnlyList<HotkeyBinding> bindings, out string error)
+    /// <summary>
+    /// Registers multiple hotkeys. The first one is the primary. If one fails, none is registered,
+    /// or with <paramref name="keepWorking"/> all others; the result is false either way.
+    /// </summary>
+    public bool TryRegister(IReadOnlyList<HotkeyBinding> bindings, out string error, bool keepWorking = false)
     {
         error = string.Empty;
         if (_disposed || bindings == null || bindings.Count == 0)
@@ -68,16 +71,22 @@ internal sealed class HotkeyWindow : NativeWindow, IDisposable
             if (!Win32.RegisterHotKey(Handle, id, binding.Modifiers | Win32.ModNoRepeat, binding.VirtualKey))
             {
                 int err = Marshal.GetLastWin32Error();
+                var failure = $"Failed to register hotkey '{binding}' (Windows error 0x{err:X} / {err}). The key may be in use by another program.";
+                error = error.Length == 0 ? failure : $"{error} {failure}";
+                if (keepWorking)
+                {
+                    continue;
+                }
+
                 // Rollback on failure
                 UnregisterAll();
-                error = $"Failed to register hotkey '{binding}' (Windows error 0x{err:X} / {err}). The key may be in use by another program.";
                 return false;
             }
 
             _bindings[id] = binding;
         }
 
-        return true;
+        return error.Length == 0;
     }
 
     public void UnregisterAll()

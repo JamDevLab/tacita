@@ -36,6 +36,7 @@ internal sealed class SettingsForm : Form
     private readonly FlatButton _previewMuteButton;
     private readonly FlatButton _previewUnmuteButton;
     private readonly FlatCombo _deviceBox;
+    private readonly string _missingDeviceId = string.Empty;
     private readonly FlatButton _browseMuteSound;
     private readonly FlatButton _browseUnmuteSound;
     private readonly FlatField _muteSoundPath;
@@ -188,6 +189,14 @@ internal sealed class SettingsForm : Form
                     deviceIndex = i + 1;
                     break;
                 }
+            }
+
+            if (deviceIndex == 0)
+            {
+                // Unplugged right now. Without an entry, saving anything else would forget it.
+                _missingDeviceId = deviceId;
+                _deviceBox.Items.Add(Loc.T("(Chosen microphone, not connected)"));
+                deviceIndex = _devices.Count + 1;
             }
         }
         _deviceBox.SelectedIndex = deviceIndex;
@@ -440,7 +449,9 @@ internal sealed class SettingsForm : Form
             {
                 return string.Empty;
             }
-            return _devices[_deviceBox.SelectedIndex - 1].Id;
+            return _deviceBox.SelectedIndex <= _devices.Count
+                ? _devices[_deviceBox.SelectedIndex - 1].Id
+                : _missingDeviceId;
         }
     }
 

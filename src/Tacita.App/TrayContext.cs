@@ -314,15 +314,23 @@ internal sealed class TrayContext : ApplicationContext
             _store.Save(_settings);
         }
 
-        if (TryApplyHotkeys(bindings, out var failure))
+        // One key taken by another program must not disable the others.
+        var allRegistered = _hotkey.TryRegister(bindings, out var failure, keepWorking: true);
+        if (_hotkey.RegisteredBinding is { } primary)
         {
-            var primary = bindings[0];
-            _log.Info($"Hotkeys registered: {string.Join(", ", bindings)}.");
+            _log.Info($"Hotkeys registered: {string.Join(", ", _hotkey.RegisteredBindings)}.");
             UpdateHotkeyDisplay(primary);
+        }
+        else
+        {
+            _toggleItem.ShortcutKeyDisplayString = Loc.T("(unavailable)");
+        }
+
+        if (allRegistered)
+        {
             return;
         }
 
-        _toggleItem.ShortcutKeyDisplayString = Loc.T("(unavailable)");
         _log.Warn(failure);
         Notify("Tacita", Loc.F("{0} Open Settings to choose another one.", failure), ToolTipIcon.Warning);
     }
@@ -367,6 +375,8 @@ internal sealed class TrayContext : ApplicationContext
         }
 
         _settingsOpen = true;
+        // The dialog shows these too; saving it would undo a change made here in the meantime.
+        SetTrayOptionsEnabled(false);
         try
         {
             ShowSettingsDialog();
@@ -380,11 +390,20 @@ internal sealed class TrayContext : ApplicationContext
         finally
         {
             _settingsOpen = false;
+            SetTrayOptionsEnabled(true);
         }
 
         if (_restartRequested)
         {
             Restart();
+        }
+    }
+
+    private void SetTrayOptionsEnabled(bool enabled)
+    {
+        foreach (var item in new[] { _enforceItem, _overlayItem, _pushToTalkItem, _startupItem })
+        {
+            item.Enabled = enabled;
         }
     }
 

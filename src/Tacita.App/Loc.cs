@@ -37,6 +37,7 @@ internal static class Loc
         ["Letters, digits and Space need Ctrl, Alt, Shift or Win."] = "Buchstaben, Ziffern und Leertaste brauchen Strg, Alt, Umschalt oder Win.",
         ["Microphone and behaviour"] = "Mikrofon und Verhalten",
         ["(System default)"] = "(Systemstandard)",
+        ["(Chosen microphone, not connected)"] = "(Gewähltes Mikrofon, nicht verbunden)",
         ["Toggle mute on each press"] = "Bei jedem Druck umschalten",
         ["Push to talk (hold the key)"] = "Push-to-Talk (Taste halten)",
         ["Same as last time"] = "Wie beim letzten Mal",
