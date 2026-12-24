@@ -38,7 +38,7 @@ src/Tacita.App/           # Windows-specific tray app
   ├── Win32.cs                # P/Invoke signatures
   └── Program.cs              # Entry point, single-instance IPC
 
-tests/Tacita.Core.Tests/  # 95 xUnit tests (run on Linux & Windows)
+tests/Tacita.Core.Tests/  # 102 xUnit tests (run on Linux & Windows)
 ```
 
 ## Build & test commands
@@ -50,7 +50,7 @@ tests/Tacita.Core.Tests/  # 95 xUnit tests (run on Linux & Windows)
 # Build only
 dotnet build Tacita.sln -c Release
 
-# Test (95 tests, platform-independent)
+# Test (102 tests, platform-independent)
 dotnet test Tacita.sln -c Release
 
 # Single-file portable (needs .NET 8 on target)

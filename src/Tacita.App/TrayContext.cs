@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Windows.Forms;
+using Microsoft.Win32;
 using Tacita.Core;
 
 namespace Tacita.App;
@@ -33,6 +34,7 @@ internal sealed class TrayContext : ApplicationContext
     private bool _settingsOpen;
     private MuteOverlay? _overlay;
     private bool _exiting;
+    private readonly System.Windows.Forms.Timer _recheck = new() { Interval = 300 };
 
     public TrayContext(FileLog log)
     {
@@ -70,7 +72,21 @@ internal sealed class TrayContext : ApplicationContext
             });
 
         _coordinator.Changed += (_, snapshot) => _ui.Post(() => ApplySnapshot(snapshot));
-        _factory.VolumeChanged += (_, _) => _ui.Post(_coordinator.OnExternalChange);
+        // Enforcement is rate limited. Look once more afterwards, otherwise an unmute inside the
+        // pause would stay unnoticed until the next change.
+        _recheck.Tick += (_, _) =>
+        {
+            _recheck.Stop();
+            _coordinator.OnExternalChange();
+        };
+        _factory.VolumeChanged += (_, _) => _ui.Post(() =>
+        {
+            _coordinator.OnExternalChange();
+            _recheck.Stop();
+            _recheck.Start();
+        });
+        // Windows ends the process at logoff without the normal exit path.
+        SystemEvents.SessionEnded += OnSessionEnded;
         _factory.DeviceChanged += (_, _) => _ui.Post(_coordinator.OnDeviceChanged);
 
         _statusItem = new ToolStripMenuItem { Enabled = false };
@@ -171,11 +187,16 @@ internal sealed class TrayContext : ApplicationContext
         _log.Info($"Tacita started. Settings: {_store.FilePath}");
     }
 
+    // Opens the microphone like a normal exit; disposing twice is harmless.
+    private void OnSessionEnded(object sender, SessionEndedEventArgs e) => _coordinator.Dispose();
+
     protected override void ExitThreadCore()
     {
         if (!_exiting)
         {
             _exiting = true;
+            SystemEvents.SessionEnded -= OnSessionEnded;
+            _recheck.Dispose();
             _tray.Visible = false;
 
             _remote?.Dispose();
@@ -293,15 +314,23 @@ internal sealed class TrayContext : ApplicationContext
             _store.Save(_settings);
         }
 
-        if (TryApplyHotkeys(bindings, out var failure))
+        // One key taken by another program must not disable the others.
+        var allRegistered = _hotkey.TryRegister(bindings, out var failure, keepWorking: true);
+        if (_hotkey.RegisteredBinding is { } primary)
         {
-            var primary = bindings[0];
-            _log.Info($"Hotkeys registered: {string.Join(", ", bindings)}.");
+            _log.Info($"Hotkeys registered: {string.Join(", ", _hotkey.RegisteredBindings)}.");
             UpdateHotkeyDisplay(primary);
+        }
+        else
+        {
+            _toggleItem.ShortcutKeyDisplayString = Loc.T("(unavailable)");
+        }
+
+        if (allRegistered)
+        {
             return;
         }
 
-        _toggleItem.ShortcutKeyDisplayString = Loc.T("(unavailable)");
         _log.Warn(failure);
         Notify("Tacita", Loc.F("{0} Open Settings to choose another one.", failure), ToolTipIcon.Warning);
     }
@@ -346,6 +375,8 @@ internal sealed class TrayContext : ApplicationContext
         }
 
         _settingsOpen = true;
+        // The dialog shows these too; saving it would undo a change made here in the meantime.
+        SetTrayOptionsEnabled(false);
         try
         {
             ShowSettingsDialog();
@@ -359,11 +390,20 @@ internal sealed class TrayContext : ApplicationContext
         finally
         {
             _settingsOpen = false;
+            SetTrayOptionsEnabled(true);
         }
 
         if (_restartRequested)
         {
             Restart();
+        }
+    }
+
+    private void SetTrayOptionsEnabled(bool enabled)
+    {
+        foreach (var item in new[] { _enforceItem, _overlayItem, _pushToTalkItem, _startupItem })
+        {
+            item.Enabled = enabled;
         }
     }
 
@@ -420,6 +460,7 @@ internal sealed class TrayContext : ApplicationContext
         {
             _settings.DeviceId = form.DeviceId;
             _factory.SetPreferredDevice(_settings.DeviceId);
+            _coordinator.OnDeviceChanged();
             _log.Info($"Microphone changed to: {form.DeviceId}");
         }
 

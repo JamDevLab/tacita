@@ -189,6 +189,100 @@ public sealed class MuteCoordinatorTests
         Assert.Equal(MicState.Muted, h.Coordinator.Snapshot.Actual);
     }
 
+    private static FakeTarget SwitchTo(Harness h, string id, bool muted = false, bool oldStaysConnected = true)
+    {
+        if (oldStaysConnected)
+        {
+            h.Factory.Others.Add(h.Factory.Target!);
+        }
+
+        var replacement = new FakeTarget { Id = id, Muted = muted };
+        h.Factory.Target = replacement;
+        h.Coordinator.OnDeviceChanged();
+        return replacement;
+    }
+
+    [Fact]
+    public void The_previous_microphone_opens_with_the_next_unmute_and_not_before()
+    {
+        using var h = Create();
+        h.Coordinator.Start();
+        h.Coordinator.SetMuted(true);
+
+        var replacement = SwitchTo(h, "headset");
+        Assert.True(h.Target.Muted);
+
+        h.Coordinator.BeginPushToTalk();
+        h.Coordinator.EndPushToTalk();
+        Assert.True(h.Target.Muted);
+
+        h.Coordinator.SetMuted(false);
+        Assert.False(h.Target.Muted);
+        Assert.False(replacement.Muted);
+    }
+
+    [Fact]
+    public void A_microphone_somebody_else_muted_stays_muted()
+    {
+        using var h = Create();
+        h.Coordinator.Start();
+        h.Coordinator.SetMuted(true);
+        var mutedInWindows = SwitchTo(h, "muted-in-windows", muted: true);
+        SwitchTo(h, "headset");
+
+        h.Coordinator.SetMuted(false);
+
+        Assert.True(mutedInWindows.Muted);
+        Assert.False(h.Target.Muted);
+    }
+
+    [Fact]
+    public void An_unplugged_microphone_opens_when_it_comes_back()
+    {
+        using var h = Create();
+        h.Coordinator.Start();
+        h.Coordinator.SetMuted(true);
+        SwitchTo(h, "headset", oldStaysConnected: false);
+        h.Coordinator.SetMuted(false);
+        Assert.True(h.Target.Muted);
+
+        h.Factory.Target = h.Target;
+        h.Coordinator.OnDeviceChanged();
+
+        Assert.False(h.Target.Muted);
+        Assert.Equal(MicState.Unmuted, h.Coordinator.Snapshot.Desired);
+    }
+
+    [Fact]
+    public void Dispose_also_opens_the_previous_microphone()
+    {
+        var old = new FakeTarget { Id = "old" };
+        var factory = new FakeFactory { Target = old };
+        var coordinator = new MuteCoordinator(factory, new NullLog());
+        coordinator.Start();
+        coordinator.SetMuted(true);
+        factory.Others.Add(old);
+        factory.Target = new FakeTarget { Id = "new" };
+        coordinator.OnDeviceChanged();
+
+        coordinator.Dispose();
+
+        Assert.False(old.Muted);
+        Assert.False(factory.Target.Muted);
+    }
+
+    [Fact]
+    public void Losing_the_last_microphone_makes_the_state_unknown()
+    {
+        using var h = Create(muted: true);
+        h.Coordinator.Start();
+
+        h.Factory.Target = null;
+        h.Coordinator.OnDeviceChanged();
+
+        Assert.Equal(MicState.Unknown, h.Coordinator.Snapshot.Actual);
+    }
+
     [Fact]
     public void A_new_default_device_is_adopted_when_the_user_wants_sound()
     {

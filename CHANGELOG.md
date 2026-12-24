@@ -6,6 +6,22 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-25
+
+### Fixed
+- A microphone chosen in the settings is used right away, not only after a restart.
+- The microphone is opened again when you sign out or shut down Windows, as on a normal exit.
+- After switching to another microphone while muted, the old one is opened again with the next unmute or on exit. It used to stay muted in Windows.
+- The status shows "unknown" when no microphone is left.
+- *Enforce mute* no longer misses an unmute that follows directly after another one.
+- A remote toggle can no longer open the microphone when remote unmute is off.
+- An unreadable `settings.json` is kept as `settings.json.broken`, and a crash while saving no longer damages the file.
+- The uninstaller removes the autostart entry and no longer deletes other files when Tacita was installed into a shared folder.
+- A chosen microphone that is unplugged stays selected when you save the settings.
+- If another program already uses one of your hotkeys, the others still work after the start.
+- Saving the settings no longer undoes a change made in the tray menu while the window was open. Those menu entries are greyed out until you close it.
+- When two people are signed in to the same PC, commands such as `--toggle` reach the Tacita of the right person.
+
 ## [1.2.1] - 2026-12-12
 
 ### Changed
@@ -97,7 +113,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ### Added
 - First version: global hotkey (default `Ctrl+Alt+M`), tray icon with the real device state (mint, red, grey), left click toggles, menu on right click, xUnit tests.
 
-[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/JamDevLab/tacita/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/JamDevLab/tacita/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/JamDevLab/tacita/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/JamDevLab/tacita/compare/v1.0.0...v1.1.0

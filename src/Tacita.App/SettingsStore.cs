@@ -31,9 +31,7 @@ internal sealed class SettingsStore
         {
             if (!File.Exists(FilePath))
             {
-                var fresh = new Settings();
-                fresh.Remote.Token = RemoteApi.NewToken();
-                return fresh;
+                return Fresh();
             }
 
             var json = File.ReadAllText(FilePath);
@@ -79,7 +77,28 @@ internal sealed class SettingsStore
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
             _log.Warn($"Could not read settings, using defaults: {ex.Message}");
-            return new Settings();
+            KeepCopy();
+            return Fresh();
+        }
+    }
+
+    private static Settings Fresh()
+    {
+        var fresh = new Settings();
+        fresh.Remote.Token = RemoteApi.NewToken();
+        return fresh;
+    }
+
+    /// <summary>The next save replaces the unreadable file, so keep it for repair.</summary>
+    private void KeepCopy()
+    {
+        try
+        {
+            File.Copy(FilePath, FilePath + ".broken", overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _log.Warn($"Could not keep a copy of the settings: {ex.Message}");
         }
     }
 
@@ -87,7 +106,10 @@ internal sealed class SettingsStore
     {
         try
         {
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(settings, JsonOptions));
+            // Write next to it and swap, so a crash never leaves half a file.
+            var temp = FilePath + ".tmp";
+            File.WriteAllText(temp, JsonSerializer.Serialize(settings, JsonOptions));
+            File.Move(temp, FilePath, overwrite: true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

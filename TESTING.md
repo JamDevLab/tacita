@@ -42,12 +42,14 @@ The audio backend cannot run on Linux, so these checks have to happen on a Windo
 | 29 | In push to talk, left click the tray icon | Manual toggle wins; the next hold/release still works |
 | 30 | Switch back to toggle mode | One press toggles again |
 | 31 | Settings > Microphone dropdown: select a specific device | That device is controlled; tooltip shows its name |
-| 32 | Change default input device in Windows Settings | Tacita follows and reapplies mute state to the new device |
+| 32 | Change default input device in Windows Settings | Tacita follows and reapplies mute state to the new device; after the next unmute the previous device is open too |
+| 32b | Unplug the chosen microphone, open the settings, change the volume, Save, plug it in again | The dropdown showed "(Chosen microphone, not connected)"; the microphone is used again |
 | 33 | Settings > Sound Style: *Custom files...*, browse mute/unmute `.wav` | Custom sounds play on mute/unmute; built-in styles ignored |
 | 34 | Settings > Sound Style: *Custom files...*, leave one file empty | Falls back to built-in for the missing sound |
 | 35 | Tray menu > "Push to talk" checkbox | Toggles mode immediately, hotkey behavior switches |
 | 36 | Tray menu > "Enforce mute" checkbox | Toggles enforcement immediately |
 | 36b | Tray menu > "On-screen notice" checkbox | Toggles the notice at once; the settings checkbox agrees after reopening |
+| 36c | Open the settings, then the tray menu | "Enforce mute", "On-screen notice", "Push to talk" and "Start with Windows" are greyed out until the window is closed |
 | 37 | Tray menu > "Start with Windows" checkbox | Creates/removes Run key entry |
 | 38 | Open log from tray menu | Opens `%APPDATA%\Tacita\tacita.log` in default editor |
 
@@ -60,6 +62,7 @@ The audio backend cannot run on Linux, so these checks have to happen on a Windo
 | 41 | Close Tacita while the log folder is read-only | No crash; the app keeps running |
 | 42 | Hold and release push to talk while the device is unplugged | No crash, grey icon, log entry |
 | 43 | Register a hotkey that another app owns, try to add it in Settings | Error shown with Windows error code, previous hotkeys stay |
+| 43b | Save two hotkeys, exit, let another app take the first one, start Tacita | Balloon names the taken key; the second hotkey works |
 | 44 | Run `Tacita.exe --mute`, `--unmute`, `--toggle` 20 times in a row | Microphone follows; Task Manager shows a single Tacita process |
 | 45 | `Tacita.exe --status` in a console, then `echo %errorlevel%` | `0` when open, `1` when muted; `2` after exiting Tacita (and no tray icon appears) |
 | 46 | Settings > Remote control > Configure..., enable, Save, answer Yes to the restart | Tacita restarts, log says "Remote control listening", the microphone state is as before |

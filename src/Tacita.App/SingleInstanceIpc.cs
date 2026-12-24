@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO.Pipes;
 using Tacita.Core;
 
@@ -6,11 +7,12 @@ namespace Tacita.App;
 /// <summary>
 /// Starting Tacita again with a command (<c>--toggle</c>, <c>--mute</c>, <c>--unmute</c>,
 /// <c>--status</c>) hands it to the running instance over a named pipe and exits at once.
-/// Windows restricts the pipe to the current user by default.
+/// Windows restricts the pipe to the current user by default. The name carries the session, like
+/// the single-instance mutex, so two people signed in to one PC each reach their own Tacita.
 /// </summary>
 internal static class SingleInstanceIpc
 {
-    private const string PipeName = "Tacita.Instance.v1";
+    private static readonly string PipeName = $"Tacita.Instance.v1.{Process.GetCurrentProcess().SessionId}";
 
     /// <summary>Answers each command with the reply line the caller prints or turns into an exit code.</summary>
     public static void StartServer(Func<RemoteAction, string> handle)

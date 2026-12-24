@@ -65,6 +65,15 @@ public sealed class RemoteApiTests
         Assert.Equal(200, api.Handle(Request("POST", "/mute"), MicState.Muted).StatusCode);
     }
 
+    [Theory]
+    [InlineData(MicState.Unmuted, RemoteAction.Mute)]
+    [InlineData(MicState.Muted, RemoteAction.Unmute)]
+    public void A_toggle_is_settled_with_the_state_it_was_checked_against(MicState state, RemoteAction expected)
+    {
+        var response = new RemoteApi(Token, allowUnmute: true).Handle(Request("POST", "/toggle"), state);
+        Assert.Equal(expected, response.Action);
+    }
+
     [Fact]
     public void Requests_with_an_Origin_header_are_refused_even_with_the_token()
     {

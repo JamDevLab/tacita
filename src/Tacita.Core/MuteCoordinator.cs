@@ -23,6 +23,9 @@ public sealed class MuteCoordinator : IDisposable
     private MicState _pushToTalkRestore = MicState.Unmuted;
     private bool _disposed;
 
+    // Microphones Tacita muted and has not opened again. After a device switch the old one is still in here.
+    private readonly HashSet<string> _mutedByUs = new(StringComparer.OrdinalIgnoreCase);
+
     public MuteCoordinator(
         IMicTargetFactory factory,
         ITacitaLog log,
@@ -90,6 +93,7 @@ public sealed class MuteCoordinator : IDisposable
             RefreshActual();
             _desired = _actual == MicState.Muted ? MicState.Unmuted : MicState.Muted;
             ApplyDesired(force: true);
+            OpenLeftBehind();
             return BuildSnapshot();
         });
     }
@@ -111,6 +115,7 @@ public sealed class MuteCoordinator : IDisposable
             RefreshActual();
             _desired = wanted;
             ApplyDesired(force: true);
+            OpenLeftBehind();
             return BuildSnapshot();
         });
     }
@@ -193,6 +198,7 @@ public sealed class MuteCoordinator : IDisposable
         {
             DropTarget();
             AcquireTarget();
+            OpenLeftBehind(); // a microphone that was unplugged when the user unmuted may be back
             RefreshActual();
 
             if (_desired == MicState.Muted)
@@ -252,6 +258,10 @@ public sealed class MuteCoordinator : IDisposable
                 {
                     _log.Error("Could not open the microphone on exit.", ex);
                 }
+
+                _pushToTalkActive = false;
+                _desired = MicState.Unmuted;
+                OpenLeftBehind();
             }
 
             DropTarget();
@@ -335,6 +345,7 @@ public sealed class MuteCoordinator : IDisposable
     {
         if (_target is null)
         {
+            _actual = MicState.Unknown;
             return false;
         }
 
@@ -390,6 +401,11 @@ public sealed class MuteCoordinator : IDisposable
 
         try
         {
+            if (desiredMuted && _actual == MicState.Unmuted)
+            {
+                _mutedByUs.Add(_target.Id);
+            }
+
             _target.SetMuted(desiredMuted);
             _actual = _target.IsMuted ? MicState.Muted : MicState.Unmuted;
             _lastError = null;
@@ -401,6 +417,11 @@ public sealed class MuteCoordinator : IDisposable
             }
             else
             {
+                if (!desiredMuted)
+                {
+                    _mutedByUs.Remove(_target.Id);
+                }
+
                 _log.Info($"Microphone set to {_desired}.");
             }
         }
@@ -410,6 +431,38 @@ public sealed class MuteCoordinator : IDisposable
             _lastError = ex.Message;
             _log.Error($"Could not set the microphone to {_desired}.", ex);
             DropTarget();
+        }
+    }
+
+    /// <summary>
+    /// Opens every microphone Tacita muted, also those it no longer controls after a device switch.
+    /// Only once the user wants sound: an app may still record from the old microphone. Push-to-talk
+    /// does not count, because releasing the key mutes the current microphone only.
+    /// </summary>
+    private void OpenLeftBehind()
+    {
+        if (_desired != MicState.Unmuted || _pushToTalkActive)
+        {
+            return;
+        }
+
+        foreach (var id in _mutedByUs.ToArray())
+        {
+            try
+            {
+                using var target = _factory.Open(id);
+                if (target is null)
+                {
+                    continue; // unplugged; tried again on the next device change
+                }
+
+                target.SetMuted(false);
+                _mutedByUs.Remove(id);
+            }
+            catch (Exception ex)
+            {
+                _log.Warn($"Could not open a microphone muted earlier: {ex.Message}");
+            }
         }
     }
 
