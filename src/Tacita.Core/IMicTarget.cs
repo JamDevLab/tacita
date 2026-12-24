@@ -24,6 +24,9 @@ public interface IMicTargetFactory
 {
     /// <summary>Returns the current default capture endpoint, or null when there is none.</summary>
     IMicTarget? Create();
+
+    /// <summary>Returns the capture endpoint with this id, or null when it is not connected.</summary>
+    IMicTarget? Open(string id);
 }
 
 /// <summary>Minimal logging abstraction so the core does not depend on a file or console.</summary>

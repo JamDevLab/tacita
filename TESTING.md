@@ -42,7 +42,7 @@ The audio backend cannot run on Linux, so these checks have to happen on a Windo
 | 29 | In push to talk, left click the tray icon | Manual toggle wins; the next hold/release still works |
 | 30 | Switch back to toggle mode | One press toggles again |
 | 31 | Settings > Microphone dropdown: select a specific device | That device is controlled; tooltip shows its name |
-| 32 | Change default input device in Windows Settings | Tacita follows and reapplies mute state to the new device |
+| 32 | Change default input device in Windows Settings | Tacita follows and reapplies mute state to the new device; after the next unmute the previous device is open too |
 | 33 | Settings > Sound Style: *Custom files...*, browse mute/unmute `.wav` | Custom sounds play on mute/unmute; built-in styles ignored |
 | 34 | Settings > Sound Style: *Custom files...*, leave one file empty | Falls back to built-in for the missing sound |
 | 35 | Tray menu > "Push to talk" checkbox | Toggles mode immediately, hotkey behavior switches |

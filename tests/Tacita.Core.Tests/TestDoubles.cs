@@ -47,6 +47,11 @@ internal sealed class FakeFactory : IMicTargetFactory
         Creates++;
         return Target;
     }
+
+    /// <summary>Connected microphones that are not the current one.</summary>
+    public List<FakeTarget> Others { get; } = new();
+
+    public IMicTarget? Open(string id) => Others.Append(Target).FirstOrDefault(t => t?.Id == id);
 }
 
 internal sealed class NullLog : ITacitaLog

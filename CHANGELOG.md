@@ -9,6 +9,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ### Fixed
 - A microphone chosen in the settings is used right away, not only after a restart.
 - The microphone is opened again when you sign out or shut down Windows, as on a normal exit.
+- After switching to another microphone while muted, the old one is opened again with the next unmute or on exit. It used to stay muted in Windows.
 - The status shows "unknown" when no microphone is left.
 - *Enforce mute* no longer misses an unmute that follows directly after another one.
 - A remote toggle can no longer open the microphone when remote unmute is off.

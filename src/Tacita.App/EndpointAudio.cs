@@ -155,6 +155,18 @@ internal sealed class SoundEndpointTargetFactory : IMicTargetFactory, IDisposabl
         return null;
     }
 
+    public IMicTarget? Open(string id)
+    {
+        var device = _enumerator.GetDevice(id);
+        if (device.State == DeviceState.Active)
+        {
+            return new EndpointAudioTarget(device);
+        }
+
+        device.Dispose();
+        return null;
+    }
+
     /// <summary>Returns all active capture devices for the settings UI.</summary>
     public IReadOnlyList<(string Id, string Name)> GetCaptureDevices()
     {

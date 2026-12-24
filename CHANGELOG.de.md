@@ -9,6 +9,7 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 ### Behoben
 - Ein in den Einstellungen gewähltes Mikrofon wird sofort benutzt, nicht erst nach einem Neustart.
 - Das Mikrofon wird beim Abmelden und Herunterfahren von Windows wieder geöffnet, wie beim normalen Beenden.
+- Nach einem Mikrofonwechsel im stummen Zustand wird das alte Mikrofon beim nächsten Einschalten oder beim Beenden wieder geöffnet. Bisher blieb es in Windows stumm.
 - Der Status zeigt „unbekannt“, wenn kein Mikrofon mehr da ist.
 - *Stumm erzwingen* übersieht keine Freischaltung mehr, die direkt auf eine andere folgt.
 - Ein Umschalten aus der Ferne kann das Mikrofon nicht mehr öffnen, wenn das Öffnen aus der Ferne ausgeschaltet ist.
