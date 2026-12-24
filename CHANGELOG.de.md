@@ -6,6 +6,15 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ## [Unreleased]
 
+### Behoben
+- Ein in den Einstellungen gewähltes Mikrofon wird sofort benutzt, nicht erst nach einem Neustart.
+- Das Mikrofon wird beim Abmelden und Herunterfahren von Windows wieder geöffnet, wie beim normalen Beenden.
+- Der Status zeigt „unbekannt“, wenn kein Mikrofon mehr da ist.
+- *Stumm erzwingen* übersieht keine Freischaltung mehr, die direkt auf eine andere folgt.
+- Ein Umschalten aus der Ferne kann das Mikrofon nicht mehr öffnen, wenn das Öffnen aus der Ferne ausgeschaltet ist.
+- Eine unlesbare `settings.json` bleibt als `settings.json.broken` erhalten, und ein Absturz beim Speichern beschädigt die Datei nicht mehr.
+- Der Uninstaller entfernt den Autostart-Eintrag und löscht keine fremden Dateien mehr, wenn Tacita in einem gemeinsam genutzten Ordner installiert wurde.
+
 ## [1.2.1] - 2026-12-12
 
 ### Geändert

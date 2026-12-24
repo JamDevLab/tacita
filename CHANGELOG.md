@@ -6,6 +6,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+- A microphone chosen in the settings is used right away, not only after a restart.
+- The microphone is opened again when you sign out or shut down Windows, as on a normal exit.
+- The status shows "unknown" when no microphone is left.
+- *Enforce mute* no longer misses an unmute that follows directly after another one.
+- A remote toggle can no longer open the microphone when remote unmute is off.
+- An unreadable `settings.json` is kept as `settings.json.broken`, and a crash while saving no longer damages the file.
+- The uninstaller removes the autostart entry and no longer deletes other files when Tacita was installed into a shared folder.
+
 ## [1.2.1] - 2026-12-12
 
 ### Changed
