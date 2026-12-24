@@ -190,6 +190,18 @@ public sealed class MuteCoordinatorTests
     }
 
     [Fact]
+    public void Losing_the_last_microphone_makes_the_state_unknown()
+    {
+        using var h = Create(muted: true);
+        h.Coordinator.Start();
+
+        h.Factory.Target = null;
+        h.Coordinator.OnDeviceChanged();
+
+        Assert.Equal(MicState.Unknown, h.Coordinator.Snapshot.Actual);
+    }
+
+    [Fact]
     public void A_new_default_device_is_adopted_when_the_user_wants_sound()
     {
         using var h = Create();

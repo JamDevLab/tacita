@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Windows.Forms;
+using Microsoft.Win32;
 using Tacita.Core;
 
 namespace Tacita.App;
@@ -33,6 +34,7 @@ internal sealed class TrayContext : ApplicationContext
     private bool _settingsOpen;
     private MuteOverlay? _overlay;
     private bool _exiting;
+    private readonly System.Windows.Forms.Timer _recheck = new() { Interval = 300 };
 
     public TrayContext(FileLog log)
     {
@@ -70,7 +72,21 @@ internal sealed class TrayContext : ApplicationContext
             });
 
         _coordinator.Changed += (_, snapshot) => _ui.Post(() => ApplySnapshot(snapshot));
-        _factory.VolumeChanged += (_, _) => _ui.Post(_coordinator.OnExternalChange);
+        // Enforcement is rate limited. Look once more afterwards, otherwise an unmute inside the
+        // pause would stay unnoticed until the next change.
+        _recheck.Tick += (_, _) =>
+        {
+            _recheck.Stop();
+            _coordinator.OnExternalChange();
+        };
+        _factory.VolumeChanged += (_, _) => _ui.Post(() =>
+        {
+            _coordinator.OnExternalChange();
+            _recheck.Stop();
+            _recheck.Start();
+        });
+        // Windows ends the process at logoff without the normal exit path.
+        SystemEvents.SessionEnded += OnSessionEnded;
         _factory.DeviceChanged += (_, _) => _ui.Post(_coordinator.OnDeviceChanged);
 
         _statusItem = new ToolStripMenuItem { Enabled = false };
@@ -171,11 +187,16 @@ internal sealed class TrayContext : ApplicationContext
         _log.Info($"Tacita started. Settings: {_store.FilePath}");
     }
 
+    // Opens the microphone like a normal exit; disposing twice is harmless.
+    private void OnSessionEnded(object sender, SessionEndedEventArgs e) => _coordinator.Dispose();
+
     protected override void ExitThreadCore()
     {
         if (!_exiting)
         {
             _exiting = true;
+            SystemEvents.SessionEnded -= OnSessionEnded;
+            _recheck.Dispose();
             _tray.Visible = false;
 
             _remote?.Dispose();
@@ -420,6 +441,7 @@ internal sealed class TrayContext : ApplicationContext
         {
             _settings.DeviceId = form.DeviceId;
             _factory.SetPreferredDevice(_settings.DeviceId);
+            _coordinator.OnDeviceChanged();
             _log.Info($"Microphone changed to: {form.DeviceId}");
         }
 

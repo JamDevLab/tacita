@@ -178,13 +178,12 @@ public sealed class RemoteApi
             return Error(403, "remote unmute is disabled");
         }
 
-        var result = action switch
-        {
-            RemoteAction.Mute => MicState.Muted,
-            RemoteAction.Unmute => MicState.Unmuted,
-            _ => state == MicState.Unmuted ? MicState.Muted : MicState.Unmuted,
-        };
-        return new RemoteResponse(200, StateJson(result), action);
+        // A toggle is settled here: run later, it could open the microphone if the state changed meanwhile.
+        var mute = action == RemoteAction.Mute || (action == RemoteAction.Toggle && !wouldUnmute);
+        return new RemoteResponse(
+            200,
+            StateJson(mute ? MicState.Muted : MicState.Unmuted),
+            mute ? RemoteAction.Mute : RemoteAction.Unmute);
     }
 
     private bool TokenMatches(Dictionary<string, string> headers)

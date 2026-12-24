@@ -335,6 +335,7 @@ public sealed class MuteCoordinator : IDisposable
     {
         if (_target is null)
         {
+            _actual = MicState.Unknown;
             return false;
         }
 
