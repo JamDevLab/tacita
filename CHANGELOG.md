@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-25
+
 ### Fixed
 - A microphone chosen in the settings is used right away, not only after a restart.
 - The microphone is opened again when you sign out or shut down Windows, as on a normal exit.
@@ -111,7 +113,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ### Added
 - First version: global hotkey (default `Ctrl+Alt+M`), tray icon with the real device state (mint, red, grey), left click toggles, menu on right click, xUnit tests.
 
-[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/JamDevLab/tacita/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/JamDevLab/tacita/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/JamDevLab/tacita/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/JamDevLab/tacita/compare/v1.0.0...v1.1.0

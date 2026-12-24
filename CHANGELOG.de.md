@@ -6,6 +6,8 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-25
+
 ### Behoben
 - Ein in den Einstellungen gewähltes Mikrofon wird sofort benutzt, nicht erst nach einem Neustart.
 - Das Mikrofon wird beim Abmelden und Herunterfahren von Windows wieder geöffnet, wie beim normalen Beenden.
@@ -111,7 +113,8 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 ### Neu
 - Erste Version: globales Tastenkürzel (Standard `Ctrl+Alt+M`), Tray-Symbol mit dem echten Gerätezustand (Mint, Rot, Grau), Linksklick schaltet um, Menü per Rechtsklick, xUnit-Tests.
 
-[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/JamDevLab/tacita/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/JamDevLab/tacita/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/JamDevLab/tacita/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/JamDevLab/tacita/compare/v1.0.0...v1.1.0
