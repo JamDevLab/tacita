@@ -6,6 +6,7 @@
 !include "LogicLib.nsh"
 !include "x64.nsh"
 !include "nsDialogs.nsh"
+!include "FileFunc.nsh"
 
 ; ============================================================================
 ; Configuration
@@ -134,13 +135,20 @@ Section "Uninstall"
     Delete "$DESKTOP\Tacita.lnk"
     RMDir "$SMPROGRAMS\Tacita"
 
-    ; Remove files
-    Delete "$INSTDIR\*.*"
-    RMDir /r "$INSTDIR"
+    ; Remove files. The folder is chosen by the user, so only one named Tacita is deleted as a whole.
+    ${GetFileName} "$INSTDIR" $0
+    ${If} $0 == "Tacita"
+        RMDir /r "$INSTDIR"
+    ${Else}
+        Delete "$INSTDIR\Tacita*.*"
+        Delete "$INSTDIR\uninstall.exe"
+        RMDir "$INSTDIR"
+    ${EndIf}
 
     ; Remove registry
     DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Tacita"
     DeleteRegKey HKCU "Software\Tacita"
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Tacita"
 SectionEnd
 
 ; ============================================================================
