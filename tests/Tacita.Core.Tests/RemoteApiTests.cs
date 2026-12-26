@@ -112,6 +112,19 @@ public sealed class RemoteApiTests
     }
 
     [Fact]
+    public void Requests_without_a_token_do_not_lock_out_the_real_client()
+    {
+        // Any web page can send these with <img src="http://127.0.0.1:8765/state">.
+        var api = new RemoteApi(Token, allowUnmute: true);
+        for (var i = 0; i < 10; i++)
+        {
+            Assert.Equal(401, api.Handle(Request("GET", "/state", token: null), MicState.Muted).StatusCode);
+        }
+
+        Assert.Equal(200, api.Handle(Request("POST", "/mute"), MicState.Unmuted).StatusCode);
+    }
+
+    [Fact]
     public void Response_has_a_correct_content_length()
     {
         var http = new RemoteApi(Token, allowUnmute: true)

@@ -133,7 +133,14 @@ public sealed class RemoteApi
             return Error(403, "browser requests are not accepted");
         }
 
-        if (!TokenMatches(headers))
+        var given = GivenToken(headers);
+        if (given is null)
+        {
+            // Not a guess, so it does not count: web pages can send such requests without an Origin header.
+            return Error(401, "invalid token");
+        }
+
+        if (!TokenMatches(given))
         {
             RecordFailure();
             return Error(401, "invalid token");
@@ -186,20 +193,20 @@ public sealed class RemoteApi
             mute ? RemoteAction.Mute : RemoteAction.Unmute);
     }
 
-    private bool TokenMatches(Dictionary<string, string> headers)
+    private static string? GivenToken(Dictionary<string, string> headers)
     {
-        string? given = null;
         if (headers.TryGetValue("Authorization", out var auth) && auth.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
         {
-            given = auth[7..].Trim();
-        }
-        else if (headers.TryGetValue("X-Tacita-Token", out var custom))
-        {
-            given = custom;
+            return auth[7..].Trim();
         }
 
+        return headers.TryGetValue("X-Tacita-Token", out var custom) ? custom : null;
+    }
+
+    private bool TokenMatches(string given)
+    {
         // FixedTimeEquals: the comparison time must not reveal how many leading characters matched.
-        return given is not null && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(given), _token);
+        return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(given), _token);
     }
 
     private bool IsLockedOut()
