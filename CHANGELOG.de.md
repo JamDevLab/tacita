@@ -6,6 +6,8 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.2.4] - 2026-12-26
+
 ### Behoben
 - Aktualisieren und Deinstallieren klappen, während Tacita läuft. Das Setup weist darauf hin, beendet Tacita und macht weiter, die letzte Seite bietet den Neustart an. Beim Aktualisieren bleibt das Mikrofon stumm oder offen, wie es war; beim Deinstallieren wird es geöffnet.
 
@@ -136,7 +138,8 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 ### Neu
 - Erste Version: globales Tastenkürzel (Standard `Ctrl+Alt+M`), Tray-Symbol mit dem echten Gerätezustand (Mint, Rot, Grau), Linksklick schaltet um, Menü per Rechtsklick, xUnit-Tests.
 
-[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.3...HEAD
+[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.4...HEAD
+[1.2.4]: https://github.com/JamDevLab/tacita/compare/v1.2.3...v1.2.4
 [1.2.3]: https://github.com/JamDevLab/tacita/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/JamDevLab/tacita/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/JamDevLab/tacita/compare/v1.2.0...v1.2.1
