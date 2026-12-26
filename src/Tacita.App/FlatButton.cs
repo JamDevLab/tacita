@@ -118,7 +118,7 @@ internal sealed class FlatButton : Button
         e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
         using (var path = MuteOverlay.RoundedRect(bounds, 8))
         using (var fillBrush = new SolidBrush(fill))
-        using (var pen = new Pen(Focused && Enabled ? _theme.Accent : border))
+        using (var pen = new Pen(Focused && Enabled ? (_primary ? _theme.Text : _theme.Accent) : border))
         {
             e.Graphics.FillPath(fillBrush, path);
             e.Graphics.DrawPath(pen, path);

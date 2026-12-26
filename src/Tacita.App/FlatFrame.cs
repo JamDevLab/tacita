@@ -12,6 +12,7 @@ internal sealed class FlatFrame : Control
     public FlatFrame(Theme theme, Control child)
     {
         _theme = theme;
+        TabStop = false; // the child takes the focus
         SetStyle(
             ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
             | ControlStyles.ResizeRedraw,

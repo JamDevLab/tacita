@@ -226,6 +226,7 @@ internal sealed class RemoteForm : Form
             ForeColor = _theme.Text,
             Margin = new Padding(0, 6, 0, 6),
         }, 0, row);
+        main.AccessibleName = label;
         card.Controls.Add(main, 1, row);
         if (trailing is null)
         {

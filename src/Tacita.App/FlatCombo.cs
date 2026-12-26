@@ -87,8 +87,11 @@ internal sealed class FlatCombo : Control
             _selected = next;
             Invalidate();
             SelectedIndexChanged?.Invoke(this, EventArgs.Empty);
+            AccessibilityNotifyClients(AccessibleEvents.ValueChange, -1);
         }
     }
+
+    protected override AccessibleObject CreateAccessibilityInstance() => new Accessible(this);
 
     public override Size GetPreferredSize(Size proposedSize) => new(Math.Max(120, proposedSize.Width), FixedHeight);
 
@@ -272,6 +275,14 @@ internal sealed class FlatCombo : Control
             chosen ? _theme.Accent : _theme.Text,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine
             | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+    }
+
+    /// <summary>Tells screen readers what this is and which entry is chosen.</summary>
+    private sealed class Accessible(FlatCombo owner) : ControlAccessibleObject(owner)
+    {
+        public override AccessibleRole Role => AccessibleRole.ComboBox;
+
+        public override string? Value => owner._selected >= 0 ? owner._items[owner._selected] : string.Empty;
     }
 
     /// <summary>Just enough of ComboBox.ObjectCollection for the settings dialog.</summary>

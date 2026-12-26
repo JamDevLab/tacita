@@ -44,13 +44,16 @@ internal sealed class FlatSlider : Control
             _value = next;
             Invalidate();
             ValueChanged?.Invoke(this, EventArgs.Empty);
+            AccessibilityNotifyClients(AccessibleEvents.ValueChange, -1);
         }
     }
+
+    protected override AccessibleObject CreateAccessibilityInstance() => new Accessible(this);
 
     public override Size GetPreferredSize(Size proposedSize) => new(Math.Max(120, proposedSize.Width), FixedHeight);
 
     protected override bool IsInputKey(Keys keyData) =>
-        keyData is Keys.Left or Keys.Right or Keys.Home or Keys.End || base.IsInputKey(keyData);
+        keyData is Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Home or Keys.End || base.IsInputKey(keyData);
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
@@ -154,6 +157,14 @@ internal sealed class FlatSlider : Control
         using var ring = new Pen(Focused ? _theme.Text : _theme.Card, 2f);
         g.FillEllipse(thumbFill, thumb);
         g.DrawEllipse(ring, thumb);
+    }
+
+    /// <summary>Tells screen readers what this is and how loud it is set.</summary>
+    private sealed class Accessible(FlatSlider owner) : ControlAccessibleObject(owner)
+    {
+        public override AccessibleRole Role => AccessibleRole.Slider;
+
+        public override string? Value => $"{owner._value} %";
     }
 
     private void SetFromX(int x) =>

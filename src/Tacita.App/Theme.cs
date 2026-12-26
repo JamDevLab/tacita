@@ -48,8 +48,8 @@ internal sealed record Theme(
         Subtle: Color.FromArgb(98, 108, 104),
         Border: Color.FromArgb(206, 213, 210),
         Hover: Color.FromArgb(228, 234, 232),
-        Accent: Color.FromArgb(18, 150, 98),
-        AccentHover: Color.FromArgb(14, 125, 82),
+        Accent: Color.FromArgb(14, 125, 82), // 4.5:1 or more on every light background
+        AccentHover: Color.FromArgb(10, 104, 68),
         OnAccent: Color.White,
         Error: Color.FromArgb(192, 48, 54));
 

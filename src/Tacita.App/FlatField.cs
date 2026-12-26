@@ -18,6 +18,7 @@ internal sealed class FlatField : Control
     {
         _theme = theme;
         FixedHeight = height;
+        TabStop = false; // the inner box takes the focus; otherwise Tab stops here twice
         // The inner box must exist before the first resize: setting Height runs OnLayout, which uses it.
         _box = new TextBox
         {
@@ -80,6 +81,12 @@ internal sealed class FlatField : Control
     }
 
     public override Size GetPreferredSize(Size proposedSize) => new(Math.Max(60, proposedSize.Width), FixedHeight);
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        _box.AccessibleName = AccessibleName; // screen readers see the inner box
+    }
 
     protected override void OnLayout(LayoutEventArgs levent)
     {

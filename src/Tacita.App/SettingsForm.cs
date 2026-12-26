@@ -114,6 +114,7 @@ internal sealed class SettingsForm : Form
             BackColor = _theme.Input,
             ForeColor = _theme.Text,
             IntegralHeight = false,
+            AccessibleName = Loc.T("Hotkeys"),
         };
         var hotkeysFrame = new FlatFrame(_theme, _hotkeysList)
         {
@@ -137,6 +138,7 @@ internal sealed class SettingsForm : Form
             ReadOnly = true,
             ForeColor = _theme.Subtle,
             Margin = new Padding(0, 3, 8, 3),
+            AccessibleName = CapturePlaceholder,
         };
         _hotkeyInput.KeyDown += OnHotkeyKeyDown;
         _hotkeyInput.Enter += (_, _) =>
@@ -788,6 +790,16 @@ internal sealed class SettingsForm : Form
             Margin = new Padding(0, 4, 0, 4),
         };
         main.Dock = DockStyle.Fill;
+        if (main is not Label)
+        {
+            main.AccessibleName = label;
+        }
+
+        if (trailing is FlatButton)
+        {
+            trailing.AccessibleName = $"{label}: {trailing.Text}"; // "Browse..." exists twice
+        }
+
         card.Controls.Add(caption, 0, row);
         if (trailing is null)
         {
