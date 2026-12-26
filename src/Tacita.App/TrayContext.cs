@@ -365,6 +365,16 @@ internal sealed class TrayContext : ApplicationContext
     {
         if (_settingsOpen)
         {
+            if (Application.OpenForms.OfType<SettingsForm>().FirstOrDefault() is { } open)
+            {
+                if (open.WindowState == FormWindowState.Minimized)
+                {
+                    open.WindowState = FormWindowState.Normal;
+                }
+
+                open.Activate();
+            }
+
             return;
         }
 
