@@ -8,10 +8,14 @@ internal static class Autostart
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ValueName = "Tacita";
 
+    private static string Executable => Environment.ProcessPath ?? Application.ExecutablePath;
+
     public static bool IsEnabled()
     {
         using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath);
-        return key?.GetValue(ValueName) is string value && value.Length > 0;
+        // An entry for another path (portable file moved) does not start this program.
+        return key?.GetValue(ValueName) is string value
+            && string.Equals(value.Trim('"'), Executable, StringComparison.OrdinalIgnoreCase);
     }
 
     public static void Set(bool enabled)
@@ -21,8 +25,7 @@ internal static class Autostart
 
         if (enabled)
         {
-            var executable = Environment.ProcessPath ?? Application.ExecutablePath;
-            key.SetValue(ValueName, $"\"{executable}\"");
+            key.SetValue(ValueName, $"\"{Executable}\"");
         }
         else
         {
