@@ -6,6 +6,9 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ## [Unreleased]
 
+### Behoben
+- Aktualisieren und Deinstallieren klappen, während Tacita läuft. Das Setup weist darauf hin, beendet Tacita und macht weiter, die letzte Seite bietet den Neustart an. Beim Aktualisieren bleibt das Mikrofon stumm oder offen, wie es war; beim Deinstallieren wird es geöffnet.
+
 ## [1.2.3] - 2026-12-26
 
 ### Behoben

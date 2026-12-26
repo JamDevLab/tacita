@@ -6,6 +6,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+- Updating or uninstalling works while Tacita is running. Setup says so, closes it and continues, and the last page offers to start it again. An update leaves the microphone muted or open as it was; uninstalling opens it.
+
 ## [1.2.3] - 2026-12-26
 
 ### Fixed

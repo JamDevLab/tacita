@@ -93,6 +93,7 @@ Run these once in light mode and once in dark mode (Windows Settings > Personali
 12. Settings footer: one line `Tacita <version> · © 2026 JamDevLab · Apache-2.0`; clicking *Tacita* opens the repository. *Save* shows "Saved" for a moment and the dialog stays open; the change applies at once. *Close* / Esc leaves. Minimise the window: it sits in the taskbar and comes back.
 
 13. Turn on Narrator and tab through the settings and the remote control dialog: every dropdown, slider, field and button is announced with its name and value, Tab stops once per control, and the focus is visible.
+14. With Tacita running and muted, run the newer setup: it asks, closes Tacita, installs without a file error, and the microphone stays muted; *Run Tacita* on the last page starts it. Repeat with the uninstaller: the microphone is open afterwards and no Tacita process is left. Cancel in the question leaves everything as it was.
 
 ## What to report
 

@@ -59,6 +59,8 @@ RequestExecutionLevel user
   Page custom ShowDotNetPage LeaveDotNetPage
 !endif
 !insertmacro MUI_PAGE_INSTFILES
+; Setup closes a running Tacita, so offer to start it again.
+!define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
 !insertmacro MUI_PAGE_FINISH
 
 !insertmacro MUI_UNPAGE_WELCOME
@@ -85,6 +87,47 @@ LangString RT_LOADING ${LANG_GERMAN} "Die .NET 8 Desktop Runtime wird von Micros
 LangString RT_FAILED ${LANG_ENGLISH} "The .NET 8 Desktop Runtime could not be installed automatically (code $0).$\r$\nTacita is installed, but will not start until you install it from:"
 LangString RT_FAILED ${LANG_GERMAN} "Die .NET 8 Desktop Runtime konnte nicht automatisch installiert werden (Code $0).$\r$\nTacita wird installiert, startet aber erst, wenn du sie von hier installierst:"
 
+LangString RUN_CLOSE ${LANG_ENGLISH} "Tacita is running and will be closed to continue."
+LangString RUN_CLOSE ${LANG_GERMAN} "Tacita l${U+00E4}uft und wird beendet, damit es weitergehen kann."
+LangString RUN_STUCK ${LANG_ENGLISH} "Tacita could not be closed. Exit it from its tray icon, then click Retry."
+LangString RUN_STUCK ${LANG_GERMAN} "Tacita lie${U+00DF} sich nicht beenden. Beende es ${U+00FC}ber das Symbol im Infobereich und klicke auf Wiederholen."
+
+; A running program's exe cannot be opened for writing: that is the test for "still running".
+; Tacita is ended hard, so a muted microphone stays muted during an update. Uninstalling opens
+; it first, because nothing would be left to do that afterwards.
+!macro CLOSE_APP_FUNCTION UN
+Function ${UN}CloseRunningApp
+    IfFileExists "$INSTDIR\${APP_EXE}" 0 done
+    ClearErrors
+    FileOpen $0 "$INSTDIR\${APP_EXE}" a
+    IfErrors 0 closed
+    MessageBox MB_ICONINFORMATION|MB_OKCANCEL "$(RUN_CLOSE)" /SD IDOK IDOK close
+    Abort
+close:
+!if "${UN}" == "un."
+    ExecWait '"$INSTDIR\${APP_EXE}" --unmute'
+    Sleep 500
+!endif
+    nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM ${APP_EXE}'
+    Pop $0
+    StrCpy $1 0
+wait:
+    Sleep 250
+    ClearErrors
+    FileOpen $0 "$INSTDIR\${APP_EXE}" a
+    IfErrors 0 closed
+    IntOp $1 $1 + 1
+    IntCmp $1 20 0 wait
+    MessageBox MB_ICONEXCLAMATION|MB_RETRYCANCEL "$(RUN_STUCK)" /SD IDCANCEL IDRETRY close
+    Abort
+closed:
+    FileClose $0
+done:
+FunctionEnd
+!macroend
+!insertmacro CLOSE_APP_FUNCTION ""
+!insertmacro CLOSE_APP_FUNCTION "un."
+
 ; ============================================================================
 ; Sections
 ; ============================================================================
@@ -107,6 +150,7 @@ SectionEnd
 !endif
 
 Section "Main" SecMain
+    Call CloseRunningApp
     SetOutPath $INSTDIR
     File /r "../publish\*"
 
@@ -146,6 +190,8 @@ SectionEnd
 ; Uninstaller
 ; ============================================================================
 Section "Uninstall"
+    Call un.CloseRunningApp
+
     ; Remove shortcuts
     Delete "$SMPROGRAMS\Tacita\Tacita.lnk"
     Delete "$DESKTOP\Tacita.lnk"
