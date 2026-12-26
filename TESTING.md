@@ -63,11 +63,15 @@ The audio backend cannot run on Linux, so these checks have to happen on a Windo
 | 42 | Hold and release push to talk while the device is unplugged | No crash, grey icon, log entry |
 | 43 | Register a hotkey that another app owns, try to add it in Settings | Error shown with Windows error code, previous hotkeys stay |
 | 43b | Save two hotkeys, exit, let another app take the first one, start Tacita | Balloon names the taken key; the second hotkey works |
+| 43c | Push to talk: hold the key, save another hotkey with the mouse, release | The microphone mutes when you press Save |
+| 43d | Let another app take the only hotkey, start Tacita | The tray menu shows "(unavailable)" next to *Toggle mute* |
+| 43e | Mute in Tacita with *Enforce mute* off, open the microphone in Windows, plug in headphones | The microphone stays open |
+| 43f | Restart the service "Windows Audio", then press the hotkey once | The first press mutes |
 | 44 | Run `Tacita.exe --mute`, `--unmute`, `--toggle` 20 times in a row | Microphone follows; Task Manager shows a single Tacita process |
-| 45 | `Tacita.exe --status` in a console, then `echo %errorlevel%` | `0` when open, `1` when muted; `2` after exiting Tacita (and no tray icon appears) |
-| 46 | Settings > Remote control > Configure..., enable, Save, answer Yes to the restart | Tacita restarts, log says "Remote control listening", the microphone state is as before |
+| 45 | `start /wait Tacita.exe --status` in a console, then `echo %errorlevel%` | `0` when open, `1` when muted; `2` after exiting Tacita (and no tray icon appears) |
+| 46 | Settings > Remote control > Configure..., enable, Save, answer Yes to the restart | Tacita restarts, log says "Remote control listening", the microphone state is as before and a muted microphone never opens in between |
 | 47 | `curl` with the token: `GET /state`, `POST /mute`, `POST /unmute` | State and mute work; unmute answers 403 until *Allow remote unmute* is on and Tacita restarted |
-| 48 | `curl` without or with a wrong token, six times | 401, then 429 for a minute |
+| 48 | `curl` with a wrong token, six times; then six times without a token | 401, then 429 for a minute; without a token always 401 once the minute is over |
 | 49 | Enable *Reachable from other devices*, restart, call from a second device | Windows firewall prompt; the call works with the token; with the option off it does not connect |
 | 50 | Occupy the port with another program, start Tacita | Balloon "Remote control not started", Tacita keeps running |
 
@@ -87,6 +91,8 @@ Run these once in light mode and once in dark mode (Windows Settings > Personali
 10. *On start* = *Muted*: exit, start Tacita again: the microphone is muted. *Unmuted* with a muted device: it opens. *Same as last time*: mute, exit, start: still muted; unmute, exit, start: open. In push to talk it always starts muted.
 11. On a PC without the .NET 8 Desktop Runtime: `Tacita-Setup-*-fd.exe` shows the runtime page; with the box ticked it downloads and installs it (one permission prompt), then Tacita starts. Unticked or offline: a warning at the end, install still completes. On a PC with the runtime the page is skipped. `Tacita-*-single-fd.exe` without runtime: Windows shows its own ".NET is required" dialog.
 12. Settings footer: one line `Tacita <version> · © 2026 JamDevLab · Apache-2.0`; clicking *Tacita* opens the repository. *Save* shows "Saved" for a moment and the dialog stays open; the change applies at once. *Close* / Esc leaves. Minimise the window: it sits in the taskbar and comes back.
+
+13. Turn on Narrator and tab through the settings and the remote control dialog: every dropdown, slider, field and button is announced with its name and value, Tab stops once per control, and the focus is visible.
 
 ## What to report
 

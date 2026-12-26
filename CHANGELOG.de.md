@@ -6,6 +6,24 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ## [Unreleased]
 
+### Behoben
+- `Tacita.exe --status` liefert den echten Zustand. Bisher endete der Aufruf immer mit Exitcode 2 („läuft nicht“), ebenso die anderen Befehle, obwohl sie funktionierten.
+- Das Anstecken von Kopfhörern oder anderen Geräten schaltet kein Mikrofon mehr stumm, das du in Windows oder in einer Anruf-App geöffnet hast.
+- Push-to-Talk: Das Mikrofon wird stumm, wenn du bei gehaltener Taste ein neues Kürzel speicherst. Ein neu angestecktes Mikrofon öffnet sich, solange du die Taste hältst, und beim Start geht nichts mehr kurz auf.
+- Beim Neustart nach einer Änderung an der Fernsteuerung bleibt ein stummes Mikrofon stumm. Bisher war es einen Moment lang offen.
+- Nach einem Neustart des Windows-Audiodienstes wirkt wieder schon der erste Tastendruck.
+- `--mute` und das Stummschalten aus der Ferne prüfen zuerst das Gerät und wirken so auch, wenn Tacita eine Änderung verpasst hat.
+- Webseiten können die Fernsteuerung nicht mehr sperren, indem sie Anfragen ohne Token schicken.
+- Eine `settings.json`, die beim Start gesperrt war, zum Beispiel durch einen Virenscanner, wird nicht mehr mit Standardwerten überschrieben.
+- Das Tray-Menü zeigt „(nicht verfügbar)“, wenn sich kein Tastenkürzel registrieren ließ, und „(halten)“ nur bei Push-to-Talk.
+- Die Einstellungen lehnen doppelte Tastenkürzel und nicht unterstützte Tasten ab und nennen den Grund.
+- *Mit Windows starten* erscheint als aus, wenn der Eintrag auf einen anderen Ordner zeigt, etwa nachdem du die portable Datei verschoben hast.
+- Ein erneutes Öffnen der Einstellungen holt das offene Fenster nach vorn.
+- Screenreader erhalten Namen und Werte für Dropdowns, Lautstärkeregler und Textfelder. Tab hält nicht mehr zweimal im selben Feld, Pfeil hoch und runter bewegen den Regler, und das Grün im hellen Modus ist dunkler und besser lesbar.
+- Mehr deutsche Texte: Fehler bei Tastenkürzeln, das Platzieren des Hinweises und die .NET-Seite des kleinen Installers.
+- Der Deinstallationseintrag setzt seinen Pfad in Anführungszeichen. So kann Windows kein falsches Programm starten, wenn der Benutzerordner ein Leerzeichen enthält.
+- Das Zip und die Installer enthalten die Lizenzhinweise der fremden Komponenten.
+
 ## [1.2.2] - 2026-12-25
 
 ### Behoben

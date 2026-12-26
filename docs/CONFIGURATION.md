@@ -28,7 +28,7 @@ Set **Mode** to *Push to talk*. The microphone is muted as soon as the mode is a
 
 ## Sounds
 
-Enable **Play a sound on mute and unmute** and pick a **Style**: Pulse (default), Chime, Pop, Glass, Marimba or Walkie. **Volume** scales the built-in sounds (custom `.wav` files play as recorded). They are synthesised in memory, no audio files ship with the app. Use **Play mute** and **Play unmute** to listen. With *Custom files...* two file pickers appear; a missing file falls back to Chime.
+Enable **Play a sound on mute and unmute** and pick a **Style**: Pulse (default), Chime, Pop, Glass, Marimba or Walkie. **Volume** scales the built-in sounds (custom `.wav` files play as recorded). They are synthesised in memory, no audio files ship with the app. Use **Play mute** and **Play unmute** to listen. With *Custom files...* two file pickers appear; a missing file falls back to Pulse.
 
 ## On-screen notice
 
@@ -53,9 +53,11 @@ Enable **Play a sound on mute and unmute** and pick a **Style**: Pulse (default)
 curl -X POST -H "Authorization: Bearer <token>" http://<pc>:8765/mute
 ```
 
-Safeguards: remote unmute is a separate opt-in because a stolen token could otherwise open the microphone; requests with an `Origin` header (web pages) are refused; five wrong tokens lock all requests out for a minute; header size, read time and parallel connections are capped; the comparison is constant time. The connection is plain HTTP, so on a network use it only where nobody can listen in, or put it behind a reverse proxy with TLS. The token is stored in plain text in `settings.json` (`remote.token`); *New* creates another one. Remote actions and refused requests appear in the log.
+Safeguards: remote unmute is a separate opt-in because a stolen token could otherwise open the microphone; requests with an `Origin` header (web pages) are refused; five wrong tokens lock all requests out for a minute (a missing token does not count); header size, read time and parallel connections are capped; the comparison is constant time. The connection is plain HTTP, so on a network use it only where nobody can listen in, or put it behind a reverse proxy with TLS. The token is stored in plain text in `settings.json` (`remote.token`); *New* creates another one. Remote actions and refused requests appear in the log.
 
 ## settings.json
+
+*Start with Windows* is not in this file. It is an entry in the Run key of your Windows user.
 
 ```json
 {
@@ -75,7 +77,6 @@ Safeguards: remote unmute is a separate opt-in because a stolen token could othe
   "soundVolume": 100,
   "customMuteSound": "",
   "customUnmuteSound": "",
-  "startWithWindows": false,
   "remote": {
     "enabled": false,
     "allowLan": false,
@@ -100,8 +101,6 @@ Safeguards: remote unmute is a separate opt-in because a stolen token could othe
 * `overlayX`, `overlayY`: with `custom`, the point for the notice as a fraction (0 to 1) of the screen's work area, so it survives resolution changes.
 * `language`: `auto` (default, follows the Windows display language), `en` or `de`. Takes effect after a restart of Tacita.
 * `overlayAnchor`: with `custom`, which edge of the notice sits at that point: `left`, `center` (default) or `right`. The text length changes between "muted" and "on", so a left or right anchor keeps one edge fixed.
-* `startWithWindows`: autostart entry in the user Run key.
-
 * `remote`: the HTTP remote control (see above). `enabled` and `allowLan` default to `false`, `allowUnmute` too, `port` is 1024 to 65535 (default `8765`). Changes need a restart, which Tacita offers after saving.
 
 ## Log

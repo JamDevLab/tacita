@@ -28,7 +28,7 @@ Stelle **Mode** auf *Push to talk*. Das Mikrofon ist sofort stumm, öffnet sich,
 
 ## Sounds
 
-Aktiviere **Play a sound on mute and unmute** und wähle einen **Style**: Pulse (Standard), Chime, Pop, Glass, Marimba oder Walkie. **Volume** regelt die eingebauten Sounds (eigene `.wav`-Dateien laufen unverändert). Sie werden im Speicher erzeugt, die App bringt keine Audiodateien mit. Mit **Play mute** und **Play unmute** hörst du sie an. Bei *Custom files...* erscheinen zwei Dateiauswahlen; fehlt eine Datei, wird Chime gespielt.
+Aktiviere **Play a sound on mute and unmute** und wähle einen **Style**: Pulse (Standard), Chime, Pop, Glass, Marimba oder Walkie. **Volume** regelt die eingebauten Sounds (eigene `.wav`-Dateien laufen unverändert). Sie werden im Speicher erzeugt, die App bringt keine Audiodateien mit. Mit **Play mute** und **Play unmute** hörst du sie an. Bei *Custom files...* erscheinen zwei Dateiauswahlen; fehlt eine Datei, wird Pulse gespielt.
 
 ## Einblendung
 
@@ -53,9 +53,11 @@ Aktiviere **Play a sound on mute and unmute** und wähle einen **Style**: Pulse 
 curl -X POST -H "Authorization: Bearer <token>" http://<pc>:8765/mute
 ```
 
-Schutzmaßnahmen: Fernes Entmuten ist eine eigene Option, weil ein gestohlener Token sonst das Mikrofon öffnen könnte. Anfragen mit `Origin`-Header (Webseiten) werden abgelehnt. Fünf falsche Tokens sperren alle Anfragen für eine Minute. Header-Größe, Lesezeit und parallele Verbindungen sind begrenzt, und der Vergleich läuft in konstanter Zeit. Die Verbindung ist unverschlüsseltes HTTP: im Netzwerk nur einsetzen, wo niemand mithören kann, oder hinter einen Reverse-Proxy mit TLS stellen. Der Token steht im Klartext in der `settings.json` (`remote.token`), *New* erzeugt einen neuen. Fernbefehle und abgelehnte Anfragen stehen im Protokoll.
+Schutzmaßnahmen: Fernes Entmuten ist eine eigene Option, weil ein gestohlener Token sonst das Mikrofon öffnen könnte. Anfragen mit `Origin`-Header (Webseiten) werden abgelehnt. Fünf falsche Tokens sperren alle Anfragen für eine Minute (ein fehlender Token zählt nicht). Header-Größe, Lesezeit und parallele Verbindungen sind begrenzt, und der Vergleich läuft in konstanter Zeit. Die Verbindung ist unverschlüsseltes HTTP: im Netzwerk nur einsetzen, wo niemand mithören kann, oder hinter einen Reverse-Proxy mit TLS stellen. Der Token steht im Klartext in der `settings.json` (`remote.token`), *New* erzeugt einen neuen. Fernbefehle und abgelehnte Anfragen stehen im Protokoll.
 
 ## settings.json
+
+*Mit Windows starten* steht nicht in dieser Datei. Es ist ein Eintrag im Run-Schlüssel deines Windows-Benutzers.
 
 ```json
 {
@@ -75,7 +77,6 @@ Schutzmaßnahmen: Fernes Entmuten ist eine eigene Option, weil ein gestohlener T
   "soundVolume": 100,
   "customMuteSound": "",
   "customUnmuteSound": "",
-  "startWithWindows": false,
   "remote": {
     "enabled": false,
     "allowLan": false,
@@ -100,8 +101,6 @@ Schutzmaßnahmen: Fernes Entmuten ist eine eigene Option, weil ein gestohlener T
 * `overlayX`, `overlayY`: bei `custom` der Punkt der Einblendung als Anteil (0 bis 1) der Arbeitsfläche des Bildschirms, damit sie Auflösungswechsel übersteht.
 * `language`: `auto` (Standard, folgt der Windows-Anzeigesprache), `en` oder `de`. Wirkt nach einem Neustart von Tacita.
 * `overlayAnchor`: bei `custom` die Kante der Einblendung, die auf diesem Punkt sitzt: `left`, `center` (Standard) oder `right`. Der Text ist bei „muted“ und „on“ unterschiedlich lang, eine linke oder rechte Verankerung hält eine Kante fest.
-* `startWithWindows`: Autostart-Eintrag im Run-Schlüssel des Benutzers.
-
 * `remote`: die HTTP-Fernsteuerung (siehe oben). `enabled`, `allowLan` und `allowUnmute` stehen standardmäßig auf `false`, `port` liegt zwischen 1024 und 65535 (Standard `8765`). Änderungen brauchen einen Neustart, den Tacita nach dem Speichern anbietet.
 
 ## Protokoll

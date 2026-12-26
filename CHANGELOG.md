@@ -6,6 +6,24 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+- `Tacita.exe --status` returns the real state. It always ended with exit code 2 ("not running"), and the other commands did too, although they worked.
+- Plugging in headphones or another device no longer mutes a microphone that you opened in Windows or in a call app.
+- Push to talk: the microphone mutes when you save a new hotkey while holding the old one, a newly connected microphone opens while you hold the key, and nothing opens briefly at start.
+- The restart after a remote control change keeps a muted microphone muted. It used to open for a moment.
+- The first press works again after the Windows audio service was restarted.
+- `--mute` and remote mute check the device first, so they also work when Tacita missed a change.
+- Web pages can no longer lock the remote control by sending requests without a token.
+- A `settings.json` that was locked at start, for example by a virus scanner, is not overwritten with default settings.
+- The tray menu shows "(unavailable)" when no hotkey could be registered, and "(hold)" only in push to talk.
+- The settings refuse a hotkey that is already in the list and keys Tacita does not support, and they say why.
+- *Start with Windows* is shown as off when the entry points to another folder, for example after you moved the portable file.
+- Opening the settings again brings the open window to the front.
+- Screen readers get names and values for the dropdowns, the volume slider and the text fields. Tab no longer stops twice on a field, the arrow keys up and down move the slider, and the green in light mode is darker and easier to read.
+- More German texts: hotkey errors, the notice placement and the .NET page of the small installer.
+- The uninstall entry quotes its path, so Windows cannot start a wrong program when the user folder contains a space.
+- The zip and the installers include the third-party licence notices.
+
 ## [1.2.2] - 2026-12-25
 
 ### Fixed
