@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-26
+
 ### Fixed
 - `Tacita.exe --status` returns the real state. It always ended with exit code 2 ("not running"), and the other commands did too, although they worked.
 - Plugging in headphones or another device no longer mutes a microphone that you opened in Windows or in a call app.
@@ -131,7 +133,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ### Added
 - First version: global hotkey (default `Ctrl+Alt+M`), tray icon with the real device state (mint, red, grey), left click toggles, menu on right click, xUnit tests.
 
-[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.3...HEAD
+[1.2.3]: https://github.com/JamDevLab/tacita/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/JamDevLab/tacita/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/JamDevLab/tacita/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/JamDevLab/tacita/compare/v1.1.0...v1.2.0

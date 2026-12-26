@@ -6,6 +6,8 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-26
+
 ### Behoben
 - `Tacita.exe --status` liefert den echten Zustand. Bisher endete der Aufruf immer mit Exitcode 2 („läuft nicht“), ebenso die anderen Befehle, obwohl sie funktionierten.
 - Das Anstecken von Kopfhörern oder anderen Geräten schaltet kein Mikrofon mehr stumm, das du in Windows oder in einer Anruf-App geöffnet hast.
@@ -131,7 +133,8 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 ### Neu
 - Erste Version: globales Tastenkürzel (Standard `Ctrl+Alt+M`), Tray-Symbol mit dem echten Gerätezustand (Mint, Rot, Grau), Linksklick schaltet um, Menü per Rechtsklick, xUnit-Tests.
 
-[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.3...HEAD
+[1.2.3]: https://github.com/JamDevLab/tacita/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/JamDevLab/tacita/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/JamDevLab/tacita/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/JamDevLab/tacita/compare/v1.1.0...v1.2.0
