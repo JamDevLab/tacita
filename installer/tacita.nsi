@@ -69,6 +69,22 @@ RequestExecutionLevel user
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "German"
 
+; ${U+....} keeps this file ASCII, so makensis reads it the same with every locale.
+LangString RT_TITLE ${LANG_ENGLISH} "Missing Dependency"
+LangString RT_TITLE ${LANG_GERMAN} "Fehlende Komponente"
+LangString RT_NEEDED ${LANG_ENGLISH} "Tacita needs the .NET 8 Desktop Runtime"
+LangString RT_NEEDED ${LANG_GERMAN} "Tacita braucht die .NET 8 Desktop Runtime"
+LangString RT_MISSING ${LANG_ENGLISH} "Tacita needs the .NET 8 Desktop Runtime, which is not installed on this PC."
+LangString RT_MISSING ${LANG_GERMAN} "Tacita braucht die .NET 8 Desktop Runtime. Sie ist auf diesem PC nicht installiert."
+LangString RT_INSTALL ${LANG_ENGLISH} "Download and install it for me (about 55 MB from Microsoft, Windows asks once for permission)"
+LangString RT_INSTALL ${LANG_GERMAN} "F${U+00FC}r mich herunterladen und installieren (etwa 55 MB von Microsoft, Windows fragt einmal um Erlaubnis)"
+LangString RT_MANUAL ${LANG_ENGLISH} "Or install it yourself from the official page, then run this setup again:"
+LangString RT_MANUAL ${LANG_GERMAN} "Oder selbst von der offiziellen Seite installieren und dieses Setup erneut starten:"
+LangString RT_LOADING ${LANG_ENGLISH} "Downloading the .NET 8 Desktop Runtime from Microsoft..."
+LangString RT_LOADING ${LANG_GERMAN} "Die .NET 8 Desktop Runtime wird von Microsoft heruntergeladen..."
+LangString RT_FAILED ${LANG_ENGLISH} "The .NET 8 Desktop Runtime could not be installed automatically (code $0).$\r$\nTacita is installed, but will not start until you install it from:"
+LangString RT_FAILED ${LANG_GERMAN} "Die .NET 8 Desktop Runtime konnte nicht automatisch installiert werden (Code $0).$\r$\nTacita wird installiert, startet aber erst, wenn du sie von hier installierst:"
+
 ; ============================================================================
 ; Sections
 ; ============================================================================
@@ -77,14 +93,14 @@ Section "-DotNetRuntime"
     Call DetectDotNet
     ${If} $DotNetInstalled == 0
     ${AndIf} $InstallRuntime != 0
-        DetailPrint "Downloading the .NET 8 Desktop Runtime from Microsoft..."
+        DetailPrint "$(RT_LOADING)"
         ; The installer is checked for a valid Microsoft signature before it runs, and
         ; started elevated (one Windows permission prompt). 3010 = installed, reboot advised.
         nsExec::ExecToLog 'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$$ErrorActionPreference=\"Stop\"; $$f=Join-Path $$env:TEMP \"tacita-dotnet8.exe\"; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing \"https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-x64.exe\" -OutFile $$f; $$s=Get-AuthenticodeSignature $$f; if($$s.Status -ne \"Valid\" -or $$s.SignerCertificate.Subject -notlike \"*Microsoft Corporation*\"){exit 2}; $$p=Start-Process $$f -ArgumentList \"/install\",\"/quiet\",\"/norestart\" -Verb RunAs -Wait -PassThru; Remove-Item $$f -ErrorAction SilentlyContinue; exit $$p.ExitCode"'
         Pop $0
         Call DetectDotNet
         ${If} $DotNetInstalled == 0
-            MessageBox MB_ICONEXCLAMATION|MB_OK "The .NET 8 Desktop Runtime could not be installed automatically (code $0).$\r$\nTacita is installed, but will not start until you install it from:$\r$\n${DOTNET_URL}" /SD IDOK
+            MessageBox MB_ICONEXCLAMATION|MB_OK "$(RT_FAILED)$\r$\n${DOTNET_URL}" /SD IDOK
         ${EndIf}
     ${EndIf}
 SectionEnd
@@ -108,8 +124,8 @@ Section "Main" SecMain
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Tacita" "Publisher" "${APP_PUBLISHER}"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Tacita" "URLInfoAbout" "${APP_WEBSITE}"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Tacita" "InstallLocation" "$INSTDIR"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Tacita" "UninstallString" "$INSTDIR\uninstall.exe"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Tacita" "QuietUninstallString" "$INSTDIR\uninstall.exe /S"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Tacita" "UninstallString" '"$INSTDIR\uninstall.exe"'
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Tacita" "QuietUninstallString" '"$INSTDIR\uninstall.exe" /S'
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Tacita" "DisplayIcon" "$INSTDIR\${APP_EXE}"
     WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Tacita" "NoModify" 1
     WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Tacita" "NoRepair" 1
@@ -181,7 +197,7 @@ Function ShowDotNetPage
         Abort
     ${EndIf}
 
-    !insertmacro MUI_HEADER_TEXT "Missing Dependency" "Tacita needs the .NET 8 Desktop Runtime"
+    !insertmacro MUI_HEADER_TEXT "$(RT_TITLE)" "$(RT_NEEDED)"
 
     nsDialogs::Create 1018
     Pop $0
@@ -189,14 +205,14 @@ Function ShowDotNetPage
         Abort
     ${EndIf}
 
-    ${NSD_CreateLabel} 0 0 100% 30u "Tacita needs the .NET 8 Desktop Runtime, which is not installed on this PC."
+    ${NSD_CreateLabel} 0 0 100% 30u "$(RT_MISSING)"
     Pop $0
 
-    ${NSD_CreateCheckbox} 0 38u 100% 24u "Download and install it for me (about 55 MB from Microsoft, Windows asks once for permission)"
+    ${NSD_CreateCheckbox} 0 38u 100% 24u "$(RT_INSTALL)"
     Pop $RuntimeCheckbox
     ${NSD_Check} $RuntimeCheckbox
 
-    ${NSD_CreateLabel} 0 70u 100% 20u "Or install it yourself from the official page, then run this setup again:"
+    ${NSD_CreateLabel} 0 70u 100% 20u "$(RT_MANUAL)"
     Pop $0
     ${NSD_CreateLink} 0 90u 100% 12u "${DOTNET_URL}"
     Pop $0
@@ -216,11 +232,4 @@ FunctionEnd
 Function .onInit
     ; Silent installs (/S) skip the page, so they install the runtime when it is missing.
     StrCpy $InstallRuntime 1
-FunctionEnd
-
-Function un.onUninstallConfirm
-    MessageBox MB_ICONQUESTION|MB_YESNO "Uninstall ${APP_NAME} ${APP_VERSION}?"
-    ${If} $0 != IDYES
-        Abort
-    ${EndIf}
 FunctionEnd

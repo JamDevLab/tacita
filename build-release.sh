@@ -37,6 +37,7 @@ echo "Building framework-dependent (portable)..."
 # Create portable zip
 echo "Creating portable zip..."
 cd "${REPO_ROOT}/publish"
+cp "${REPO_ROOT}/LICENSE" "${REPO_ROOT}/NOTICE" "${REPO_ROOT}/THIRD-PARTY-NOTICES.md" .
 zip -r "../dist/Tacita-${VERSION}-portable-win-x64.zip" . -x "*.pdb"
 cd "${REPO_ROOT}"
 
@@ -90,8 +91,8 @@ rm -rf "${REPO_ROOT}/publish"
 mkdir -p "${REPO_ROOT}/publish"
 cp -r "${REPO_ROOT}/publish-sc/"* "${REPO_ROOT}/publish/"
 
-# Copy LICENSE
-cp "${REPO_ROOT}/LICENSE" "${REPO_ROOT}/publish/"
+# Copy the licence texts
+cp "${REPO_ROOT}/LICENSE" "${REPO_ROOT}/NOTICE" "${REPO_ROOT}/THIRD-PARTY-NOTICES.md" "${REPO_ROOT}/publish/"
 
 # Build NSIS installer (self-contained, ~62 MB)
 echo "Building NSIS installer (self-contained)..."
@@ -121,7 +122,7 @@ echo "Preparing framework-dependent installer files..."
 rm -rf "${REPO_ROOT}/publish"
 mkdir -p "${REPO_ROOT}/publish"
 cp -r "${REPO_ROOT}/publish-fd/"* "${REPO_ROOT}/publish/"
-cp "${REPO_ROOT}/LICENSE" "${REPO_ROOT}/publish/"
+cp "${REPO_ROOT}/LICENSE" "${REPO_ROOT}/NOTICE" "${REPO_ROOT}/THIRD-PARTY-NOTICES.md" "${REPO_ROOT}/publish/"
 
 # Build NSIS installer (framework-dependent)
 echo "Building NSIS installer (framework-dependent)..."
