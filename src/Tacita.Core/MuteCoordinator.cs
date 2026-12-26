@@ -37,6 +37,7 @@ public sealed class MuteCoordinator : IDisposable
         _options = options ?? MuteCoordinatorOptions.Default;
         _clock = clock ?? TimeProvider.System;
         _enforceMute = _options.EnforceMute;
+        UnmuteOnDispose = _options.UnmuteOnDispose;
     }
 
     /// <summary>
@@ -47,6 +48,9 @@ public sealed class MuteCoordinator : IDisposable
         get => _enforceMute;
         set => _enforceMute = value;
     }
+
+    /// <summary>Open the microphone on dispose. Switched off before a restart, so a muted microphone stays muted.</summary>
+    public bool UnmuteOnDispose { get; set; }
 
     /// <summary>Raised after a state change that is worth showing to the user.</summary>
     public event EventHandler<MuteSnapshot>? Changed;
@@ -106,13 +110,14 @@ public sealed class MuteCoordinator : IDisposable
             // A deliberate click wins over a push-to-talk hold that is still in progress.
             _pushToTalkActive = false;
             var wanted = muted ? MicState.Muted : MicState.Unmuted;
-            if (_desired == wanted && _actual == wanted)
+            var before = _actual;
+            EnsureTarget();
+            RefreshActual();
+            if (_desired == wanted && _actual == wanted && before == wanted)
             {
                 return null;
             }
 
-            EnsureTarget();
-            RefreshActual();
             _desired = wanted;
             ApplyDesired(force: true);
             OpenLeftBehind();
@@ -191,17 +196,25 @@ public sealed class MuteCoordinator : IDisposable
         });
     }
 
-    /// <summary>Called when the default capture device changed or disappeared.</summary>
+    /// <summary>
+    /// Called when a default device or the state of any audio device changed, also for devices
+    /// Tacita does not control.
+    /// </summary>
     public void OnDeviceChanged()
     {
         Execute(() =>
         {
-            DropTarget();
+            var previousId = BuildSnapshot().DeviceId;
             AcquireTarget();
             OpenLeftBehind(); // a microphone that was unplugged when the user unmuted may be back
             RefreshActual();
 
-            if (_desired == MicState.Muted)
+            var sameDevice = previousId is not null && previousId == BuildSnapshot().DeviceId;
+            if (sameDevice && !(_enforceMute && _desired == MicState.Muted))
+            {
+                // Some other device changed. What an app did to this microphone stays as it is.
+            }
+            else if (_desired == MicState.Muted || _pushToTalkActive)
             {
                 ApplyDesired(force: true);
             }
@@ -227,18 +240,14 @@ public sealed class MuteCoordinator : IDisposable
 
             _disposed = true;
 
-            if (_options.UnmuteOnDispose)
+            if (UnmuteOnDispose)
             {
                 try
                 {
                     EnsureTarget();
+                    RefreshActual();
                     if (_target is not null)
                     {
-                        if (_actual == MicState.Unknown)
-                        {
-                            RefreshActual();
-                        }
-
                         if (_actual != MicState.Unmuted)
                         {
                             _target.SetMuted(false);
@@ -341,7 +350,17 @@ public sealed class MuteCoordinator : IDisposable
         }
     }
 
-    private bool RefreshActual()
+    private void RefreshActual()
+    {
+        if (!ReadActual() && _target is not null)
+        {
+            // The handle can be stale, for example after the Windows audio service restarted.
+            AcquireTarget();
+            ReadActual();
+        }
+    }
+
+    private bool ReadActual()
     {
         if (_target is null)
         {

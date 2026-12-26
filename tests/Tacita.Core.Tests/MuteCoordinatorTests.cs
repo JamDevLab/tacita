@@ -289,9 +289,7 @@ public sealed class MuteCoordinatorTests
         using var h = Create();
         h.Coordinator.Start();
 
-        var replacement = new FakeTarget { Muted = true };
-        h.Factory.Target = replacement;
-        h.Coordinator.OnDeviceChanged();
+        var replacement = SwitchTo(h, "headset", muted: true);
 
         Assert.True(replacement.Muted);
         Assert.Equal(MicState.Muted, h.Coordinator.Snapshot.Actual);
