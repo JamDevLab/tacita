@@ -57,7 +57,8 @@ internal sealed class TrayContext : ApplicationContext
             new MuteCoordinatorOptions
             {
                 EnforceMute = _settings.EnforceMute,
-                Start = _settings.StartupState switch
+                // Push-to-talk starts muted; holding the key is what opens the microphone.
+                Start = IsPushToTalk ? StartState.Muted : _settings.StartupState switch
                 {
                     Settings.StartMuted => StartState.Muted,
                     Settings.StartUnmuted => StartState.Unmuted,
@@ -171,13 +172,6 @@ internal sealed class TrayContext : ApplicationContext
         // fixing the remembered state afterwards.
         _suppressSound = true;
         _coordinator.Start();
-
-        if (IsPushToTalk)
-        {
-            // Push-to-talk starts muted; holding the key is what opens the microphone.
-            _coordinator.SetMuted(true);
-        }
-
         ApplySnapshot(_coordinator.Snapshot);
         _suppressSound = false;
 
@@ -613,6 +607,8 @@ internal sealed class TrayContext : ApplicationContext
         {
             // The new copy waits for this process to release the single-instance mutex.
             Process.Start(new ProcessStartInfo(Environment.ProcessPath!, "--restart") { UseShellExecute = false });
+            // The new copy takes over in a moment; opening the microphone in between would be heard in a call.
+            _coordinator.UnmuteOnDispose = false;
             ExitThread();
         }
         catch (Exception ex)
