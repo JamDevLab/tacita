@@ -725,6 +725,11 @@ internal sealed class TrayContext : ApplicationContext
             _toggleItem.Text = Loc.T("Toggle mute");
         }
 
+        if (_hotkey.RegisteredBinding is { } primary)
+        {
+            UpdateHotkeyDisplay(primary); // adds or removes "(hold)"
+        }
+
         _store.Save(_settings);
     }
 

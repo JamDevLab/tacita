@@ -43,7 +43,7 @@ internal sealed class HotkeyWindow : NativeWindow, IDisposable
     public bool TrackRelease { get; set; }
 
     /// <summary>The primary binding that is currently registered, or null.</summary>
-    public HotkeyBinding? RegisteredBinding => _bindings.Values.FirstOrDefault();
+    public HotkeyBinding? RegisteredBinding => _bindings.Count > 0 ? _bindings.Values.First() : null;
 
     /// <summary>All currently registered bindings.</summary>
     public IReadOnlyList<HotkeyBinding> RegisteredBindings => _bindings.Values.ToList();
@@ -61,7 +61,13 @@ internal sealed class HotkeyWindow : NativeWindow, IDisposable
             return false;
         }
 
+        var held = _releaseTimer.Enabled;
         UnregisterAll();
+        if (held)
+        {
+            // The release of the old key can no longer be seen; without this the microphone would stay open.
+            Released?.Invoke(this, EventArgs.Empty);
+        }
 
         for (int i = 0; i < bindings.Count; i++)
         {
