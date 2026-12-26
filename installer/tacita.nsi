@@ -38,6 +38,9 @@ Var RuntimeCheckbox
   !define NEED_DOTNET 0
 !endif
 
+; Without this every page calls the product "Name".
+Name "${APP_NAME}"
+
 ; Output
 OutFile "../dist/Tacita-Setup-${APP_VERSION}${OUTPUT_SUFFIX}.exe"
 InstallDir "$LOCALAPPDATA\Tacita"

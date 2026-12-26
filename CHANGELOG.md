@@ -6,6 +6,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+- The setup and uninstall pages say "Tacita" where they said "Name", for example "Run Tacita" on the last page.
+
 ## [1.2.4] - 2026-12-26
 
 ### Fixed

@@ -6,6 +6,9 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ## [Unreleased]
 
+### Behoben
+- Die Seiten von Setup und Deinstallation nennen „Tacita“, wo vorher „Name“ stand, zum Beispiel „Tacita ausführen“ auf der letzten Seite.
+
 ## [1.2.4] - 2026-12-26
 
 ### Behoben
