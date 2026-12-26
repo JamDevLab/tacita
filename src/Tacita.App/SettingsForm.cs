@@ -592,13 +592,21 @@ internal sealed class SettingsForm : Form
             return;
         }
 
+        if (_hotkeysList.Items.Contains(text))
+        {
+            // Windows refuses the same combination twice, and then none of the hotkeys would be saved.
+            _hotkeyHint.Text = Loc.T("This hotkey is already in the list.");
+            _hotkeyHint.ForeColor = _theme.Error;
+            return;
+        }
+
         if (HotkeyBinding.TryParse(text, out var binding, out var error) && binding.IsValid)
         {
             _hotkeysList.Items.Add(text);
             _capturedHotkey = "";
             _hotkeyInput.Text = CapturePlaceholder;
             _hotkeyInput.ForeColor = _theme.Subtle;
-            _hotkeyHint.Text = Loc.T("Added. Press another key for more hotkeys, or OK to save.");
+            _hotkeyHint.Text = Loc.T("Added. Press another key for more hotkeys, or Save to finish.");
             _hotkeyHint.ForeColor = _theme.Subtle;
             UpdateHotkeyButtons();
         }
@@ -696,9 +704,12 @@ internal sealed class SettingsForm : Form
         }
 
         var candidate = new HotkeyBinding(modifiers, (uint)e.KeyCode);
-        if (!HotkeyBinding.Validate(candidate, out var error))
+        if (!HotkeyBinding.TryParse(candidate.ToString(), out _, out _))
         {
-            _hotkeyHint.Text = error;
+            // Without a name the key could be captured here but never added.
+            _hotkeyHint.Text = HotkeyBinding.Validate(candidate, out _)
+                ? Loc.T("This key cannot be used as a hotkey. Please choose another one.")
+                : Loc.T("This key alone would no longer work in other programs. Add Ctrl, Alt, Shift or Win, or use F1-F24, a numpad key or a media key.");
             _hotkeyHint.ForeColor = _theme.Error;
             return;
         }

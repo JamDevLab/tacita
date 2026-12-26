@@ -77,7 +77,7 @@ internal sealed class HotkeyWindow : NativeWindow, IDisposable
             if (!Win32.RegisterHotKey(Handle, id, binding.Modifiers | Win32.ModNoRepeat, binding.VirtualKey))
             {
                 int err = Marshal.GetLastWin32Error();
-                var failure = $"Failed to register hotkey '{binding}' (Windows error 0x{err:X} / {err}). The key may be in use by another program.";
+                var failure = Loc.F("The hotkey {0} could not be registered (Windows error {1}). Another program may already use it.", binding, err);
                 error = error.Length == 0 ? failure : $"{error} {failure}";
                 if (keepWorking)
                 {

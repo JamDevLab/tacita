@@ -14,7 +14,7 @@ internal sealed class OverlayPlacer : Form
     private const int WmNcLButtonDblClk = 0xA3;
     private const int HtCaption = 2;
 
-    private const string Text0 = "Drag me, double-click to save";
+    private static string Text0 => Loc.T("Drag me, double-click to save");
     private readonly Font _font = new("Segoe UI Semibold", 13f);
 
     private readonly string _anchor;
