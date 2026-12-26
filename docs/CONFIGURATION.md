@@ -68,6 +68,7 @@ Safeguards: remote unmute is a separate opt-in because a stolen token could othe
   "startupState": "last",
   "playSound": true,
   "showOverlay": false,
+  "keepOverlay": false,
   "overlayPosition": "topLeft",
   "overlayX": 0.5,
   "overlayY": 0.9,
@@ -97,6 +98,7 @@ Safeguards: remote unmute is a separate opt-in because a stolen token could othe
 * `soundVolume`: 0 to 100, volume of the built-in sounds. Default `100`.
 * `customMuteSound`, `customUnmuteSound`: full paths to `.wav` files, used when `soundStyle` is `custom`.
 * `showOverlay`: show the on-screen notice. Default `false`. The tray menu changes the same value.
+* `keepOverlay`: keep the notice on screen while the microphone is muted. Default `false`. Needs `showOverlay`.
 * `overlayPosition`: `topLeft` (default), `top`, `center`, `bottom`, `bottomLeft`, `bottomRight`, `topRight` or `custom`.
 * `overlayX`, `overlayY`: with `custom`, the point for the notice as a fraction (0 to 1) of the screen's work area, so it survives resolution changes.
 * `language`: `auto` (default, follows the Windows display language), `en` or `de`. Takes effect after a restart of Tacita.

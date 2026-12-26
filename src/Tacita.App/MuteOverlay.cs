@@ -6,7 +6,7 @@ using Tacita.Core;
 namespace Tacita.App;
 
 /// <summary>
-/// Small pill that shows "Microphone muted / on" for a moment. It never takes focus and lets
+/// Small pill that shows "Microphone muted / on" for a moment, or stays while muted if asked to. It never takes focus and lets
 /// mouse clicks pass through, so it cannot get in the way of a game or a call.
 /// Does not appear above exclusive-fullscreen games (borderless windowed is fine).
 /// </summary>
@@ -94,9 +94,19 @@ internal sealed class MuteOverlay : Form
         _ => left + (width / 2.0),
     };
 
-    /// <summary>Shows the notice on the screen that holds the mouse cursor.</summary>
-    public void ShowState(MicState state, string position, double customX = 0.5, double customY = 0.9, string anchor = "center")
+    /// <summary>True while the notice stays up without fading.</summary>
+    public bool Pinned { get; private set; }
+
+    public void Unpin()
     {
+        Pinned = false;
+        Hide();
+    }
+
+    /// <summary>Shows the notice on the screen that holds the mouse cursor.</summary>
+    public void ShowState(MicState state, string position, double customX = 0.5, double customY = 0.9, string anchor = "center", bool stay = false)
+    {
+        Pinned = stay;
         var muted = state == MicState.Muted;
         _text = muted ? Loc.T("Microphone muted") : Loc.T("Microphone on");
         _dot = muted ? Color.FromArgb(255, 90, 95) : Color.FromArgb(61, 220, 151);
@@ -144,7 +154,14 @@ internal sealed class MuteOverlay : Form
 
         Invalidate();
         Update();
-        _timer.Start();
+        if (stay)
+        {
+            _timer.Stop();
+        }
+        else
+        {
+            _timer.Start();
+        }
     }
 
     protected override void OnPaint(PaintEventArgs e) => DrawPill(e.Graphics, Size, _text, _dot, _font);

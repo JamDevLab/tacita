@@ -6,6 +6,11 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.2.5] - 2026-12-26
+
+### Neu
+- Die Einblendung kann stehen bleiben, solange das Mikrofon stumm ist. Die Option ist standardmäßig aus und braucht die eingeschaltete Einblendung.
+
 ### Behoben
 - Die Seiten von Setup und Deinstallation nennen „Tacita“, wo vorher „Name“ stand, zum Beispiel „Tacita ausführen“ auf der letzten Seite.
 
@@ -141,7 +146,8 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 ### Neu
 - Erste Version: globales Tastenkürzel (Standard `Ctrl+Alt+M`), Tray-Symbol mit dem echten Gerätezustand (Mint, Rot, Grau), Linksklick schaltet um, Menü per Rechtsklick, xUnit-Tests.
 
-[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.4...HEAD
+[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.5...HEAD
+[1.2.5]: https://github.com/JamDevLab/tacita/compare/v1.2.4...v1.2.5
 [1.2.4]: https://github.com/JamDevLab/tacita/compare/v1.2.3...v1.2.4
 [1.2.3]: https://github.com/JamDevLab/tacita/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/JamDevLab/tacita/compare/v1.2.1...v1.2.2

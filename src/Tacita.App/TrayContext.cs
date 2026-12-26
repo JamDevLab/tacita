@@ -114,6 +114,7 @@ internal sealed class TrayContext : ApplicationContext
         {
             _settings.ShowOverlay = _overlayItem.Checked;
             _store.Save(_settings);
+            UpdateOverlay(_coordinator.Snapshot.Effective, changed: false);
         };
 
         _pushToTalkItem = new ToolStripMenuItem(Loc.T("Push to talk"))
@@ -424,6 +425,7 @@ internal sealed class TrayContext : ApplicationContext
             _settings.CustomUnmuteSound,
             _settings.SoundVolume,
             _settings.ShowOverlay,
+            _settings.KeepOverlay,
             _settings.OverlayPosition,
             _settings.OverlayX,
             _settings.OverlayY,
@@ -455,6 +457,8 @@ internal sealed class TrayContext : ApplicationContext
         _settings.OverlayX = form.OverlayX;
         _settings.OverlayY = form.OverlayY;
         _settings.OverlayAnchor = form.OverlayAnchor;
+        _settings.KeepOverlay = form.KeepOverlay;
+        UpdateOverlay(_coordinator.Snapshot.Effective, changed: false);
         _settings.StartupState = form.StartupState;
         _settings.CustomMuteSound = form.CustomMuteSound;
         _settings.CustomUnmuteSound = form.CustomUnmuteSound;
@@ -652,6 +656,7 @@ internal sealed class TrayContext : ApplicationContext
 
         if (snapshot.Effective == MicState.Unknown)
         {
+            UpdateOverlay(snapshot.Effective, changed: false);
             return;
         }
 
@@ -659,18 +664,11 @@ internal sealed class TrayContext : ApplicationContext
         _lastAudibleState = snapshot.Effective;
         RememberState(snapshot.Effective == MicState.Muted);
 
-        if (_suppressSound || snapshot.Effective == previous)
-        {
-            return;
-        }
-
         var unmuted = snapshot.Effective != MicState.Muted;
-        if (unmuted && previous != MicState.Muted)
-        {
-            return;
-        }
+        var changed = !_suppressSound && snapshot.Effective != previous && (!unmuted || previous == MicState.Muted);
+        UpdateOverlay(snapshot.Effective, changed);
 
-        if (_settings.PlaySound)
+        if (changed && _settings.PlaySound)
         {
             if (unmuted)
             {
@@ -681,11 +679,19 @@ internal sealed class TrayContext : ApplicationContext
                 _tones.PlayMuted(_settings.SoundStyle, _settings.CustomMuteSound);
             }
         }
+    }
 
-        if (_settings.ShowOverlay)
+    private void UpdateOverlay(MicState state, bool changed)
+    {
+        var stay = _settings.ShowOverlay && _settings.KeepOverlay && state == MicState.Muted;
+        if (stay || (changed && _settings.ShowOverlay))
         {
             _overlay ??= new MuteOverlay();
-            _overlay.ShowState(snapshot.Effective, _settings.OverlayPosition, _settings.OverlayX, _settings.OverlayY, _settings.OverlayAnchor);
+            _overlay.ShowState(state, _settings.OverlayPosition, _settings.OverlayX, _settings.OverlayY, _settings.OverlayAnchor, stay);
+        }
+        else if (_overlay?.Pinned == true)
+        {
+            _overlay.Unpin();
         }
     }
 

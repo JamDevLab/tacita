@@ -50,6 +50,7 @@ internal static class Loc
         ["Microphone"] = "Mikrofon",
         ["Mode"] = "Modus",
         ["On start"] = "Beim Start",
+        ["Keep the notice on screen while muted"] = "Hinweis stehen lassen, solange stumm",
         ["Notice position"] = "Position des Hinweises",
         ["Custom spot"] = "Eigene Stelle",
         ["Configure..."] = "Konfigurieren...",

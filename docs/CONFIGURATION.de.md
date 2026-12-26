@@ -68,6 +68,7 @@ Schutzmaßnahmen: Fernes Entmuten ist eine eigene Option, weil ein gestohlener T
   "startupState": "last",
   "playSound": true,
   "showOverlay": false,
+  "keepOverlay": false,
   "overlayPosition": "topLeft",
   "overlayX": 0.5,
   "overlayY": 0.9,
@@ -97,6 +98,7 @@ Schutzmaßnahmen: Fernes Entmuten ist eine eigene Option, weil ein gestohlener T
 * `soundVolume`: 0 bis 100, Lautstärke der eingebauten Sounds. Standard `100`.
 * `customMuteSound`, `customUnmuteSound`: vollständige Pfade zu `.wav`-Dateien, genutzt bei `soundStyle` = `custom`.
 * `showOverlay`: Einblendung anzeigen. Standard `false`. Das Tray-Menü ändert denselben Wert.
+* `keepOverlay`: die Einblendung stehen lassen, solange das Mikrofon stumm ist. Standard `false`. Braucht `showOverlay`.
 * `overlayPosition`: `topLeft` (Standard), `top`, `center`, `bottom`, `bottomLeft`, `bottomRight`, `topRight` oder `custom`.
 * `overlayX`, `overlayY`: bei `custom` der Punkt der Einblendung als Anteil (0 bis 1) der Arbeitsfläche des Bildschirms, damit sie Auflösungswechsel übersteht.
 * `language`: `auto` (Standard, folgt der Windows-Anzeigesprache), `en` oder `de`. Wirkt nach einem Neustart von Tacita.

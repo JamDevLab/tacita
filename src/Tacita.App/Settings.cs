@@ -37,6 +37,9 @@ internal sealed class Settings
     /// <summary>Show a short on-screen notice when the microphone state changes.</summary>
     public bool ShowOverlay { get; set; }
 
+    /// <summary>Leave the notice on screen for as long as the microphone is muted.</summary>
+    public bool KeepOverlay { get; set; }
+
     /// <summary>Where the on-screen notice appears, one of <see cref="MuteOverlay.Positions"/>.</summary>
     public string OverlayPosition { get; set; } = MuteOverlay.DefaultPosition;
 

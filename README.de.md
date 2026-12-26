@@ -26,7 +26,7 @@
 * Das Mikrofon kann entmutet, stumm oder wie zuletzt starten.
 * „Stummschaltung erzwingen“ schaltet wieder stumm, wenn eine andere App das Mikrofon freigibt. Es ist gedrosselt und kämpft nie gegen eine bewusste Stummschaltung.
 * Sechs eingebaute Sounds mit Lautstärkeregler oder eigene `.wav`-Dateien. Stumm klingt fallend, an klingt steigend.
-* Eine optionale Einblendung nach jeder Änderung, standardmäßig aus.
+* Eine optionale Einblendung nach jeder Änderung, die auch stehen bleiben kann, solange du stumm bist. Beides ist standardmäßig aus.
 * Heller und dunkler Modus für Einstellungen und Tray-Menü.
 * Das Mikrofon ist wählbar. Beim Beenden öffnet Tacita es wieder, damit du nie unbemerkt stumm bleibst.
 

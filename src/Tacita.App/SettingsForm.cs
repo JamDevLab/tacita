@@ -43,6 +43,7 @@ internal sealed class SettingsForm : Form
     private readonly FlatField _unmuteSoundPath;
     private readonly Control[] _customRows;
     private readonly CheckBox _overlayBox;
+    private readonly CheckBox _keepOverlayBox;
     private readonly FlatCombo _overlayPositionBox;
     private readonly FlatCombo _overlayAnchorBox;
     private readonly FlatButton _placeOverlayButton;
@@ -67,6 +68,7 @@ internal sealed class SettingsForm : Form
         string customUnmuteSound,
         int soundVolume,
         bool showOverlay,
+        bool keepOverlay,
         string overlayPosition,
         double overlayX,
         double overlayY,
@@ -230,6 +232,7 @@ internal sealed class SettingsForm : Form
 
         _enforceBox = NewCheck(Loc.T("Re-apply mute when another app unmutes the microphone"), enforceMute);
         _overlayBox = NewCheck(Loc.T("Show a short on-screen notice when the state changes"), showOverlay);
+        _keepOverlayBox = NewCheck(Loc.T("Keep the notice on screen while muted"), keepOverlay);
         _startupBox = NewCheck(Loc.T("Start with Windows"), startWithWindows);
         _overlayPositionBox = NewCombo();
         foreach (var entry in MuteOverlay.Positions)
@@ -261,9 +264,11 @@ internal sealed class SettingsForm : Form
         behaviourCard.SetColumnSpan(_enforceBox, 3);
         behaviourCard.Controls.Add(_overlayBox, 0, 6);
         behaviourCard.SetColumnSpan(_overlayBox, 3);
-        AddRow(behaviourCard, 7, Loc.T("Notice position"), _overlayPositionBox);
-        AddRow(behaviourCard, 8, Loc.T("Custom spot"), _overlayAnchorBox, _placeOverlayButton);
-        behaviourCard.Controls.Add(_startupBox, 0, 9);
+        behaviourCard.Controls.Add(_keepOverlayBox, 0, 7);
+        behaviourCard.SetColumnSpan(_keepOverlayBox, 3);
+        AddRow(behaviourCard, 8, Loc.T("Notice position"), _overlayPositionBox);
+        AddRow(behaviourCard, 9, Loc.T("Custom spot"), _overlayAnchorBox, _placeOverlayButton);
+        behaviourCard.Controls.Add(_startupBox, 0, 10);
         behaviourCard.SetColumnSpan(_startupBox, 3);
         _remoteStatus = NewHint(string.Empty);
         _remoteStatus.TextAlign = ContentAlignment.MiddleLeft;
@@ -487,6 +492,8 @@ internal sealed class SettingsForm : Form
 
     public bool ShowOverlay => _overlayBox.Checked;
 
+    public bool KeepOverlay => _keepOverlayBox.Checked;
+
     public double OverlayX => _overlayX;
 
     public double OverlayY => _overlayY;
@@ -549,6 +556,7 @@ internal sealed class SettingsForm : Form
 
     private void UpdateOverlayControls()
     {
+        _keepOverlayBox.Enabled = _overlayBox.Checked;
         _overlayPositionBox.Enabled = _overlayBox.Checked;
         _overlayAnchorBox.Enabled = _overlayBox.Checked;
         _placeOverlayButton.Enabled = _overlayBox.Checked;

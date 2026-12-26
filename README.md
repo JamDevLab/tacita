@@ -26,7 +26,7 @@
 * The microphone can start unmuted, muted or as you left it.
 * Enforce mute re-mutes the microphone when another app unmutes it. It is throttled and never fights a deliberate mute.
 * Six built-in sounds with a volume slider, or your own `.wav` files. Mute falls, unmute rises.
-* An optional on-screen notice after each change, off by default.
+* An optional on-screen notice after each change, which can also stay up while you are muted. Both are off by default.
 * Light and dark mode for the settings and the tray menu.
 * You can pick the microphone. Tacita unmutes it on exit, so you are never left silently muted.
 

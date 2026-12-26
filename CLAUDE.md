@@ -93,6 +93,7 @@ makensis installer/tacita.nsi
   "startupState": "last",
   "playSound": true,
   "showOverlay": false,
+  "keepOverlay": false,
   "overlayPosition": "topLeft",
   "overlayX": 0.5,
   "overlayY": 0.9,

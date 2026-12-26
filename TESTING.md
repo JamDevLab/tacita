@@ -94,6 +94,7 @@ Run these once in light mode and once in dark mode (Windows Settings > Personali
 
 13. Turn on Narrator and tab through the settings and the remote control dialog: every dropdown, slider, field and button is announced with its name and value, Tab stops once per control, and the focus is visible.
 14. With Tacita running and muted, run the newer setup: it asks, closes Tacita, installs without a file error, and the microphone stays muted; *Run Tacita* on the last page starts it. Repeat with the uninstaller: the microphone is open afterwards and no Tacita process is left. Cancel in the question leaves everything as it was.
+15. Tick the notice and *Keep the notice on screen while muted*: mute: the notice stays, clicks go through it. Unmute: "Microphone on" shows briefly and disappears. Start Tacita muted: the notice is there. Untick either box or the tray entry: it disappears at once.
 
 ## What to report
 
