@@ -14,6 +14,7 @@ internal sealed class SettingsStore
     };
 
     private readonly ITacitaLog _log;
+    private bool _copyPending;
 
     public SettingsStore(ITacitaLog log)
     {
@@ -37,6 +38,7 @@ internal sealed class SettingsStore
             var json = File.ReadAllText(FilePath);
             var settings = JsonSerializer.Deserialize<Settings>(json, JsonOptions) ?? new Settings();
 
+            settings.Hotkeys?.RemoveAll(string.IsNullOrWhiteSpace);
             if (settings.Hotkeys == null || settings.Hotkeys.Count == 0)
             {
                 settings.Hotkeys = new List<string> { HotkeyBinding.Default.ToString() };
@@ -77,6 +79,7 @@ internal sealed class SettingsStore
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
             _log.Warn($"Could not read settings, using defaults: {ex.Message}");
+            _copyPending = true;
             KeepCopy();
             return Fresh();
         }
@@ -95,6 +98,7 @@ internal sealed class SettingsStore
         try
         {
             File.Copy(FilePath, FilePath + ".broken", overwrite: true);
+            _copyPending = false;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -104,6 +108,17 @@ internal sealed class SettingsStore
 
     public void Save(Settings settings)
     {
+        if (_copyPending && File.Exists(FilePath))
+        {
+            // The file was locked at start (virus scanner, backup). Never replace it with defaults unseen.
+            KeepCopy();
+            if (_copyPending)
+            {
+                _log.Warn("Settings not saved: the existing file can be neither read nor copied.");
+                return;
+            }
+        }
+
         try
         {
             // Write next to it and swap, so a crash never leaves half a file.
