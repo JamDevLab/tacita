@@ -35,7 +35,7 @@ internal sealed class SettingsStore
                 return Fresh();
             }
 
-            var json = File.ReadAllText(FilePath);
+            var json = ReadFile();
             var settings = JsonSerializer.Deserialize<Settings>(json, JsonOptions) ?? new Settings();
 
             settings.Hotkeys?.RemoveAll(string.IsNullOrWhiteSpace);
@@ -82,6 +82,22 @@ internal sealed class SettingsStore
             _copyPending = true;
             KeepCopy();
             return Fresh();
+        }
+    }
+
+    /// <summary>A virus scanner or backup holds the file only briefly; giving up at once would mean running on defaults.</summary>
+    private string ReadFile()
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return File.ReadAllText(FilePath);
+            }
+            catch (IOException) when (attempt < 5)
+            {
+                Thread.Sleep(100);
+            }
         }
     }
 
