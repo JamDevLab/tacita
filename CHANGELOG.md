@@ -6,6 +6,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+- Settings: "Start with Windows" and "Remote control" were drawn into the same row, which mixed up the layout (since 1.2.5).
+
 ## [1.2.5] - 2026-12-26
 
 ### Added

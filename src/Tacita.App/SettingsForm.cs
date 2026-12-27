@@ -276,7 +276,7 @@ internal sealed class SettingsForm : Form
         _remoteStatus.Margin = new Padding(0, 3, 0, 3);
         var remoteButton = NewButton(Loc.T("Configure..."));
         remoteButton.Click += (_, _) => EditRemote();
-        AddRow(behaviourCard, 10, Loc.T("Remote control"), _remoteStatus, remoteButton);
+        AddRow(behaviourCard, 11, Loc.T("Remote control"), _remoteStatus, remoteButton);
         UpdateRemoteStatus();
 
         // --- Sound card ---

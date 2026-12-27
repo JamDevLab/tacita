@@ -6,6 +6,9 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ## [Unreleased]
 
+### Behoben
+- Einstellungen: „Mit Windows starten“ und „Fernsteuerung“ lagen in derselben Zeile, dadurch war das Layout durcheinander (seit 1.2.5).
+
 ## [1.2.5] - 2026-12-26
 
 ### Neu
