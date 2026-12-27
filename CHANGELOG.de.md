@@ -6,6 +6,8 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.2.6] - 2026-12-27
+
 ### Behoben
 - Einstellungen: „Mit Windows starten“ und „Fernsteuerung“ lagen in derselben Zeile, dadurch war das Layout durcheinander (seit 1.2.5).
 
@@ -149,7 +151,8 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 ### Neu
 - Erste Version: globales Tastenkürzel (Standard `Ctrl+Alt+M`), Tray-Symbol mit dem echten Gerätezustand (Mint, Rot, Grau), Linksklick schaltet um, Menü per Rechtsklick, xUnit-Tests.
 
-[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.5...HEAD
+[Unreleased]: https://github.com/JamDevLab/tacita/compare/v1.2.6...HEAD
+[1.2.6]: https://github.com/JamDevLab/tacita/compare/v1.2.5...v1.2.6
 [1.2.5]: https://github.com/JamDevLab/tacita/compare/v1.2.4...v1.2.5
 [1.2.4]: https://github.com/JamDevLab/tacita/compare/v1.2.3...v1.2.4
 [1.2.3]: https://github.com/JamDevLab/tacita/compare/v1.2.2...v1.2.3
