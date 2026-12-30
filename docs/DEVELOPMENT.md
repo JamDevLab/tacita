@@ -68,7 +68,7 @@ The audio backend and the UI cannot run on Linux; the manual checks are in [TEST
 ## Limitations
 
 * Mute happens at the endpoint, so it mutes every app that uses that microphone.
-* Only the default capture device (communications role first, multimedia as fallback) is controlled.
+* Only one capture device is controlled: the one chosen in the settings, otherwise the default device (communications role first, multimedia as fallback).
 * Windows only. The core would port to PipeWire, the backend would have to be rewritten.
 * Windows ignores `RegisterHotKey` while an elevated window has focus. Run Tacita elevated too if you need the hotkey there.
 * A push-to-talk release can be up to 25 ms late (polling).

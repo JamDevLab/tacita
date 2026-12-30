@@ -68,7 +68,7 @@ Audio-Backend und Oberfläche laufen nicht unter Linux; die manuellen Prüfungen
 ## Grenzen
 
 * Stummschaltung passiert am Endpunkt und trifft damit jede App, die dieses Mikrofon nutzt.
-* Nur das Standard-Aufnahmegerät wird gesteuert (erst Kommunikationsrolle, dann Multimedia).
+* Nur ein Aufnahmegerät wird gesteuert: das in den Einstellungen gewählte, sonst das Standardgerät (erst Kommunikationsrolle, dann Multimedia).
 * Nur Windows. Der Kern ließe sich auf PipeWire übertragen, das Backend müsste neu geschrieben werden.
 * Windows ignoriert `RegisterHotKey`, solange ein Fenster mit erhöhten Rechten den Fokus hat. Tacita dann ebenfalls als Administrator starten.
 * Das Loslassen im Push-to-Talk kann bis zu 25 ms zu spät erkannt werden (Abfrage).
