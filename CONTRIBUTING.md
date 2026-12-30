@@ -11,7 +11,7 @@ Thanks for helping out! For larger changes, please open an issue first so we can
 - Requirements and build commands: see [Development](docs/DEVELOPMENT.md).
 - Keep it small: please don't add libraries unless there is a strong reason (the only dependency today is NAudio).
 - Run `dotnet test Tacita.sln -c Release` before opening a pull request. Core logic (`src/Tacita.Core`) gets a unit test; the tests run on Linux and Windows.
-- UI strings are English only for now.
+- UI strings are English and German; the English text is the key, the German one goes into `src/Tacita.App/Loc.cs`.
 - If your change affects the look, run the manual checks in [TESTING.md](TESTING.md) (the audio part only runs on Windows).
 - Add changes to `CHANGELOG.md` (English) and `CHANGELOG.de.md` (German) under `[Unreleased]`.
 
@@ -28,7 +28,7 @@ Danke, dass du mithelfen möchtest! Bitte öffne bei größeren Änderungen zuer
 - Voraussetzungen und Build-Befehle: siehe [Entwicklung](docs/DEVELOPMENT.de.md).
 - Klein halten: bitte keine Bibliotheken hinzufügen, außer es gibt einen guten Grund.
 - Vor dem Pull Request `dotnet test Tacita.sln -c Release` ausführen. Kernlogik (`src/Tacita.Core`) bekommt einen Unit-Test; die Tests laufen unter Linux und Windows.
-- Oberflächentexte sind vorerst nur Englisch.
+- Oberflächentexte gibt es auf Englisch und Deutsch; der englische Text ist der Schlüssel, der deutsche kommt in `src/Tacita.App/Loc.cs`.
 - Wenn sich das Aussehen ändert, die manuellen Prüfungen in [TESTING.md](TESTING.md) durchgehen (der Audio-Teil läuft nur unter Windows).
 - Änderungen in `CHANGELOG.md` (Englisch) und `CHANGELOG.de.md` (Deutsch) unter `[Unreleased]` eintragen.
 
